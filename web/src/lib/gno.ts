@@ -121,6 +121,13 @@ export async function queryEval(rpcUrl: string, expression: string): Promise<str
     error?: { message: string };
     result?: {
       response?: {
+        // Current gno.land RPCs return query results in ResponseBase.Data.
+        ResponseBase?: {
+          Error?: string | null;
+          Log?: string;
+          Data?: string | null;
+        };
+        // Older Tendermint-style responses used Value directly.
         Error?: string;
         Log?: string;
         Value?: string | null;
@@ -134,13 +141,15 @@ export async function queryEval(rpcUrl: string, expression: string): Promise<str
   if (!resp) {
     throw new Error("Empty ABCI response");
   }
-  if (resp.Error) {
-    throw new Error(resp.Error || resp.Log || "ABCI error");
+  const err = resp.ResponseBase?.Error ?? resp.Error;
+  if (err) {
+    throw new Error(err || resp.ResponseBase?.Log || resp.Log || "ABCI error");
   }
-  if (!resp.Value) {
+  const encoded = resp.ResponseBase?.Data ?? resp.Value;
+  if (!encoded) {
     throw new Error("No value returned from vm/qeval");
   }
-  return parseGnoStringResult(fromBase64(resp.Value));
+  return parseGnoStringResult(fromBase64(encoded));
 }
 
 export async function fetchRealmGallery(

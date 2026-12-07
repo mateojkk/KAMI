@@ -116,6 +116,8 @@ oversized fields before narrowing and re-runs `Validate`.
   `GENESIS_PREVIEW_RECORDS`; transactions are blocked there.
 - Transactions go through Adena (`/vm.m_call`) with gas fee 1,000,000 and gas wanted
   10,000,000. `buildGnokeyCallCmd` produces the CLI equivalent.
+- `queryEval` must read `result.response.ResponseBase.Data`; current onyx RPCs leave
+  the legacy `Value` field null. Keep the `Value` fallback for older nodes.
 - Audio needs a user gesture (Play button); `KamiSynth` schedules with lookahead and
   derives notes from the patch seed, scale, and step hash.
 - `web/node_modules`, `web/dist`, local Gno state, keys, and env files are ignored.
