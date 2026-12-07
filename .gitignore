@@ -1,0 +1,15 @@
+# Node / Web
+web/node_modules/
+web/dist/
+*.log
+.DS_Store
+
+# Gno local state & keys
+.gnodev/
+*.key
+*.mnemonic
+.env
+.env.local
+
+# TypeScript incremental cache
+web/*.tsbuildinfo

@@ -1,0 +1,130 @@
+# AGENTS.md
+
+Kami is a deterministic generative-art project: one integer "genome" (`Patch`) drives
+both an origami SVG and a 16-step WebAudio synth. It ships as three parts:
+
+- `gno/p/lowki/kami` — pure Gno package: genome, folding, integer SVG renderer, tests.
+- `gno/r/lowki/kami` — stateful Gno realm: mint/fold/tip, JSON queries, native gnoweb
+  gallery, tests.
+- `web` — React + TypeScript studio (Vite), WebAudio playback, Adena transactions,
+  offline preview.
+
+The `lowki` namespace is provisional. Changing it touches both `gnomod.toml` files,
+the realm's import of `gno.land/p/lowki/kami`, all `/r/lowki/kami` links in
+`render.gno`, and `DEFAULT_REALM_PATH` in `web/src/lib/gno.ts`.
+
+## Commands
+
+Web (run from `web/`):
+
+```sh
+npm ci
+npm run dev      # Vite dev server, port 5173
+npm run build    # tsc -b && vite build (must pass cleanly)
+npm run preview
+```
+
+Gno tests require a Gno source checkout as `GNOROOT`; the CLI resolves standard
+packages from that checkout's `examples` workspace. There is no `gno` binary in this
+environment, so verify Gno changes this way:
+
+```sh
+mkdir -p "$GNOROOT/examples/gno.land/p/lowki/kami" "$GNOROOT/examples/gno.land/r/lowki/kami"
+cp gno/p/lowki/kami/* "$GNOROOT/examples/gno.land/p/lowki/kami/"
+cp gno/r/lowki/kami/* "$GNOROOT/examples/gno.land/r/lowki/kami/"
+cd "$GNOROOT/examples"
+GNOROOT="$GNOROOT" gno test ./gno.land/p/lowki/kami ./gno.land/r/lowki/kami
+```
+
+Local chain: from `gno/`, run
+`GNOROOT=/path/to/gno gnodev local -root /path/to/gno`.
+RPC is `127.0.0.1:26657`, gnoweb is `127.0.0.1:8888`.
+
+## Cross-language invariants (most important)
+
+The TypeScript engine is an exact mirror of the Gno implementation. A live preview
+must equal the committed on-chain artifact, so **change both sides together**:
+
+| Gno (`gno/`) | TypeScript (`web/src/`) |
+| --- | --- |
+| `FromSeed` (`genome.gno`) | `patchFromSeed` (`engine/origami.ts`) |
+| `Fold` (`fold.gno`) | `foldPatches` (`engine/origami.ts`) |
+| `RenderCanvas` geometry (`svg.gno`) | `buildOrigamiGeometry` (`engine/origami.ts`) |
+| `palettes` (`svg.gno`) | `PALETTES` (`types/kami.ts`) |
+| `ScaleName` / `WaveName` (`genome.gno`) | `SCALES[].name` / `WAVES` (`types/kami.ts`) |
+| `seedGenesis` (`r/.../kami.gno`) | `GENESIS_PREVIEW_RECORDS` (`types/kami.ts`) |
+| JSON field names (`recordToJSON`) | `KamiRecord` / `StudioStats` (`types/kami.ts`) |
+
+Details that are easy to break:
+
+- TypeScript uses `BigInt` with explicit 64-bit masking (`MASK_64`); Gno uses native
+  `uint64` wrapping. Keep the same operation order.
+- Integer division differs: Gno truncates toward zero; TS uses `Math.trunc` /
+  `Math.floor`. `Fold` averages use `Math.trunc`, while `360 / sym` and
+  `step / 2` use `Math.floor`.
+- The SVG is pure integer geometry (lookup-table sine). Do not introduce floats in
+  `svg.gno`; mirror any change in `buildOrigamiGeometry`.
+- A fold child's `Generation` is `max(parent generations) + 1`; `FoldKamis` takes at
+  most two parent records, and the caller-provided `salt` is the *entire* fold input
+  (no chain height), so previews match.
+- `Seed` crosses boundaries as a **decimal string** in JSON and `Patch.seed`; masks
+  cross as decimal numbers.
+- Update the mirror tests when changing genome behavior:
+  `gno/p/lowki/kami/kami_test.gno` covers encode/decode, validation, fold determinism,
+  and SVG; the web app has no test runner, so `npm run build` is the check.
+
+## Genome bounds
+
+`Patch.Validate` is authoritative:
+
+- `Symmetry`: 4, 6, or 8 radial folds
+- `Palette`: 0..5 · `Scale`: 0..5 · `Wave`: 0..3
+- `BPM`: 64..152 · `CreaseDepth`: 2..5 · `FoldTwist`: -45..45
+- At least one of `LeadMask` / `BassMask` (each 16-bit) must be non-zero
+
+`Patch.Encode` is a 10-field colon string (masks and seed in hex); `Decode` rejects
+oversized fields before narrowing and re-runs `Validate`.
+
+## Realm behavior
+
+- Storage: `*avl.Tree` keyed by **zero-padded 10-digit** IDs; `nextID` is the count.
+  `ListKamisJSON(offset, limit)` reverse-iterates, so results are newest-first, and
+  caps `limit` at `MaxPageSize = 50`.
+- Every state mutation must emit an event (`KamiMinted`, `KamiFolded`, `KamiTipped`).
+- Genesis seeds exactly 3 records at init, attributed to the previous realm/creator
+  address.
+- `FoldKamis` splits any attached `ugnot` 50/50 between the two parent creators
+  (`sent - sent/2` to A, `sent/2` to B) and counts the amount in `totalTips`.
+- `TipKami` requires a direct user call with positive attached `ugnot`. Originals pay
+  100% to the creator; folded Kamis pay 70% creator / 15% parent A / 15% parent B.
+- Titles are trimmed, 1..48 **bytes**, and reject control chars plus
+  `< > " \ | [ ]`.
+- `recordToJSON` hand-writes JSON with `ufmt.Sprintf`; keep it valid and stable, since
+  the web parser depends on it. `ListKamisJSON` pages are concatenated by the web app;
+  `fetchRealmGallery` issues one query per 50-record page.
+- Native `Render` routes: root (`""`), `leaderboard`, and `k/<id>`; unknown paths
+  return a Markdown fallback. Links use `/r/lowki/kami:k/<id>`. Keep output
+  gas-light: home shows 3 featured SVGs + 30 table rows, board 25 rows, lineage depth 8.
+- Native rendering imports `gno.land/p/nt/svg/v0`; rendering is integer-only and
+  emitted as a base64 data URI through `RenderMarkdown`.
+
+## Web notes
+
+- `App.tsx` is intentionally dense single-line JSX; `style.css` is compact. Match the
+  existing style instead of reformatting whole files.
+- Network modes live in `NETWORK_PRESETS` (`local`, `onyx`, `preview`). Preview uses
+  `GENESIS_PREVIEW_RECORDS`; transactions are blocked there.
+- Transactions go through Adena (`/vm.m_call`) with gas fee 1,000,000 and gas wanted
+  10,000,000. `buildGnokeyCallCmd` produces the CLI equivalent.
+- Audio needs a user gesture (Play button); `KamiSynth` schedules with lookahead and
+  derives notes from the patch seed, scale, and step hash.
+- `web/node_modules`, `web/dist`, local Gno state, keys, and env files are ignored.
+
+## Style
+
+- Gno: 1-tab indentation, camelCase helpers, `panic("<domain>: <message>")` for user
+  errors, `address`/`realm` special types, no external formatting dependencies beyond
+  `nt/avl` and `nt/ufmt`.
+- TypeScript: strict mode with `noUnusedLocals` / `noUnusedParameters`; prefer explicit
+  types at module boundaries and `bigint` for anything touching seeds or `Fold`.
+- Keep README examples and contract signatures synchronized with code changes.
