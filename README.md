@@ -22,6 +22,13 @@ The gallery renders the latest Kamis, generation seals, lineage, and the leaderb
 
 To redeploy from a different account, run `./scripts/deploy-onyx.sh <key-name>` after updating the address in the script and in the files listed above.
 
+## Host the studio
+
+The repo ships `vercel.json`, so importing the repository into Vercel works from
+the repo root: it installs in `web`, builds with `npm run build`, and serves
+`web/dist`. No environment variables are required. (Setting the Vercel project's
+root directory to `web` and using the Vite preset also works.)
+
 ## Run the studio
 
 ```sh

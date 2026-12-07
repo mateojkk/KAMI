@@ -11,7 +11,7 @@ keep full lineage and route tips back to the creators.
 ## Links
 
 - Live realm (gnoweb): https://onyx.testnets.gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/kami
-- Hosted studio: https://mateojkk.github.io/KAMI/
+- Hosted studio (Vercel): _add URL after deploy_
 - Repository: https://github.com/mateojkk/KAMI
 - Demo video: _add link after recording_
 - Package: `gno.land/p/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/kami`
