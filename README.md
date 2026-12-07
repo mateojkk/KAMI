@@ -4,11 +4,11 @@ Kami joins deterministic origami SVG and a 16-step WebAudio synthesizer in one i
 
 ## Layout
 
-- `gno/p/lowki/kami`: pure genome, fold, integer SVG renderer, and tests.
-- `gno/r/lowki/kami`: stateful realm, JSON query helpers, native `Render` gallery, and tests.
+- `gno/p/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/kami`: pure genome, fold, integer SVG renderer, and tests.
+- `gno/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/kami`: stateful realm, JSON query helpers, native `Render` gallery, and tests.
 - `web`: React + TypeScript studio with WebAudio, Adena transaction calls, and offline preview.
 
-`lowki` is a provisional namespace. Deployment requires an account that can publish to `gno.land/p/lowki/kami` and `gno.land/r/lowki/kami`. If your Gno username differs, update both `gnomod.toml` files, the realm import and links, and `DEFAULT_REALM_PATH` in `web/src/lib/gno.ts` before deployment. The three starter Kamis are seeded by the realm at initialization.
+Kami deploys under an address namespace, which needs no username registration: the package lives at `gno.land/p/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/kami` and the realm at `gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/kami`. Only that address can publish there. If you deploy from a different account, update both `gnomod.toml` files, the realm import and render links, the test package address, and `DEFAULT_REALM_PATH` in `web/src/lib/gno.ts`. The three starter Kamis are seeded by the realm at initialization.
 
 ## Run the studio
 
@@ -25,11 +25,11 @@ Open the Vite URL. Offline Preview works without a node or wallet. Select Local 
 Use a Gno v1.8.1 source checkout as `GNOROOT`. The Gno CLI resolves standard packages from that checkout's examples workspace. With the checkout at `/path/to/gno`:
 
 ```sh
-mkdir -p /path/to/gno/examples/gno.land/p/lowki/kami /path/to/gno/examples/gno.land/r/lowki/kami
-cp gno/p/lowki/kami/* /path/to/gno/examples/gno.land/p/lowki/kami/
-cp gno/r/lowki/kami/* /path/to/gno/examples/gno.land/r/lowki/kami/
+mkdir -p /path/to/gno/examples/gno.land/p/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/kami /path/to/gno/examples/gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/kami
+cp gno/p/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/kami/* /path/to/gno/examples/gno.land/p/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/kami/
+cp gno/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/kami/* /path/to/gno/examples/gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/kami/
 cd /path/to/gno/examples
-GNOROOT=/path/to/gno gno test ./gno.land/p/lowki/kami ./gno.land/r/lowki/kami
+GNOROOT=/path/to/gno gno test ./gno.land/p/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/kami ./gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/kami
 ```
 
 For local development, run `GNOROOT=/path/to/gno gnodev local -root /path/to/gno` from this repository's `gno` directory. Local RPC defaults to `127.0.0.1:26657` and gnoweb to `127.0.0.1:8888`.

@@ -4,7 +4,7 @@ import (
 	"strconv"
 	"strings"
 
-	"gno.land/p/lowki/kami"
+	"gno.land/p/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/kami"
 	"gno.land/p/nt/ufmt/v0"
 )
 
@@ -29,14 +29,14 @@ func Render(path string) string {
 		}
 		return renderDetail(rec)
 	}
-	return "# Kami Studio\n\nUnknown route. [Back to Gallery](/r/lowki/kami)"
+	return "# Kami Studio\n\nUnknown route. [Back to Gallery](/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/kami)"
 }
 
 func renderHome() string {
 	var b strings.Builder
 	b.WriteString("# Kami Studio — Folded Sound & Origami\n\n")
 	b.WriteString("Deterministic on-chain origami SVG + polyphonic WebAudio synth patches on Gno.land.\n\n")
-	b.WriteString(ufmt.Sprintf("**Total Kamis:** %d · **Total Folds:** %d · **Total Tips:** %d ugnot · [Hall of Folds](/r/lowki/kami:leaderboard)\n\n",
+	b.WriteString(ufmt.Sprintf("**Total Kamis:** %d · **Total Folds:** %d · **Total Tips:** %d ugnot · [Hall of Folds](/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/kami:leaderboard)\n\n",
 		nextID, totalFolds, totalTips))
 
 	// Featured latest 3 inline SVG cards so gnoweb stays responsive and gas-light.
@@ -47,7 +47,7 @@ func renderHome() string {
 			return true
 		}
 		rec := val.(*Record)
-		b.WriteString(ufmt.Sprintf("### [#%d — %s](/r/lowki/kami:k/%d) (Gen %d)\n\n",
+		b.WriteString(ufmt.Sprintf("### [#%d — %s](/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/kami:k/%d) (Gen %d)\n\n",
 			rec.ID, rec.Title, rec.ID, rec.Generation))
 		b.WriteString(kami.RenderMarkdown(rec.Patch, rec.Generation, rec.Title))
 		b.WriteString("\n\n")
@@ -73,7 +73,7 @@ func renderHome() string {
 			return true
 		}
 		rec := val.(*Record)
-		b.WriteString(ufmt.Sprintf("| [#%d](/r/lowki/kami:k/%d) | %s | %d | %d-fold | %s | %s | %d | %d | %d |\n",
+		b.WriteString(ufmt.Sprintf("| [#%d](/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/kami:k/%d) | %s | %d | %d-fold | %s | %s | %d | %d | %d |\n",
 			rec.ID,
 			rec.ID,
 			rec.Title,
@@ -94,14 +94,14 @@ func renderHome() string {
 
 func renderDetail(rec *Record) string {
 	var b strings.Builder
-	b.WriteString(ufmt.Sprintf("[← Gallery](/r/lowki/kami) · [Hall of Folds](/r/lowki/kami:leaderboard)\n\n"))
+	b.WriteString(ufmt.Sprintf("[← Gallery](/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/kami) · [Hall of Folds](/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/kami:leaderboard)\n\n"))
 	b.WriteString(ufmt.Sprintf("# #%d — %s\n\n", rec.ID, rec.Title))
 	b.WriteString(kami.RenderMarkdown(rec.Patch, rec.Generation, rec.Title))
 	b.WriteString("\n\n")
 
 	lineage := "Genesis Original (Gen 1)"
 	if rec.ParentA > 0 && rec.ParentB > 0 {
-		lineage = ufmt.Sprintf("Folded from [#%d](/r/lowki/kami:k/%d) × [#%d](/r/lowki/kami:k/%d) (Gen %d)",
+		lineage = ufmt.Sprintf("Folded from [#%d](/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/kami:k/%d) × [#%d](/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/kami:k/%d) (Gen %d)",
 			rec.ParentA, rec.ParentA, rec.ParentB, rec.ParentB, rec.Generation)
 	}
 
@@ -131,7 +131,7 @@ func renderDetail(rec *Record) string {
 
 func appendLineage(b *strings.Builder, rec *Record, depth int) {
 	b.WriteString(strings.Repeat("  ", depth))
-	b.WriteString(ufmt.Sprintf("- [#%d %s](/r/lowki/kami:k/%d) (Gen %d)\n", rec.ID, rec.Title, rec.ID, rec.Generation))
+	b.WriteString(ufmt.Sprintf("- [#%d %s](/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/kami:k/%d) (Gen %d)\n", rec.ID, rec.Title, rec.ID, rec.Generation))
 	if depth >= 8 {
 		return
 	}
@@ -161,7 +161,7 @@ func renderLeaderboard() string {
 	}
 
 	var b strings.Builder
-	b.WriteString("[← Gallery](/r/lowki/kami)\n\n")
+	b.WriteString("[← Gallery](/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/kami)\n\n")
 	b.WriteString("# Hall of Folds\n\n")
 	b.WriteString("| Rank | Kami | Gen | Creator | Child Folds | Tips (ugnot) |\n")
 	b.WriteString("|---|---|---|---|---|---|\n")
@@ -169,7 +169,7 @@ func renderLeaderboard() string {
 		if i >= 25 {
 			break
 		}
-		b.WriteString(ufmt.Sprintf("| %d | [#%d %s](/r/lowki/kami:k/%d) | %d | `%s` | %d | %d |\n",
+		b.WriteString(ufmt.Sprintf("| %d | [#%d %s](/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/kami:k/%d) | %d | `%s` | %d | %d |\n",
 			i+1, rec.ID, rec.Title, rec.ID, rec.Generation, shortAddr(rec.Creator), rec.FoldCount, rec.TipsUgnot))
 	}
 	return b.String()

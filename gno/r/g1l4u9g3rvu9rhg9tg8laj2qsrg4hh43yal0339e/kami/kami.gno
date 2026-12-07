@@ -11,7 +11,7 @@ import (
 	"strconv"
 	"strings"
 
-	"gno.land/p/lowki/kami"
+	"gno.land/p/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/kami"
 	"gno.land/p/nt/avl/v0"
 	"gno.land/p/nt/ufmt/v0"
 )

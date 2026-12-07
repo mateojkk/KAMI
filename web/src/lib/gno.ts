@@ -1,6 +1,6 @@
 import { KamiRecord, Patch, StudioStats } from "../types/kami";
 
-export const DEFAULT_REALM_PATH = "gno.land/r/lowki/kami";
+export const DEFAULT_REALM_PATH = "gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/kami";
 
 export interface NetworkPreset {
   id: "local" | "onyx" | "preview";

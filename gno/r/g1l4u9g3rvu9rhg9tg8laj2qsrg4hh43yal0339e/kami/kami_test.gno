@@ -59,7 +59,7 @@ func TestMintAndFoldWithRoyaltySplit(cur realm, t *testing.T) {
 	}
 
 	// Carol folds #1 (alice) and #4 (bob) into #5, attaching 1001 ugnot tribute.
-	realmAddr := chain.PackageAddress("gno.land/r/lowki/kami")
+	realmAddr := chain.PackageAddress("gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/kami")
 	foldCoins := chain.NewCoins(chain.NewCoin("ugnot", 1001))
 	testing.SetRealm(testing.NewUserRealm(carol))
 	testing.SetOriginCaller(carol)
@@ -99,7 +99,7 @@ func TestTipKamiSplitsRoyalties(cur realm, t *testing.T) {
 	idChild := FoldKamis(cross(cur), 1, idB, "Twilight Fold", 777)
 
 	// Tipping the folded child (#5, created by carol) splits 70% carol, 15% alice, 15% bob.
-	realmAddr := chain.PackageAddress("gno.land/r/lowki/kami")
+	realmAddr := chain.PackageAddress("gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/kami")
 	tipCoins := chain.NewCoins(chain.NewCoin("ugnot", 1000))
 	testing.SetRealm(testing.NewUserRealm(alice))
 	testing.SetOriginCaller(alice)
