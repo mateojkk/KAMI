@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { DetailPanel } from "../components/DetailPanel";
 import { KamiCard } from "../components/KamiCard";
 import { OrigamiSvg } from "../components/OrigamiSvg";
@@ -50,13 +50,17 @@ export function GalleryView({
   const hero = records.find((record) => record.id === 3) ?? records[0] ?? GENESIS_PREVIEW_RECORDS[0]!;
   const heroKey = `kami-${hero.id}`;
   const heroPlaying = player.isPlaying(heroKey);
-  const { targetKey, stop } = player;
+  const { stop } = player;
 
+  // Stop playback only when the selection actually moves to another Kamis.
+  // Watching targetKey here would also kill the hero play button.
+  const previousSelectedId = useRef<number | null>(null);
   useEffect(() => {
-    if (targetKey?.startsWith("kami-") && targetKey !== `kami-${selected?.id}`) {
+    if (previousSelectedId.current !== null && previousSelectedId.current !== selected?.id) {
       stop();
     }
-  }, [selected?.id, targetKey, stop]);
+    previousSelectedId.current = selected?.id ?? null;
+  }, [selected?.id, stop]);
 
   const loading = status === "loading" && records.length === 0;
   const failed = status === "error" && records.length === 0;
