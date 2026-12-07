@@ -2,12 +2,12 @@
 
 Record at 1080p, browser at 100%, system audio on. The synth is the point, so
 make sure the recording captures tab audio. Open the hosted studio (or
-`npm run dev`) with the network set to **Onyx Testnet (onyx-1)**.
+`npm run dev`) with the network set to **Onyx Testnet · onyx-1**.
 
 ## 0:00 — Hook (15s)
 
 - Start on the gallery hero: "Paper has a pulse."
-- Click a Kami card, press **Listen to this Kami**.
+- Click **▶ Hear #3** on the featured origami.
 - Let the origami pulse and the loop play for a few seconds.
 - Say: "Every Kami is one on-chain integer genome that renders an origami SVG
   and drives this synth. No audio files, no image files."
@@ -15,28 +15,35 @@ make sure the recording captures tab audio. Open the hosted studio (or
 ## 0:15 — The collection (25s)
 
 - Scroll the gallery. Point out Gen 1 originals and the Gen 2 fold.
-- Select **First Onyx Fold**. Show `#1 × #2`, Gen 2, and the tip split note.
-- Open the gnoweb link for the same Kami and show the native on-chain SVG and
-  lineage tree.
+- Select **First Onyx Fold** (`№ 005`). Show `#1 × #2`, GEN 2, and the tip split
+  note in the detail panel.
+- Press the round play button next to **LISTEN TO THIS KAMI**.
+- Open the gnoweb link at the bottom of the detail panel and show the native
+  on-chain SVG and lineage tree.
 
 ## 0:40 — Studio (35s)
 
-- Open **Studio**. Hit **Randomize** once or twice; press play.
-- Change symmetry (4/6/8), palette, scale, and BPM; let the sound change.
+- Open **Studio**. Hit **Randomize ↻** once or twice; press play.
+- Change symmetry (4/6/8), palette, scale, BPM, layers, and twist; let the sound
+  and the crest change together.
 - Click a few sequencer steps to edit the rhythm.
 - Say: "The same fields are the mint arguments. The seed makes it reproducible."
-- Connect Adena, mint it, wait for confirmation, and return to the gallery.
+- Connect Adena, mint it, wait for the confirmation notice, and return to the
+  gallery where the new Kami is selected.
 
 ## 1:15 — Fold lab (35s)
 
-- Open **Fold Lab**. Pick two different Kamis and a salt.
-- Show the child preview and play it.
+- Open **Fold Lab**. Pick two different Kamis and type a salt (or hit
+  **Reshuffle salt ↻**).
+- Show the child preview and press **Hear the fold ▶**.
 - Say: "The salt is the entire fold input, so this preview is exactly what the
   chain will store."
-- Fold on-chain, wait, then open the child and show its lineage.
+- Fold on-chain, wait for the confirmation, then open the child and show its
+  lineage.
 
 ## 1:50 — Wrap (10s)
 
+- Open **Hall of Folds** to show the tip/fold ranking.
 - Show the gnoweb gallery root and the leaderboard.
 - Say: "A reusable Gno package, a stateful realm, a native gnoweb gallery, and a
   WebAudio studio. Kami: folded sound and art."

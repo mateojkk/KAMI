@@ -20,6 +20,12 @@ Kami is deployed on the Gno.land Onyx testnet:
 
 The gallery renders the latest Kamis, generation seals, lineage, and the leaderboard directly on-chain. The studio connects to the same realm by default and falls back to Offline Preview when selected.
 
+The browser is an exact mirror of the chain, checked against live `onyx-1` state:
+
+- `foldPatches(#1, #2, 4701)` reproduces Kami #5 (`First Onyx Fold`) field for field, including the 64-bit child seed.
+- `buildOrigamiGeometry` reproduces the on-chain SVG of Kami #1: all 48 facets, all 16 sequencer dots, palette fills, and the core.
+- The three Offline Preview records match on-chain genesis records #1–#3.
+
 To redeploy from a different account, run `./scripts/deploy-onyx.sh <key-name>` after updating the address in the script and in the files listed above.
 
 ## Host the studio
