@@ -10,6 +10,18 @@ Kami joins deterministic origami SVG and a 16-step WebAudio synthesizer in one i
 
 Kami deploys under an address namespace, which needs no username registration: the package lives at `gno.land/p/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/kami` and the realm at `gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/kami`. Only that address can publish there. If you deploy from a different account, update both `gnomod.toml` files, the realm import and render links, the test package address, and `DEFAULT_REALM_PATH` in `web/src/lib/gno.ts`. The three starter Kamis are seeded by the realm at initialization.
 
+## Live on Onyx
+
+Kami is deployed on the Gno.land Onyx testnet:
+
+- Gallery (gnoweb): https://onyx.testnets.gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/kami
+- Realm: `gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/kami`
+- Package: `gno.land/p/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/kami`
+
+The gallery renders the latest Kamis, generation seals, lineage, and the leaderboard directly on-chain. The studio connects to the same realm by default and falls back to Offline Preview when selected.
+
+To redeploy from a different account, run `./scripts/deploy-onyx.sh <key-name>` after updating the address in the script and in the files listed above.
+
 ## Run the studio
 
 ```sh
@@ -18,7 +30,7 @@ npm ci
 npm run dev
 ```
 
-Open the Vite URL. Offline Preview works without a node or wallet. Select Local gnodev after starting a local realm, or Onyx after deploying there. Adena is needed for mint, fold, and tip transactions. Audio starts after pressing Play, as browsers require a user gesture.
+Open the Vite URL. The studio loads the live Onyx realm by default. Select Offline Preview for the three bundled sample Kamis without a node or wallet, or Local gnodev after starting a local realm. Adena is needed for mint, fold, and tip transactions. Audio starts after pressing Play, as browsers require a user gesture.
 
 ## Run Gno tests
 

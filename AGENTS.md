@@ -44,6 +44,13 @@ Local chain: from `gno/`, run
 `GNOROOT=/path/to/gno gnodev local -root /path/to/gno`.
 RPC is `127.0.0.1:26657`, gnoweb is `127.0.0.1:8888`.
 
+Onyx deployment is scripted in `scripts/deploy-onyx.sh`. It deploys the package,
+polls `vm/qpkgmeta_json` until the approval oracle marks it `live`, then deploys
+the dependent realm. Gas is priced at 1ugnot per 1000 gas, so `-gas-fee` must be
+at least `gas-wanted / 1000`; the package needs ~24M gas and the realm ~30M, so
+the script uses 30M/60M. A fresh key can be passed with `GNOKEY_HOME` and
+`GNOKEY_PASSWORD_FILE` for non-interactive signing.
+
 ## Cross-language invariants (most important)
 
 The TypeScript engine is an exact mirror of the Gno implementation. A live preview

@@ -22,7 +22,7 @@ function Lineage({ record, records, onSelect, depth = 0 }: { record: KamiRecord;
 
 function App() {
   const [view, setView] = useState<View>("gallery");
-  const [networkId, setNetworkId] = useState("preview");
+  const [networkId, setNetworkId] = useState("onyx");
   const network = NETWORK_PRESETS.find((n) => n.id === networkId) || NETWORK_PRESETS[2];
   const [records, setRecords] = useState<KamiRecord[]>(GENESIS_PREVIEW_RECORDS);
   const [stats, setStats] = useState(initialStats);
