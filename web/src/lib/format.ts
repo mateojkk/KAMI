@@ -1,0 +1,81 @@
+export function classNames(...parts: Array<string | false | null | undefined>): string {
+  return parts.filter(Boolean).join(" ");
+}
+
+export function shortenAddress(address: string, head = 8, tail = 5): string {
+  if (address.length <= head + tail + 1) return address;
+  return `${address.slice(0, head)}…${address.slice(-tail)}`;
+}
+
+export function shortenHash(hash: string): string {
+  if (!hash) return "";
+  if (hash.length <= 16) return hash;
+  return `${hash.slice(0, 10)}…${hash.slice(-6)}`;
+}
+
+export function formatInteger(value: number): string {
+  return new Intl.NumberFormat("en-US").format(value);
+}
+
+/** ugnot -> GNOT, trimming trailing zeros but keeping up to six decimals. */
+export function formatGnot(ugnot: number): string {
+  if (!Number.isFinite(ugnot) || ugnot === 0) return "0 GNOT";
+  const value = ugnot / 1_000_000;
+  const maximumFractionDigits = Math.abs(value) >= 1000 ? 2 : 6;
+  const formatted = new Intl.NumberFormat("en-US", {
+    minimumFractionDigits: 0,
+    maximumFractionDigits,
+  }).format(value);
+  return `${formatted} GNOT`;
+}
+
+/** Parse a positive GNOT decimal string into integer ugnot. */
+export function gnotToUgnot(raw: string): number | null {
+  const trimmed = raw.trim();
+  if (!/^\d+(\.\d{0,6})?$/.test(trimmed)) return null;
+  const [whole, fraction = ""] = trimmed.split(".");
+  const padded = (fraction + "000000").slice(0, 6);
+  try {
+    const ugnot = BigInt(whole ?? "0") * 1_000_000n + BigInt(padded);
+    if (ugnot <= 0n || ugnot > BigInt(Number.MAX_SAFE_INTEGER)) return null;
+    return Number(ugnot);
+  } catch {
+    return null;
+  }
+}
+
+export function bytesLength(value: string): number {
+  return new TextEncoder().encode(value).length;
+}
+
+/** Mirrors `sanitizeTitle` in the realm: trimmed, 1..48 bytes, no markup chars. */
+export function validateTitle(raw: string): string | null {
+  const title = raw.trim();
+  if (title.length === 0) return "Title cannot be empty.";
+  if (bytesLength(title) > 48) return "Title must be 48 bytes or fewer.";
+  if (/[<>"\\|[\]]/.test(title)) {
+    return 'Title cannot contain < > " \\ | [ or ].';
+  }
+  if (/[\u0000-\u001f]/.test(title)) {
+    return "Title cannot contain control characters.";
+  }
+  return null;
+}
+
+export function errorMessage(error: unknown): string {
+  if (error instanceof Error) return error.message;
+  if (typeof error === "string") return error;
+  return "Unknown error";
+}
+
+export function sleep(ms: number): Promise<void> {
+  return new Promise((resolve) => window.setTimeout(resolve, ms));
+}
+
+export function pattern(mask: number): string {
+  let out = "";
+  for (let step = 0; step < 16; step += 1) {
+    out += (mask & (1 << step)) !== 0 ? "#" : ".";
+  }
+  return out;
+}

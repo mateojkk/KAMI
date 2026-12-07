@@ -1,65 +1,90 @@
-import React from "react";
-
 interface SequencerGridProps {
   leadMask: number;
   bassMask: number;
-  activeStep: number;
+  activeStep?: number;
   readonly?: boolean;
   onToggleLead?: (step: number) => void;
   onToggleBass?: (step: number) => void;
 }
 
-export const SequencerGrid: React.FC<SequencerGridProps> = ({
+const STEPS = Array.from({ length: 16 }, (_, index) => index);
+
+export function SequencerGrid({
   leadMask,
   bassMask,
-  activeStep,
+  activeStep = -1,
   readonly = false,
   onToggleLead,
   onToggleBass,
-}) => {
-  const steps = Array.from({ length: 16 }, (_, i) => i);
-
+}: SequencerGridProps) {
   return (
-    <div className="seq-grid">
-      <div className="seq-row">
-        <span className="seq-label">LEAD</span>
-        <div className="seq-cells">
-          {steps.map((step) => {
+    <div className="sequencer" aria-label="16-step sequencer">
+      <div className="sequencer__row">
+        <span className="sequencer__label">Lead</span>
+        <div className="sequencer__cells">
+          {STEPS.map((step) => {
             const on = (leadMask & (1 << step)) !== 0;
             const current = activeStep === step;
             return (
               <button
                 key={step}
                 type="button"
+                className={[
+                  "sequencer__cell",
+                  on ? "is-lead" : "",
+                  current ? "is-current" : "",
+                  step % 4 === 0 ? "is-beat" : "",
+                ]
+                  .filter(Boolean)
+                  .join(" ")}
                 disabled={readonly}
+                aria-pressed={on}
+                aria-label={`Lead step ${step + 1}${on ? ", on" : ", off"}`}
                 onClick={() => onToggleLead?.(step)}
-                className={`seq-cell ${on ? "on-lead" : ""} ${current ? "is-now" : ""} ${step % 4 === 0 ? "is-beat" : ""}`}
-                title={`Lead Step ${step + 1}`}
               />
             );
           })}
         </div>
       </div>
 
-      <div className="seq-row">
-        <span className="seq-label">BASS</span>
-        <div className="seq-cells">
-          {steps.map((step) => {
+      <div className="sequencer__row">
+        <span className="sequencer__label">Bass</span>
+        <div className="sequencer__cells">
+          {STEPS.map((step) => {
             const on = (bassMask & (1 << step)) !== 0;
             const current = activeStep === step;
             return (
               <button
                 key={step}
                 type="button"
+                className={[
+                  "sequencer__cell",
+                  on ? "is-bass" : "",
+                  current ? "is-current" : "",
+                  step % 4 === 0 ? "is-beat" : "",
+                ]
+                  .filter(Boolean)
+                  .join(" ")}
                 disabled={readonly}
+                aria-pressed={on}
+                aria-label={`Bass step ${step + 1}${on ? ", on" : ", off"}`}
                 onClick={() => onToggleBass?.(step)}
-                className={`seq-cell ${on ? "on-bass" : ""} ${current ? "is-now" : ""} ${step % 4 === 0 ? "is-beat" : ""}`}
-                title={`Bass Step ${step + 1}`}
               />
             );
           })}
         </div>
       </div>
+
+      <div className="sequencer__numbers" aria-hidden="true">
+        <span />
+        <div>
+          {STEPS.map((step) => (
+            <span key={step} className={step % 4 === 0 ? "is-beat" : ""}>
+              {step + 1}
+            </span>
+          ))}
+        </div>
+      </div>
     </div>
   );
-};
+}

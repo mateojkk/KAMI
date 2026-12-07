@@ -1,5 +1,13 @@
+export type Symmetry = 4 | 6 | 8;
+
+export const SYMMETRIES: Symmetry[] = [4, 6, 8];
+
+/**
+ * The complete Kami genome. This is the TypeScript mirror of `kami.Patch` in
+ * gno/p/<deployer>/kami/genome.gno. Keep field order and ranges identical.
+ */
 export interface Patch {
-  symmetry: 4 | 6 | 8;
+  symmetry: Symmetry;
   palette: number; // 0..5
   scale: number; // 0..5
   wave: number; // 0..3
@@ -8,7 +16,7 @@ export interface Patch {
   foldTwist: number; // -45..45
   leadMask: number; // 16-bit
   bassMask: number; // 16-bit
-  seed: string; // uint64 string
+  seed: string; // uint64 as a decimal string across JSON boundaries
 }
 
 export interface KamiRecord {
@@ -30,6 +38,12 @@ export interface StudioStats {
   totalTipsUgnot: number;
 }
 
+export const EMPTY_STATS: StudioStats = {
+  totalKamis: 0,
+  totalFolds: 0,
+  totalTipsUgnot: 0,
+};
+
 export interface PaletteInfo {
   name: string;
   bg: string;
@@ -41,6 +55,7 @@ export interface PaletteInfo {
   ink: string;
 }
 
+/** Exact mirror of `palettes` in gno/p/<deployer>/kami/svg.gno. */
 export const PALETTES: PaletteInfo[] = [
   {
     name: "Washi",
@@ -106,18 +121,46 @@ export const PALETTES: PaletteInfo[] = [
 
 export interface ScaleInfo {
   name: string;
-  intervals: number[]; // semitones relative to root (D3/D4)
+  /** Semitone intervals above the D4 root, repeated across two octaves. */
+  intervals: number[];
+  character: string;
 }
 
+/** Names must match `ScaleName` in genome.gno. Intervals drive the browser synth. */
 export const SCALES: ScaleInfo[] = [
-  { name: "Hirajoshi", intervals: [0, 2, 3, 7, 8, 12, 14, 15, 19, 20] },
-  { name: "Insen", intervals: [0, 1, 5, 7, 10, 12, 13, 17, 19, 22] },
-  { name: "Yo", intervals: [0, 2, 5, 7, 9, 12, 14, 17, 19, 21] },
-  { name: "Iwato", intervals: [0, 1, 5, 6, 10, 12, 13, 17, 18, 22] },
-  { name: "Pentatonic", intervals: [0, 3, 5, 7, 10, 12, 15, 17, 19, 22] },
-  { name: "Dorian", intervals: [0, 2, 3, 5, 7, 9, 10, 12, 14, 17] },
+  {
+    name: "Hirajoshi",
+    intervals: [0, 2, 3, 7, 8, 12, 14, 15, 19, 20],
+    character: "taut, meditative",
+  },
+  {
+    name: "Insen",
+    intervals: [0, 1, 5, 7, 10, 12, 13, 17, 19, 22],
+    character: "smoky, unresolved",
+  },
+  {
+    name: "Yo",
+    intervals: [0, 2, 5, 7, 9, 12, 14, 17, 19, 21],
+    character: "bright, folkloric",
+  },
+  {
+    name: "Iwato",
+    intervals: [0, 1, 5, 6, 10, 12, 13, 17, 18, 22],
+    character: "stark, ritual",
+  },
+  {
+    name: "Pentatonic",
+    intervals: [0, 3, 5, 7, 10, 12, 15, 17, 19, 22],
+    character: "open, floating",
+  },
+  {
+    name: "Dorian",
+    intervals: [0, 2, 3, 5, 7, 9, 10, 12, 14, 17],
+    character: "warm, modal",
+  },
 ];
 
+/** Names must match `WaveName` in genome.gno. */
 export const WAVES = [
   "Koto Pluck",
   "Warm Sine",
@@ -125,17 +168,23 @@ export const WAVES = [
   "Shrine Bell",
 ] as const;
 
+export const DEPLOYER_ADDRESS = "g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e";
+
+/**
+ * Offline fallback. Mirrors `seedGenesis` in the realm: same three patches,
+ * titles, generation, and creator attribution.
+ */
 export const GENESIS_PREVIEW_RECORDS: KamiRecord[] = [
   {
     id: 1,
     title: "Koto Sunrise",
-    creator: "g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5",
+    creator: DEPLOYER_ADDRESS,
     parentA: 0,
     parentB: 0,
     generation: 1,
     createdAt: 1,
     tipsUgnot: 0,
-    foldCount: 1,
+    foldCount: 0,
     patch: {
       symmetry: 6,
       palette: 0,
@@ -152,13 +201,13 @@ export const GENESIS_PREVIEW_RECORDS: KamiRecord[] = [
   {
     id: 2,
     title: "Sumi Pulse",
-    creator: "g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5",
+    creator: DEPLOYER_ADDRESS,
     parentA: 0,
     parentB: 0,
     generation: 1,
     createdAt: 1,
     tipsUgnot: 0,
-    foldCount: 1,
+    foldCount: 0,
     patch: {
       symmetry: 8,
       palette: 1,
@@ -175,7 +224,7 @@ export const GENESIS_PREVIEW_RECORDS: KamiRecord[] = [
   {
     id: 3,
     title: "Kintsugi Bloom",
-    creator: "g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5",
+    creator: DEPLOYER_ADDRESS,
     parentA: 0,
     parentB: 0,
     generation: 1,
@@ -196,3 +245,9 @@ export const GENESIS_PREVIEW_RECORDS: KamiRecord[] = [
     },
   },
 ];
+
+export const GENESIS_PREVIEW_STATS: StudioStats = {
+  totalKamis: GENESIS_PREVIEW_RECORDS.length,
+  totalFolds: 0,
+  totalTipsUgnot: 0,
+};

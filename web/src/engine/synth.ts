@@ -1,177 +1,217 @@
-import { Patch, SCALES } from "../types/kami";
-import { splitMix64 } from "./origami";
+import { SCALES, type Patch } from "../types/kami";
+import { splitMix64 } from "./rng";
+
+type StepListener = (step: number, leadHit: boolean, bassHit: boolean) => void;
 
 function midiToFreq(midi: number): number {
   return 440 * Math.pow(2, (midi - 69) / 12);
 }
 
 /**
- * Polyphonic WebAudio synthesizer driven 1:1 by a Kami Patch genome.
- * Uses lookahead scheduling on AudioContext.currentTime for rock-solid rhythm.
+ * Polyphonic WebAudio synth driven entirely by a Kami Patch.
+ *
+ * No audio files are loaded: the seed, scale, wave, and 16-bit masks are the
+ * score. Scheduling uses a 25 ms timer with a 120 ms lookahead so the rhythm is
+ * stable even when React is busy rendering.
  */
 export class KamiSynth {
   private ctx: AudioContext | null = null;
-  private masterGain: GainNode | null = null;
-  private delayNode: DelayNode | null = null;
-  private timerId: number | null = null;
+  private voiceBus: GainNode | null = null;
+  private delay: DelayNode | null = null;
+  private timer: number | null = null;
   private nextNoteTime = 0;
   private currentStep = 0;
   private running = false;
   private patch: Patch | null = null;
-  private stepListeners = new Set<(step: number, leadHit: boolean, bassHit: boolean) => void>();
+  private listeners = new Set<StepListener>();
 
   private ensureContext(): AudioContext {
     if (!this.ctx) {
-      const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-      const ctx = new AudioCtx();
-      const comp = ctx.createDynamicsCompressor();
-      comp.threshold.value = -14;
-      comp.ratio.value = 4;
+      const Ctor =
+        window.AudioContext ??
+        (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+      const ctx = new Ctor();
+
+      const compressor = ctx.createDynamicsCompressor();
+      compressor.threshold.value = -16;
+      compressor.knee.value = 18;
+      compressor.ratio.value = 4;
+      compressor.attack.value = 0.004;
+      compressor.release.value = 0.22;
 
       const master = ctx.createGain();
-      master.gain.value = 0.52;
+      master.gain.value = 0.55;
 
-      const delay = ctx.createDelay(1.0);
+      const voiceBus = ctx.createGain();
+      voiceBus.gain.value = 0.9;
+
+      const delay = ctx.createDelay(1);
       delay.delayTime.value = 0.28;
-      const fb = ctx.createGain();
-      fb.gain.value = 0.28;
+
+      const feedback = ctx.createGain();
+      feedback.gain.value = 0.26;
+
       const wetFilter = ctx.createBiquadFilter();
       wetFilter.type = "lowpass";
-      wetFilter.frequency.value = 2600;
-      const wetGain = ctx.createGain();
-      wetGain.gain.value = 0.26;
+      wetFilter.frequency.value = 2400;
 
-      master.connect(comp);
-      master.connect(delay);
+      const wetGain = ctx.createGain();
+      wetGain.gain.value = 0.24;
+
+      voiceBus.connect(master);
+      voiceBus.connect(delay);
       delay.connect(wetFilter);
-      wetFilter.connect(fb);
-      fb.connect(delay);
+      wetFilter.connect(feedback);
+      feedback.connect(delay);
       wetFilter.connect(wetGain);
-      wetGain.connect(comp);
-      comp.connect(ctx.destination);
+      wetGain.connect(master);
+      master.connect(compressor);
+      compressor.connect(ctx.destination);
 
       this.ctx = ctx;
-      this.masterGain = master;
-      this.delayNode = delay;
+      this.voiceBus = voiceBus;
+      this.delay = delay;
     }
+
     if (this.ctx.state === "suspended") {
       void this.ctx.resume();
     }
     return this.ctx;
   }
 
-  public setPatch(patch: Patch): void {
-    this.patch = patch;
-    if (this.delayNode && this.ctx) {
-      // Tempo-sync delay to dotted eighth note.
-      const sixteenth = 60 / patch.bpm / 4;
-      this.delayNode.delayTime.setTargetAtTime(Math.min(0.6, sixteenth * 3), this.ctx.currentTime, 0.05);
-    }
-  }
-
-  public onStep(cb: (step: number, leadHit: boolean, bassHit: boolean) => void): () => void {
-    this.stepListeners.add(cb);
-    return () => this.stepListeners.delete(cb);
+  public onStep(listener: StepListener): () => void {
+    this.listeners.add(listener);
+    return () => this.listeners.delete(listener);
   }
 
   public isPlaying(): boolean {
     return this.running;
   }
 
+  public setPatch(patch: Patch): void {
+    this.patch = patch;
+    if (this.delay && this.ctx) {
+      const sixteenth = 60 / Math.max(40, patch.bpm) / 4;
+      this.delay.delayTime.setTargetAtTime(
+        Math.min(0.6, sixteenth * 3),
+        this.ctx.currentTime,
+        0.05,
+      );
+    }
+  }
+
   public start(patch: Patch): void {
-    this.setPatch(patch);
     const ctx = this.ensureContext();
+    this.setPatch(patch);
     if (this.running) return;
+
+    if (this.voiceBus) {
+      this.voiceBus.gain.cancelScheduledValues(ctx.currentTime);
+      this.voiceBus.gain.setValueAtTime(0.9, ctx.currentTime);
+    }
+
     this.running = true;
     this.currentStep = 0;
-    this.nextNoteTime = ctx.currentTime + 0.04;
-    this.timerId = window.setInterval(() => this.scheduler(), 25);
+    this.nextNoteTime = ctx.currentTime + 0.06;
+    this.timer = window.setInterval(() => this.tick(), 25);
   }
 
   public stop(): void {
     this.running = false;
-    if (this.timerId !== null) {
-      window.clearInterval(this.timerId);
-      this.timerId = null;
+    if (this.timer !== null) {
+      window.clearInterval(this.timer);
+      this.timer = null;
     }
-    for (const cb of this.stepListeners) {
-      cb(-1, false, false);
+    if (this.ctx && this.voiceBus) {
+      this.voiceBus.gain.cancelScheduledValues(this.ctx.currentTime);
+      this.voiceBus.gain.setTargetAtTime(0.0001, this.ctx.currentTime, 0.03);
     }
+    this.emit(-1, false, false);
   }
 
-  public triggerPreviewNote(patch: Patch, step: number): void {
-    this.setPatch(patch);
+  /** Audition one step without starting the loop (used by the sequencer). */
+  public audition(patch: Patch, step: number): void {
     const ctx = this.ensureContext();
-    this.scheduleStep(step, ctx.currentTime + 0.01, patch);
+    this.setPatch(patch);
+    this.scheduleStep(step, ctx.currentTime + 0.01, patch, false);
   }
 
-  private scheduler(): void {
+  private tick(): void {
     if (!this.running || !this.ctx || !this.patch) return;
-    const lookaheadSec = 0.12;
-    while (this.nextNoteTime < this.ctx.currentTime + lookaheadSec) {
-      this.scheduleStep(this.currentStep, this.nextNoteTime, this.patch);
-      const stepDur = 60 / this.patch.bpm / 4; // 16th note
-      this.nextNoteTime += stepDur;
+    const lookahead = 0.12;
+    while (this.nextNoteTime < this.ctx.currentTime + lookahead) {
+      this.scheduleStep(this.currentStep, this.nextNoteTime, this.patch, true);
+      this.nextNoteTime += 60 / Math.max(40, this.patch.bpm) / 4;
       this.currentStep = (this.currentStep + 1) % 16;
     }
   }
 
-  private scheduleStep(step: number, time: number, patch: Patch): void {
-    if (!this.ctx || !this.masterGain) return;
+  private scheduleStep(step: number, time: number, patch: Patch, notify: boolean): void {
+    if (!this.ctx) return;
+
     const leadHit = (patch.leadMask & (1 << step)) !== 0;
     const bassHit = (patch.bassMask & (1 << step)) !== 0;
+    const scale = SCALES[patch.scale] ?? SCALES[0]!;
 
-    const scale = SCALES[patch.scale % SCALES.length];
-    const seed = BigInt(patch.seed || "1");
+    let seed: bigint;
+    try {
+      seed = BigInt(patch.seed || "0");
+    } catch {
+      seed = 0n;
+    }
+
     const stepHash = splitMix64(seed ^ BigInt(step * 7919 + 17));
     const baseMidi = 62; // D4
 
     if (leadHit) {
       const degree = Number(stepHash % BigInt(scale.intervals.length));
-      const freq = midiToFreq(baseMidi + scale.intervals[degree]);
-      this.playLeadVoice(time, freq, patch.wave, patch.creaseDepth);
+      const interval = scale.intervals[degree] ?? 0;
+      this.playLead(time, midiToFreq(baseMidi + interval), patch.wave, patch.creaseDepth);
     }
 
     if (bassHit) {
-      const bassDeg = Number((stepHash >> 8n) % 3n);
-      const interval = scale.intervals[bassDeg] ?? 0;
-      const freq = midiToFreq(baseMidi - 24 + interval);
-      this.playBassVoice(time, freq);
+      const bassDegree = Number((stepHash >> 8n) % 3n);
+      const interval = scale.intervals[bassDegree] ?? 0;
+      this.playBass(time, midiToFreq(baseMidi - 24 + interval));
     }
 
+    if (!notify) return;
     const delayMs = Math.max(0, (time - this.ctx.currentTime) * 1000);
     window.setTimeout(() => {
       if (!this.running) return;
-      for (const cb of this.stepListeners) {
-        cb(step, leadHit, bassHit);
-      }
+      this.emit(step, leadHit, bassHit);
     }, delayMs);
   }
 
-  private playLeadVoice(time: number, freq: number, wave: number, depth: number): void {
-    if (!this.ctx || !this.masterGain) return;
-    const ctx = this.ctx;
-    const out = this.masterGain;
+  private emit(step: number, leadHit: boolean, bassHit: boolean): void {
+    for (const listener of this.listeners) {
+      listener(step, leadHit, bassHit);
+    }
+  }
 
-    const gain = ctx.createGain();
-    const filter = ctx.createBiquadFilter();
-    filter.type = "lowpass";
+  private playLead(time: number, freq: number, wave: number, depth: number): void {
+    if (!this.ctx || !this.voiceBus) return;
+    const ctx = this.ctx;
+    const bus = this.voiceBus;
 
     if (wave === 0) {
-      // 0: Koto Pluck
+      // Koto pluck: triangle fundamental + fast-decaying saw overtone.
       const osc = ctx.createOscillator();
+      const overtone = ctx.createOscillator();
+      const overGain = ctx.createGain();
+      const filter = ctx.createBiquadFilter();
+      const gain = ctx.createGain();
+
       osc.type = "triangle";
       osc.frequency.setValueAtTime(freq, time);
-      const overtone = ctx.createOscillator();
       overtone.type = "sawtooth";
       overtone.frequency.setValueAtTime(freq * 2, time);
-
-      const overGain = ctx.createGain();
-      overGain.gain.setValueAtTime(0.18, time);
+      overGain.gain.setValueAtTime(0.16, time);
       overGain.gain.exponentialRampToValueAtTime(0.001, time + 0.14);
 
-      filter.frequency.setValueAtTime(3400 + depth * 350, time);
-      filter.frequency.exponentialRampToValueAtTime(520, time + 0.35);
+      filter.type = "lowpass";
+      filter.frequency.setValueAtTime(3300 + depth * 360, time);
+      filter.frequency.exponentialRampToValueAtTime(520, time + 0.34);
 
       gain.gain.setValueAtTime(0.001, time);
       gain.gain.linearRampToValueAtTime(0.24, time + 0.006);
@@ -181,46 +221,54 @@ export class KamiSynth {
       overtone.connect(overGain);
       overGain.connect(filter);
       filter.connect(gain);
-      gain.connect(out);
+      gain.connect(bus);
 
       osc.start(time);
       overtone.start(time);
-      osc.stop(time + 0.6);
-      overtone.stop(time + 0.2);
+      osc.stop(time + 0.58);
+      overtone.stop(time + 0.18);
       return;
     }
 
     if (wave === 1) {
-      // 1: Warm Sine
+      // Warm sine: two slightly detuned sines for a soft chorus.
       const oscA = ctx.createOscillator();
       const oscB = ctx.createOscillator();
+      const filter = ctx.createBiquadFilter();
+      const gain = ctx.createGain();
+
       oscA.type = "sine";
       oscB.type = "sine";
       oscA.frequency.setValueAtTime(freq, time);
       oscB.frequency.setValueAtTime(freq * 1.004, time);
 
+      filter.type = "lowpass";
       filter.frequency.setValueAtTime(2200, time);
       gain.gain.setValueAtTime(0.001, time);
-      gain.gain.linearRampToValueAtTime(0.18, time + 0.025);
+      gain.gain.linearRampToValueAtTime(0.18, time + 0.024);
       gain.gain.exponentialRampToValueAtTime(0.0008, time + 0.72);
 
       oscA.connect(filter);
       oscB.connect(filter);
       filter.connect(gain);
-      gain.connect(out);
+      gain.connect(bus);
 
       oscA.start(time);
       oscB.start(time);
-      oscA.stop(time + 0.76);
-      oscB.stop(time + 0.76);
+      oscA.stop(time + 0.74);
+      oscB.stop(time + 0.74);
       return;
     }
 
     if (wave === 2) {
-      // 2: Paper Tri
+      // Paper triangle: short, dry, slightly resonant.
       const osc = ctx.createOscillator();
+      const filter = ctx.createBiquadFilter();
+      const gain = ctx.createGain();
+
       osc.type = "triangle";
       osc.frequency.setValueAtTime(freq, time);
+      filter.type = "lowpass";
       filter.frequency.setValueAtTime(2400, time);
       filter.Q.value = 3.2;
 
@@ -230,20 +278,22 @@ export class KamiSynth {
 
       osc.connect(filter);
       filter.connect(gain);
-      gain.connect(out);
+      gain.connect(bus);
       osc.start(time);
-      osc.stop(time + 0.46);
+      osc.stop(time + 0.44);
       return;
     }
 
-    // 3: Shrine Bell (FM partial)
+    // Shrine bell: two-operator FM with a long inharmonic tail.
     const carrier = ctx.createOscillator();
-    const mod = ctx.createOscillator();
+    const modulator = ctx.createOscillator();
     const modGain = ctx.createGain();
+    const gain = ctx.createGain();
+
     carrier.type = "sine";
-    mod.type = "sine";
+    modulator.type = "sine";
     carrier.frequency.setValueAtTime(freq, time);
-    mod.frequency.setValueAtTime(freq * 2.41, time);
+    modulator.frequency.setValueAtTime(freq * 2.41, time);
     modGain.gain.setValueAtTime(freq * 0.85, time);
     modGain.gain.exponentialRampToValueAtTime(1, time + 0.45);
 
@@ -251,19 +301,19 @@ export class KamiSynth {
     gain.gain.linearRampToValueAtTime(0.2, time + 0.005);
     gain.gain.exponentialRampToValueAtTime(0.0008, time + 0.95);
 
-    mod.connect(modGain);
+    modulator.connect(modGain);
     modGain.connect(carrier.frequency);
     carrier.connect(gain);
-    gain.connect(out);
+    gain.connect(bus);
 
     carrier.start(time);
-    mod.start(time);
-    carrier.stop(time + 1.0);
-    mod.stop(time + 0.55);
+    modulator.start(time);
+    carrier.stop(time + 0.98);
+    modulator.stop(time + 0.5);
   }
 
-  private playBassVoice(time: number, freq: number): void {
-    if (!this.ctx || !this.masterGain) return;
+  private playBass(time: number, freq: number): void {
+    if (!this.ctx || !this.voiceBus) return;
     const ctx = this.ctx;
     const osc = ctx.createOscillator();
     const filter = ctx.createBiquadFilter();
@@ -276,15 +326,13 @@ export class KamiSynth {
     filter.frequency.exponentialRampToValueAtTime(110, time + 0.25);
 
     gain.gain.setValueAtTime(0.001, time);
-    gain.gain.linearRampToValueAtTime(0.32, time + 0.01);
+    gain.gain.linearRampToValueAtTime(0.34, time + 0.01);
     gain.gain.exponentialRampToValueAtTime(0.0008, time + 0.34);
 
     osc.connect(filter);
     filter.connect(gain);
-    gain.connect(this.masterGain);
+    gain.connect(this.voiceBus);
     osc.start(time);
-    osc.stop(time + 0.38);
+    osc.stop(time + 0.36);
   }
 }
-
-export const sharedSynth = new KamiSynth();

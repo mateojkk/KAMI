@@ -1,6 +1,6 @@
-import React, { useMemo } from "react";
+import { useMemo } from "react";
 import { buildOrigamiGeometry } from "../engine/origami";
-import { Patch } from "../types/kami";
+import type { Patch } from "../types/kami";
 
 interface OrigamiSvgProps {
   patch: Patch;
@@ -9,18 +9,28 @@ interface OrigamiSvgProps {
   pulse?: boolean;
   size?: number;
   className?: string;
+  title?: string;
 }
 
-export const OrigamiSvg: React.FC<OrigamiSvgProps> = ({
+/**
+ * Renders the same integer geometry as `RenderCanvas` in svg.gno.
+ * The optional activeStep/pulse only decorate the live preview; the base
+ * artwork is byte-for-byte the on-chain composition.
+ */
+export function OrigamiSvg({
   patch,
   generation = 1,
   activeStep = -1,
   pulse = false,
   size = 360,
   className = "",
-}) => {
-  const geo = useMemo(() => buildOrigamiGeometry(patch, generation), [patch, generation]);
-  const { palette: pal, facets, dots } = geo;
+  title,
+}: OrigamiSvgProps) {
+  const geometry = useMemo(
+    () => buildOrigamiGeometry(patch, generation),
+    [patch, generation],
+  );
+  const { palette, facets, dots } = geometry;
 
   return (
     <svg
@@ -28,51 +38,52 @@ export const OrigamiSvg: React.FC<OrigamiSvgProps> = ({
       width={size}
       height={size}
       viewBox="0 0 400 400"
-      className={`kami-svg ${className}`}
+      className={`origami ${className}`.trim()}
       role="img"
-      aria-label={`Origami ${patch.symmetry}-fold Gen ${generation}`}
+      aria-label={title ?? `Origami Kami, ${patch.symmetry}-fold, generation ${generation}`}
     >
-      <rect x={0} y={0} width={400} height={400} fill={pal.bg} rx={12} />
+      {title ? <title>{title}</title> : null}
+
+      <rect x={0} y={0} width={400} height={400} fill={palette.bg} />
       <rect
         x={14}
         y={14}
         width={372}
         height={372}
         fill="none"
-        stroke={pal.frame}
+        stroke={palette.frame}
         strokeWidth={2}
-        rx={6}
       />
       <circle
         cx={200}
         cy={200}
         r={152}
         fill="none"
-        stroke={pal.frame}
+        stroke={palette.frame}
         strokeWidth={1}
         opacity={0.7}
       />
 
       {dots.map((dot) => {
-        const isCurrent = activeStep === dot.step;
+        const current = activeStep === dot.step;
         return (
           <g key={dot.step}>
-            {isCurrent && (
+            {current ? (
               <circle
                 cx={dot.x}
                 cy={dot.y}
                 r={dot.r + 5}
                 fill="none"
-                stroke={pal.accent}
+                stroke={palette.accent}
                 strokeWidth={1.5}
                 opacity={0.85}
               />
-            )}
+            ) : null}
             <circle
               cx={dot.x}
               cy={dot.y}
-              r={isCurrent ? dot.r + 2 : dot.r}
-              fill={isCurrent ? pal.accent : dot.fill}
+              r={current ? dot.r + 2 : dot.r}
+              fill={current ? palette.accent : dot.fill}
             />
           </g>
         );
@@ -85,19 +96,19 @@ export const OrigamiSvg: React.FC<OrigamiSvgProps> = ({
           transition: "transform 110ms cubic-bezier(0.22, 1, 0.36, 1)",
         }}
       >
-        {facets.map((f, idx) => (
-          <g key={idx}>
+        {facets.map((facet) => (
+          <g key={`${facet.layer}-${facet.index}`}>
             <polygon
-              points={f.leftPoints}
-              fill={f.leftColor}
-              stroke={pal.ink}
+              points={facet.leftPoints}
+              fill={facet.leftColor}
+              stroke={palette.ink}
               strokeWidth={1}
               opacity={0.94}
             />
             <polygon
-              points={f.rightPoints}
-              fill={f.rightColor}
-              stroke={pal.ink}
+              points={facet.rightPoints}
+              fill={facet.rightColor}
+              stroke={palette.ink}
               strokeWidth={1}
               opacity={0.94}
             />
@@ -109,25 +120,22 @@ export const OrigamiSvg: React.FC<OrigamiSvgProps> = ({
         cx={200}
         cy={200}
         r={pulse ? 19 : 16}
-        fill={pal.accent}
-        stroke={pal.ink}
+        fill={palette.accent}
+        stroke={palette.ink}
         strokeWidth={1}
         style={{ transition: "r 110ms ease-out" }}
       />
-      <circle cx={200} cy={200} r={6} fill={pal.light} />
+      <circle cx={200} cy={200} r={6} fill={palette.light} />
 
       <text
         x={374}
         y={376}
-        fill={pal.ink}
-        style={{
-          font: "600 10px monospace",
-          textAnchor: "end",
-          opacity: 0.75,
-        }}
+        fill={palette.ink}
+        textAnchor="end"
+        style={{ font: "600 10px monospace", opacity: 0.75 }}
       >
         GEN {generation}
       </text>
     </svg>
   );
-};
+}

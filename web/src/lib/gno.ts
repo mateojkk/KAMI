@@ -1,50 +1,64 @@
-import { KamiRecord, Patch, StudioStats } from "../types/kami";
+import type { KamiRecord, Patch, StudioStats } from "../types/kami";
 
 export const DEFAULT_REALM_PATH = "gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/kami";
 
+export type NetworkId = "local" | "onyx" | "preview";
+
 export interface NetworkPreset {
-  id: "local" | "onyx" | "preview";
+  id: NetworkId;
   label: string;
+  shortLabel: string;
   rpcUrl: string;
   gnowebUrl: string;
   chainId: string;
+  hint: string;
 }
 
 export const NETWORK_PRESETS: NetworkPreset[] = [
   {
+    id: "onyx",
+    label: "Onyx Testnet · onyx-1",
+    shortLabel: "Onyx",
+    rpcUrl: "https://rpc.onyx.testnets.gno.land:443",
+    gnowebUrl: "https://onyx.testnets.gno.land",
+    chainId: "onyx-1",
+    hint: "Live Gno.land testnet",
+  },
+  {
     id: "local",
     label: "Local gnodev",
+    shortLabel: "Local",
     rpcUrl: "http://127.0.0.1:26657",
     gnowebUrl: "http://127.0.0.1:8888",
     chainId: "dev",
-  },
-  {
-    id: "onyx",
-    label: "Onyx Testnet (onyx-1)",
-    rpcUrl: "https://rpc.latest.testnets.gno.land:443",
-    gnowebUrl: "https://onyx.testnets.gno.land",
-    chainId: "onyx-1",
+    hint: "Local node on port 26657",
   },
   {
     id: "preview",
     label: "Offline Preview",
+    shortLabel: "Preview",
     rpcUrl: "",
     gnowebUrl: "",
     chainId: "preview",
+    hint: "Three bundled sample Kamis",
   },
 ];
 
+export function getNetwork(id: NetworkId): NetworkPreset {
+  return NETWORK_PRESETS.find((network) => network.id === id) ?? NETWORK_PRESETS[0]!;
+}
+
 interface AdenaResponse<T = unknown> {
   code: number;
-  status: string;
-  type: string;
-  message: string;
-  data: T;
+  status?: string;
+  type?: string;
+  message?: string;
+  data?: T;
 }
 
 interface AdenaProvider {
   AddEstablish: (name: string) => Promise<AdenaResponse>;
-  GetAccount: () => Promise<AdenaResponse<{ address: string; coins: string }>>;
+  GetAccount: () => Promise<AdenaResponse<{ address: string; coins?: string }>>;
   DoContract: (params: {
     messages: Array<{
       type: string;
@@ -59,7 +73,7 @@ interface AdenaProvider {
     gasFee?: number;
     gasWanted?: number;
     memo?: string;
-  }) => Promise<AdenaResponse<{ hash: string }>>;
+  }) => Promise<AdenaResponse<{ hash?: string }>>;
 }
 
 declare global {
@@ -68,40 +82,46 @@ declare global {
   }
 }
 
-function toBase64(str: string): string {
-  const bytes = new TextEncoder().encode(str);
-  let bin = "";
-  for (const b of bytes) {
-    bin += String.fromCharCode(b);
+function toBase64(value: string): string {
+  const bytes = new TextEncoder().encode(value);
+  let binary = "";
+  for (const byte of bytes) {
+    binary += String.fromCharCode(byte);
   }
-  return btoa(bin);
+  return btoa(binary);
 }
 
-function fromBase64(b64: string): string {
-  const bin = atob(b64);
-  const bytes = new Uint8Array(bin.length);
-  for (let i = 0; i < bin.length; i++) {
-    bytes[i] = bin.charCodeAt(i);
+function fromBase64(value: string): string {
+  const binary = atob(value);
+  const bytes = new Uint8Array(binary.length);
+  for (let index = 0; index < binary.length; index += 1) {
+    bytes[index] = binary.charCodeAt(index);
   }
   return new TextDecoder().decode(bytes);
 }
 
-/**
- * Parses Gno vm/qeval string return lines such as:
- * `("{\"totalKamis\":3}" string)` -> `{"totalKamis":3}`
- */
 function parseGnoStringResult(raw: string): string {
   const trimmed = raw.trim();
   const match = trimmed.match(/^\(([\s\S]*)\s+string\)$/);
-  const inner = match ? match[1].trim() : trimmed;
+  const inner = match ? (match[1] ?? "").trim() : trimmed;
   if (inner.startsWith('"') && inner.endsWith('"')) {
-    return JSON.parse(inner) as string;
+    try {
+      return JSON.parse(inner) as string;
+    } catch {
+      return inner.slice(1, -1);
+    }
   }
   return inner;
 }
 
+/**
+ * Query a realm expression through `vm/qeval`.
+ *
+ * Current Onyx nodes put the result in `ResponseBase.Data`; older nodes used
+ * `Value`. Both are kept so the studio works on local gnodev as well.
+ */
 export async function queryEval(rpcUrl: string, expression: string): Promise<string> {
-  const res = await fetch(rpcUrl, {
+  const response = await fetch(rpcUrl, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
@@ -114,58 +134,92 @@ export async function queryEval(rpcUrl: string, expression: string): Promise<str
       },
     }),
   });
-  if (!res.ok) {
-    throw new Error(`RPC HTTP ${res.status}`);
+
+  if (!response.ok) {
+    throw new Error(`RPC HTTP ${response.status}`);
   }
-  const payload = (await res.json()) as {
-    error?: { message: string };
+
+  const payload = (await response.json()) as {
+    error?: { message?: string };
     result?: {
       response?: {
-        // Current gno.land RPCs return query results in ResponseBase.Data.
         ResponseBase?: {
           Error?: string | null;
           Log?: string;
           Data?: string | null;
         };
-        // Older Tendermint-style responses used Value directly.
         Error?: string;
         Log?: string;
         Value?: string | null;
       };
     };
   };
+
   if (payload.error) {
-    throw new Error(payload.error.message);
+    throw new Error(payload.error.message || "JSON-RPC error");
   }
-  const resp = payload.result?.response;
-  if (!resp) {
+
+  const result = payload.result?.response;
+  if (!result) {
     throw new Error("Empty ABCI response");
   }
-  const err = resp.ResponseBase?.Error ?? resp.Error;
-  if (err) {
-    throw new Error(err || resp.ResponseBase?.Log || resp.Log || "ABCI error");
+
+  const error = result.ResponseBase?.Error ?? result.Error;
+  if (error) {
+    throw new Error(error || result.ResponseBase?.Log || result.Log || "ABCI error");
   }
-  const encoded = resp.ResponseBase?.Data ?? resp.Value;
+
+  const encoded = result.ResponseBase?.Data ?? result.Value;
   if (!encoded) {
     throw new Error("No value returned from vm/qeval");
   }
+
   return parseGnoStringResult(fromBase64(encoded));
 }
 
+function normalizeRecord(raw: KamiRecord): KamiRecord {
+  return {
+    ...raw,
+    patch: {
+      ...raw.patch,
+      seed: String(raw.patch.seed),
+    },
+  };
+}
+
+/** Fetches every page of `ListKamisJSON`, newest first. */
 export async function fetchRealmGallery(
   rpcUrl: string,
   realmPath: string,
 ): Promise<{ records: KamiRecord[]; stats: StudioStats }> {
-  const statsStr = await queryEval(rpcUrl, `${realmPath}.GetStatsJSON()`);
-  const stats = JSON.parse(statsStr) as StudioStats;
+  const stats = JSON.parse(await queryEval(rpcUrl, `${realmPath}.GetStatsJSON()`)) as StudioStats;
   const pages = Math.ceil(stats.totalKamis / 50);
-  const lists = await Promise.all(Array.from({ length: pages }, (_, i) =>
-    queryEval(rpcUrl, `${realmPath}.ListKamisJSON(${i * 50},50)`),
-  ));
-  return {
-    records: lists.flatMap((list) => JSON.parse(list) as KamiRecord[]),
-    stats,
-  };
+
+  if (pages <= 0) {
+    return { records: [], stats };
+  }
+
+  const pageResults = await Promise.all(
+    Array.from({ length: pages }, (_, page) =>
+      queryEval(rpcUrl, `${realmPath}.ListKamisJSON(${page * 50},50)`),
+    ),
+  );
+
+  const records = pageResults
+    .flatMap((page) => JSON.parse(page) as KamiRecord[])
+    .map(normalizeRecord)
+    .sort((left, right) => right.id - left.id);
+
+  return { records, stats };
+}
+
+export async function fetchKamiRecord(
+  rpcUrl: string,
+  realmPath: string,
+  id: number,
+): Promise<KamiRecord> {
+  const raw = await queryEval(rpcUrl, `${realmPath}.GetKamiJSON(${id})`);
+  return normalizeRecord(JSON.parse(raw) as KamiRecord);
 }
 
 export function hasAdena(): boolean {
@@ -173,15 +227,59 @@ export function hasAdena(): boolean {
 }
 
 export async function connectAdena(): Promise<string> {
-  if (!window.adena) {
-    throw new Error("Adena Wallet extension not detected");
+  const adena = window.adena;
+  if (!adena) {
+    throw new Error("Adena Wallet not detected. Install the Adena extension to sign transactions.");
   }
-  await window.adena.AddEstablish("Kami Studio");
-  const acct = await window.adena.GetAccount();
-  if (!acct.data?.address) {
-    throw new Error(acct.message || "Failed to read Adena account");
+
+  const establishment = await adena.AddEstablish("Kami Studio");
+  if (establishment.code !== 0 && !/already|exist/i.test(establishment.message ?? "")) {
+    throw new Error(establishment.message || "Adena rejected the connection request.");
   }
-  return acct.data.address;
+
+  const account = await adena.GetAccount();
+  const address = account.data?.address;
+  if (!address) {
+    throw new Error(account.message || "Adena did not return an account.");
+  }
+  return address;
+}
+
+/** Try to restore a previously approved Adena session without prompting. */
+export async function restoreAdena(): Promise<string> {
+  if (!hasAdena() || !readStoredWallet()) return "";
+  try {
+    const account = await window.adena?.GetAccount();
+    return account?.data?.address ?? "";
+  } catch {
+    return "";
+  }
+}
+
+const WALLET_STORAGE_KEY = "kami.wallet.address";
+
+export function readStoredWallet(): string {
+  try {
+    return window.localStorage.getItem(WALLET_STORAGE_KEY) ?? "";
+  } catch {
+    return "";
+  }
+}
+
+export function storeWallet(address: string): void {
+  try {
+    window.localStorage.setItem(WALLET_STORAGE_KEY, address);
+  } catch {
+    // Storage can be unavailable in private mode; the session still works.
+  }
+}
+
+export function clearStoredWallet(): void {
+  try {
+    window.localStorage.removeItem(WALLET_STORAGE_KEY);
+  } catch {
+    // Ignore.
+  }
 }
 
 export async function callRealmTx(params: {
@@ -192,11 +290,13 @@ export async function callRealmTx(params: {
   sendUgnot?: number;
   memo?: string;
 }): Promise<string> {
-  if (!window.adena) {
-    throw new Error("Adena Wallet extension not detected");
+  const adena = window.adena;
+  if (!adena) {
+    throw new Error("Adena Wallet not detected.");
   }
+
   const send = params.sendUgnot && params.sendUgnot > 0 ? `${params.sendUgnot}ugnot` : "";
-  const res = await window.adena.DoContract({
+  const result = await adena.DoContract({
     messages: [
       {
         type: "/vm.m_call",
@@ -209,14 +309,15 @@ export async function callRealmTx(params: {
         },
       },
     ],
-    gasFee: 1000000,
-    gasWanted: 10000000,
+    gasFee: 1_000_000,
+    gasWanted: 10_000_000,
     memo: params.memo ?? "Kami Studio",
   });
-  if (res.code !== 0 && res.status !== "success") {
-    throw new Error(res.message || "Transaction rejected");
+
+  if (result.code !== 0) {
+    throw new Error(result.message || "Adena rejected the transaction.");
   }
-  return res.data?.hash || "submitted";
+  return result.data?.hash ?? "submitted";
 }
 
 export function buildMintArgs(title: string, patch: Patch): string[] {
@@ -243,7 +344,24 @@ export function buildGnokeyCallCmd(params: {
   remote: string;
   sendUgnot?: number;
 }): string {
-  const argFlags = params.args.map((a) => `-args "${a}"`).join(" ");
-  const sendFlag = params.sendUgnot && params.sendUgnot > 0 ? ` -send "${params.sendUgnot}ugnot"` : "";
+  const argFlags = params.args.map((arg) => `-args ${JSON.stringify(arg)}`).join(" ");
+  const sendFlag =
+    params.sendUgnot && params.sendUgnot > 0 ? ` -send "${params.sendUgnot}ugnot"` : "";
   return `gnokey maketx call -pkgpath "${params.realmPath}" -func "${params.func}" ${argFlags}${sendFlag} -gas-fee 1000000ugnot -gas-wanted 10000000 -chainid "${params.chainId}" -remote "${params.remote}" <KEY_NAME>`;
+}
+
+function realmRoute(): string {
+  return DEFAULT_REALM_PATH.replace(/^gno\.land\/r\//, "");
+}
+
+export function gnowebRealmUrl(gnowebUrl: string): string {
+  return `${gnowebUrl.replace(/\/$/, "")}/r/${realmRoute()}`;
+}
+
+export function gnowebKamiUrl(gnowebUrl: string, id: number): string {
+  return `${gnowebRealmUrl(gnowebUrl)}:k/${id}`;
+}
+
+export function gnowebLeaderboardUrl(gnowebUrl: string): string {
+  return `${gnowebRealmUrl(gnowebUrl)}:leaderboard`;
 }
