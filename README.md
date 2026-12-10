@@ -30,10 +30,16 @@ To redeploy from a different account, run `./scripts/deploy-onyx.sh <key-name>` 
 
 ## Host the studio
 
-The repo ships `vercel.json`, so importing the repository into Vercel works from
-the repo root: it installs in `web`, builds with `npm run build`, and serves
-`web/dist`. No environment variables are required. (Setting the Vercel project's
-root directory to `web` and using the Vite preset also works.)
+The repo ships `vercel.json` both at the repo root and in `web/`, so the import
+works with either project layout:
+
+- **Root Directory = `web`** (simplest): install `npm ci`, build `npm run build`,
+  output `dist`.
+- **Root Directory = repo root**: the root config installs and builds `web/`,
+  then publishes `dist`.
+
+No environment variables are required. After import, every push to `main`
+redeploys automatically.
 
 ## Run the studio
 
