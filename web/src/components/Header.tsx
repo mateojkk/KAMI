@@ -17,7 +17,7 @@ interface HeaderProps {
 
 const NAV_ITEMS: Array<{ id: View; label: string }> = [
   { id: "landing", label: "Home" },
-  { id: "gallery", label: "Gallery" },
+  { id: "gallery", label: "Library" },
   { id: "studio", label: "Studio" },
   { id: "remix", label: "Remix" },
   { id: "hall", label: "Hall" },

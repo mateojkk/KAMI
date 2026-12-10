@@ -3,8 +3,8 @@ import { MASK_64, splitMix64 } from "./rng";
 
 export const MIN_BPM = 64;
 export const MAX_BPM = 152;
-export const MIN_CREASE_DEPTH = 2;
-export const MAX_CREASE_DEPTH = 5;
+export const MIN_LAYERS = 2;
+export const MAX_LAYERS = 5;
 export const MIN_TWIST = -45;
 export const MAX_TWIST = 45;
 export const MAX_TITLE_BYTES = 48;
@@ -34,7 +34,7 @@ export function patchFromSeed(seedInput: bigint): Patch {
 
   s = splitMix64(s);
   const layers =
-    MIN_CREASE_DEPTH + Number(s % BigInt(MAX_CREASE_DEPTH - MIN_CREASE_DEPTH + 1));
+    MIN_LAYERS + Number(s % BigInt(MAX_LAYERS - MIN_LAYERS + 1));
 
   s = splitMix64(s);
   const twist = Number(s % 91n) - 45;
@@ -141,10 +141,10 @@ export function validatePatch(patch: Patch): string | null {
   }
   if (
     !Number.isInteger(patch.layers) ||
-    patch.layers < MIN_CREASE_DEPTH ||
-    patch.layers > MAX_CREASE_DEPTH
+    patch.layers < MIN_LAYERS ||
+    patch.layers > MAX_LAYERS
   ) {
-    return `Crease depth must be between ${MIN_CREASE_DEPTH} and ${MAX_CREASE_DEPTH}.`;
+    return `Layers must be between ${MIN_LAYERS} and ${MAX_LAYERS}.`;
   }
   if (
     !Number.isInteger(patch.twist) ||

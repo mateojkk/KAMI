@@ -56,7 +56,7 @@ func (p Patch) Validate() error {
 		return errors.New("seedbeat: bpm out of range")
 	}
 	if p.Layers < MinLayers || p.Layers > MaxLayers {
-		return errors.New("seedbeat: crease depth out of range")
+		return errors.New("seedbeat: layers out of range")
 	}
 	if p.Twist < MinTwist || p.Twist > MaxTwist {
 		return errors.New("seedbeat: fold twist out of range")

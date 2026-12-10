@@ -72,8 +72,8 @@ func TestRenderSVGAndMarkdown(t *testing.T) {
 	if !strings.HasPrefix(svgStr, "<svg ") || !strings.HasSuffix(svgStr, "</svg>") {
 		t.Fatalf("unexpected SVG wrapper: %q", svgStr[:40])
 	}
-	if !strings.Contains(svgStr, "<polygon ") {
-		t.Fatal("expected emblem polygons in SVG output")
+	if !strings.Contains(svgStr, `width="4"`) {
+		t.Fatal("expected waveform bars in SVG output")
 	}
 	if !strings.Contains(svgStr, "GEN 2") {
 		t.Fatal("expected generation stamp in SVG output")

@@ -130,7 +130,7 @@ func TestMintRandomAndRenderRoutes(cur realm, t *testing.T) {
 
 	testing.SetRealm(testing.NewUserRealm(bob))
 	testing.SetOriginCaller(bob)
-	id := MintRandom(cross(cur), "Paper Wind", 9001)
+	id := MintRandom(cross(cur), "Light Wind", 9001)
 	if id != 4 {
 		t.Fatalf("expected ID 4, got %d", id)
 	}
@@ -140,7 +140,7 @@ func TestMintRandomAndRenderRoutes(cur realm, t *testing.T) {
 		t.Fatalf("home render missing expected content")
 	}
 	detail := Render("k/4")
-	if !strings.Contains(detail, "Paper Wind") || !strings.Contains(detail, "data:image/svg+xml;base64,") {
+	if !strings.Contains(detail, "Light Wind") || !strings.Contains(detail, "data:image/svg+xml;base64,") {
 		t.Fatalf("detail render missing expected content")
 	}
 	board := Render("leaderboard")

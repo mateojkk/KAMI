@@ -4,7 +4,6 @@ import (
 	"strconv"
 
 	"gno.land/p/nt/svg/v0"
-	"gno.land/p/nt/ufmt/v0"
 )
 
 type paletteColors struct {
@@ -74,29 +73,19 @@ func polarPoint(cx, cy, radius, deg int) (int, int) {
 func RenderCanvas(p Patch, gen uint32) *svg.Canvas {
 	pal := palettes[int(p.Palette)%PaletteCount]
 	const size = 400
-	const cx = 200
-	const cy = 200
 
 	c := svg.NewCanvas(size, size).WithViewBox(0, 0, size, size)
 
-	// Ivory paper background and crisp inner frame.
+	// Background and crisp inner frame.
 	bg := svg.NewRectangle(0, 0, size, size, pal.bg)
 	frame := svg.NewRectangle(14, 14, size-28, size-28, "none")
 	frame.Attr.Stroke = pal.frame
 	frame.Attr.StrokeWidth = "2"
 	c.Append(bg, frame)
 
-	// Subtle outer halo circle indicating active sequencer density.
-	halo := svg.NewCircle(cx, cy, 152, "none")
-	halo.Attr.Stroke = pal.frame
-	halo.Attr.StrokeWidth = "1"
-	halo.Attr.Opacity = "0.7"
-	c.Append(halo)
-
-	// Sequencer step ticks around the perimeter (16 steps).
+	// Sequencer step row along the bottom (16 steps).
 	for step := 0; step < 16; step++ {
-		deg := step*22 + step/2 - 90 // ~22.5 deg increments around 360
-		tx, ty := polarPoint(cx, cy, 166, deg)
+		tx, ty := 52+step*20, 336
 		leadActive := (p.LeadMask & (uint16(1) << uint(step))) != 0
 		bassActive := (p.BassMask & (uint16(1) << uint(step))) != 0
 		r := 2
@@ -112,67 +101,25 @@ func RenderCanvas(p Patch, gen uint32) *svg.Canvas {
 		c.Append(dot)
 	}
 
-	// Render concentric emblem fold layers from outer to inner.
-	sym := int(p.Symmetry)
-	if sym == 0 {
-		sym = 4
-	}
-	stepDeg := 360 / sym
-	layers := int(p.Layers)
+	// Waveform: 48 vertical bars across the frame, heights from the seed RNG.
 	rng := splitMix64(p.Seed ^ uint64(gen)*0x9e3779b9)
 
-	for layer := 0; layer < layers; layer++ {
+	line := svg.NewRectangle(28, 199, 344, 2, pal.frame)
+	c.Append(line)
+
+	for i := 0; i < 48; i++ {
 		rng = splitMix64(rng)
-		outerR := 142 - layer*24
-		innerR := outerR - 46 + int(rng%14)
-		if innerR < 18 {
-			innerR = 18
+		height := 12 + int(rng%150)
+		color := pal.shadow
+		if height >= 110 {
+			color = pal.accent
+		} else if height >= 62 {
+			color = pal.ink
 		}
-		layerTwist := layer*int(p.Twist) - 90
-
-		for k := 0; k < sym; k++ {
-			baseDeg := layerTwist + k*stepDeg
-			halfStep := stepDeg / 2
-
-			tipX, tipY := polarPoint(cx, cy, outerR, baseDeg)
-			leftX, leftY := polarPoint(cx, cy, innerR, baseDeg-halfStep)
-			rightX, rightY := polarPoint(cx, cy, innerR, baseDeg+halfStep)
-			// Inner spine point creates authentic two-tone emblem crease shading.
-			spineR := innerR / 2
-			spineX, spineY := polarPoint(cx, cy, spineR, baseDeg)
-
-			// Left illuminated facet.
-			leftColor := pal.light
-			if layer%2 == 1 {
-				leftColor = pal.mid
-			}
-			leftPts := ufmt.Sprintf("%d,%d %d,%d %d,%d", tipX, tipY, leftX, leftY, spineX, spineY)
-			leftPoly := svg.NewPolygon(leftPts, leftColor)
-			leftPoly.Attr.Stroke = pal.ink
-			leftPoly.Attr.StrokeWidth = "1"
-			leftPoly.Attr.Opacity = "0.94"
-
-			// Right shadowed facet.
-			rightColor := pal.mid
-			if layer%2 == 1 {
-				rightColor = pal.shadow
-			}
-			rightPts := ufmt.Sprintf("%d,%d %d,%d %d,%d", tipX, tipY, spineX, spineY, rightX, rightY)
-			rightPoly := svg.NewPolygon(rightPts, rightColor)
-			rightPoly.Attr.Stroke = pal.ink
-			rightPoly.Attr.StrokeWidth = "1"
-			rightPoly.Attr.Opacity = "0.94"
-
-			c.Append(leftPoly, rightPoly)
-		}
+		bar := svg.NewRectangle(42+i*7, 200-height/2, 4, height, color)
+		bar.Attr.Opacity = "0.95"
+		c.Append(bar)
 	}
-
-	// Central emblem jewel / core.
-	coreOuter := svg.NewCircle(cx, cy, 16, pal.accent)
-	coreOuter.Attr.Stroke = pal.ink
-	coreOuter.Attr.StrokeWidth = "1"
-	coreInner := svg.NewCircle(cx, cy, 6, pal.light)
-	c.Append(coreOuter, coreInner)
 
 	// Minimal generation seal stamp in bottom-right corner.
 	seal := svg.NewText(374, 376, "GEN "+strconv.Itoa(int(gen)), pal.ink)

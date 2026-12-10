@@ -20,7 +20,7 @@ tips routed back to the creators.
 ## What it does
 
 - **Deterministic genome.** Symmetry (4/6/8), palette, scale, waveform, BPM,
-  crease depth, twist, two 16-bit step masks, and a 64-bit seed.
+  layers, twist, two 16-bit step masks, and a 64-bit seed.
 - **On-chain SVG.** The pure Gno package renders layered emblem facets with
   integer-only geometry and a base64 data URI for gnoweb. No external assets.
 - **Playable audio.** The studio mirrors the Gno math 1:1 and synthesizes plucked

@@ -261,7 +261,7 @@ export class SeedSynth {
     }
 
     if (wave === 2) {
-      // Paper triangle: short, dry, slightly resonant.
+      // Dry triangle: short, dry, slightly resonant.
       const osc = ctx.createOscillator();
       const filter = ctx.createBiquadFilter();
       const gain = ctx.createGain();

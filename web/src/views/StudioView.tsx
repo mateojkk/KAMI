@@ -3,10 +3,10 @@ import { SequencerGrid } from "../components/SequencerGrid";
 import { PatternSvg } from "../components/PatternSvg";
 import {
   MAX_BPM,
-  MAX_CREASE_DEPTH,
+  MAX_LAYERS,
   MAX_TWIST,
   MIN_BPM,
-  MIN_CREASE_DEPTH,
+  MIN_LAYERS,
   MIN_TWIST,
   encodePatch,
   patchFromSeed,
@@ -319,12 +319,12 @@ export function StudioView({
           <div className="control-grid">
             <label className="field">
               <span className="field__label">
-                LAYERS <small>{MIN_CREASE_DEPTH}–{MAX_CREASE_DEPTH}</small>
+                LAYERS <small>{MIN_LAYERS}–{MAX_LAYERS}</small>
               </span>
               <input
                 type="range"
-                min={MIN_CREASE_DEPTH}
-                max={MAX_CREASE_DEPTH}
+                min={MIN_LAYERS}
+                max={MAX_LAYERS}
                 value={draft.layers}
                 onChange={(event) => setField("layers", Number(event.target.value))}
               />

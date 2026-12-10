@@ -62,7 +62,7 @@ export function GalleryView({
       <section className="section gallery-section">
         <div className="section-heading">
           <div>
-            <h2>The gallery</h2>
+            <h2>Library</h2>
           </div>
           <div className="section-heading__actions">
             <button type="button" className="btn btn--outline" onClick={() => void onRefresh()}>

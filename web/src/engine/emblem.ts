@@ -2,47 +2,21 @@ import { PALETTES, type PaletteInfo, type Patch } from "../types/pattern";
 import { splitMix64, MASK_64 } from "./rng";
 
 /**
- * Integer-only geometry mirror of `RenderCanvas` in svg.gno.
+ * Integer-only geometry mirror of `RenderCanvas` in emblem.gno.
  *
- * Every point is computed with the same 0.001-degree lookup table and the same
- * truncating division as Gno, so the studio preview and gnoweb SVG match.
+ * The artwork is a waveform: 48 vertical bars whose heights come from the
+ * seed RNG, plus the 16 sequencer steps as a row of dots along the bottom.
+ * Every value uses the same truncating integer math as Gno, so the studio
+ * preview and the gnoweb SVG match exactly.
  */
 
-const SIN_90_DEG = [
-  0, 17, 35, 52, 70, 87, 105, 122, 139, 156, 174, 191, 208, 225, 242, 259,
-  276, 292, 309, 326, 342, 358, 375, 391, 407, 423, 438, 454, 469, 485, 500,
-  515, 530, 545, 559, 574, 588, 602, 616, 629, 643, 656, 669, 682, 695, 707,
-  719, 731, 743, 755, 766, 777, 788, 799, 809, 819, 829, 839, 848, 857, 866,
-  875, 883, 891, 899, 906, 914, 921, 927, 934, 940, 946, 951, 956, 961, 966,
-  970, 974, 978, 982, 985, 988, 990, 993, 995, 996, 998, 999, 999, 1000, 1000,
-] as const;
-
-function sinMilli(deg: number): number {
-  const d = ((deg % 360) + 360) % 360;
-  if (d <= 90) return SIN_90_DEG[d] ?? 0;
-  if (d <= 180) return SIN_90_DEG[180 - d] ?? 0;
-  if (d <= 270) return -(SIN_90_DEG[d - 180] ?? 0);
-  return -(SIN_90_DEG[360 - d] ?? 0);
-}
-
-function cosMilli(deg: number): number {
-  return sinMilli(deg + 90);
-}
-
-function polarPoint(cx: number, cy: number, radius: number, deg: number): [number, number] {
-  return [
-    cx + Math.trunc((radius * cosMilli(deg)) / 1000),
-    cy + Math.trunc((radius * sinMilli(deg)) / 1000),
-  ];
-}
-
-export interface EmblemFacet {
-  layer: number;
+export interface EmblemBar {
   index: number;
-  leftPoints: string;
-  rightPoints: string;
-  leftColor: string;
-  rightColor: string;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  color: string;
 }
 
 export interface EmblemStepDot {
@@ -57,20 +31,16 @@ export interface EmblemStepDot {
 
 export interface EmblemGeometry {
   palette: PaletteInfo;
-  facets: EmblemFacet[];
+  bars: EmblemBar[];
   dots: EmblemStepDot[];
 }
 
 export function buildEmblemGeometry(patch: Patch, generation = 1): EmblemGeometry {
   const palette = PALETTES[patch.palette] ?? PALETTES[0]!;
-  const cx = 200;
-  const cy = 200;
 
   const dots: EmblemStepDot[] = [];
   for (let step = 0; step < 16; step += 1) {
-    // Gno: deg := step*22 + step/2 - 90
-    const deg = step * 22 + Math.floor(step / 2) - 90;
-    const [x, y] = polarPoint(cx, cy, 166, deg);
+    // Gno: tx, ty := 52+step*20, 336
     const leadActive = (patch.leadMask & (1 << step)) !== 0;
     const bassActive = (patch.bassMask & (1 << step)) !== 0;
 
@@ -84,14 +54,8 @@ export function buildEmblemGeometry(patch: Patch, generation = 1): EmblemGeometr
       fill = palette.light;
     }
 
-    dots.push({ step, x, y, r, fill, leadActive, bassActive });
+    dots.push({ step, x: 52 + step * 20, y: 336, r, fill, leadActive, bassActive });
   }
-
-  const facets: EmblemFacet[] = [];
-  const symmetry = patch.symmetry || 4;
-  const stepDeg = Math.trunc(360 / symmetry);
-  const halfStep = Math.trunc(stepDeg / 2);
-  const layers = patch.layers;
 
   let seed: bigint;
   try {
@@ -104,33 +68,24 @@ export function buildEmblemGeometry(patch: Patch, generation = 1): EmblemGeometr
   const generationTerm = (BigInt(generation >>> 0) * 0x9e3779b9n) & MASK_64;
   let rng = splitMix64(seed ^ generationTerm);
 
-  for (let layer = 0; layer < layers; layer += 1) {
+  const bars: EmblemBar[] = [];
+  for (let i = 0; i < 48; i += 1) {
     rng = splitMix64(rng);
-    const outerR = 142 - layer * 24;
-    const innerR = Math.max(18, outerR - 46 + Number(rng % 14n));
-    const layerTwist = layer * patch.twist - 90;
+    const height = 12 + Number(rng % 150n);
 
-    for (let k = 0; k < symmetry; k += 1) {
-      const baseDeg = layerTwist + k * stepDeg;
+    let color = palette.shadow;
+    if (height >= 110) color = palette.accent;
+    else if (height >= 62) color = palette.ink;
 
-      const [tipX, tipY] = polarPoint(cx, cy, outerR, baseDeg);
-      const [leftX, leftY] = polarPoint(cx, cy, innerR, baseDeg - halfStep);
-      const [rightX, rightY] = polarPoint(cx, cy, innerR, baseDeg + halfStep);
-      const [spineX, spineY] = polarPoint(cx, cy, Math.trunc(innerR / 2), baseDeg);
-
-      const leftColor = layer % 2 === 1 ? palette.mid : palette.light;
-      const rightColor = layer % 2 === 1 ? palette.shadow : palette.mid;
-
-      facets.push({
-        layer,
-        index: k,
-        leftPoints: `${tipX},${tipY} ${leftX},${leftY} ${spineX},${spineY}`,
-        rightPoints: `${tipX},${tipY} ${spineX},${spineY} ${rightX},${rightY}`,
-        leftColor,
-        rightColor,
-      });
-    }
+    bars.push({
+      index: i,
+      x: 42 + i * 7,
+      y: 200 - Math.trunc(height / 2),
+      width: 4,
+      height,
+      color,
+    });
   }
 
-  return { palette, facets, dots };
+  return { palette, bars, dots };
 }

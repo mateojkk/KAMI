@@ -64,12 +64,12 @@ export function LandingView({
   return (
     <>
       {/* ---------- hero ---------- */}
-      <section className="lp-hero">
+      <section className="lp-hero lp-hero--split">
         <button
           type="button"
           className="lp-pill"
           onClick={() => onNavigate("gallery")}
-          aria-label="Live on Onyx — open the gallery"
+          aria-label="Live on Onyx — open the library"
         >
           <span className="lp-pill__dot" aria-hidden="true" />
           Live on {network.chainId} · {formatInteger(stats.totalPatterns)} Patterns minted
@@ -145,7 +145,7 @@ export function LandingView({
                   className="btn btn--outline btn--small"
                   onClick={() => onOpenPattern(featured.id)}
                 >
-                  Open in gallery →
+                  Open in library →
                 </button>
               </div>
               <code className="lp-mock__code">{encodePatch(featured.patch)}</code>

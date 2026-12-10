@@ -38,7 +38,7 @@ func Remix(a, b Patch, salt uint64) Patch {
 	drift := int((mix>>18)%9) - 4
 	bpm := clampInt(avgBPM+drift, MinBPM, MaxBPM)
 
-	// Increase depth gently when folding, bounded by MaxLayers.
+	// Increase layers gently when remixing, bounded by MaxLayers.
 	depth := (a.Layers + b.Layers + 1) / 2
 	if (mix>>22)&3 == 0 && depth < MaxLayers {
 		depth++

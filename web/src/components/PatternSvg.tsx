@@ -13,7 +13,7 @@ interface PatternSvgProps {
 }
 
 /**
- * Renders the same integer geometry as `RenderCanvas` in svg.gno.
+ * Renders the same integer geometry as `RenderCanvas` in emblem.gno.
  * The optional activeStep/pulse only decorate the live preview; the base
  * artwork is byte-for-byte the on-chain composition.
  */
@@ -30,7 +30,7 @@ export function PatternSvg({
     () => buildEmblemGeometry(patch, generation),
     [patch, generation],
   );
-  const { palette, facets, dots } = geometry;
+  const { palette, bars, dots } = geometry;
 
   return (
     <svg
@@ -54,16 +54,6 @@ export function PatternSvg({
         stroke={palette.frame}
         strokeWidth={2}
       />
-      <circle
-        cx={200}
-        cy={200}
-        r={152}
-        fill="none"
-        stroke={palette.frame}
-        strokeWidth={1}
-        opacity={0.7}
-      />
-
       {dots.map((dot) => {
         const current = activeStep === dot.step;
         return (
@@ -96,36 +86,19 @@ export function PatternSvg({
           transition: "transform 110ms cubic-bezier(0.22, 1, 0.36, 1)",
         }}
       >
-        {facets.map((facet) => (
-          <g key={`${facet.layer}-${facet.index}`}>
-            <polygon
-              points={facet.leftPoints}
-              fill={facet.leftColor}
-              stroke={palette.ink}
-              strokeWidth={1}
-              opacity={0.94}
-            />
-            <polygon
-              points={facet.rightPoints}
-              fill={facet.rightColor}
-              stroke={palette.ink}
-              strokeWidth={1}
-              opacity={0.94}
-            />
-          </g>
+        <rect x={28} y={199} width={344} height={2} fill={palette.frame} />
+        {bars.map((bar) => (
+          <rect
+            key={bar.index}
+            x={bar.x}
+            y={bar.y}
+            width={bar.width}
+            height={bar.height}
+            fill={bar.color}
+            opacity={0.95}
+          />
         ))}
       </g>
-
-      <circle
-        cx={200}
-        cy={200}
-        r={pulse ? 19 : 16}
-        fill={palette.accent}
-        stroke={palette.ink}
-        strokeWidth={1}
-        style={{ transition: "r 110ms ease-out" }}
-      />
-      <circle cx={200} cy={200} r={6} fill={palette.light} />
 
       <text
         x={374}

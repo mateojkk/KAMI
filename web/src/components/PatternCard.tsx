@@ -15,31 +15,31 @@ export function PatternCard({ record, selected = false, onSelect }: PatternCardP
   return (
     <button
       type="button"
-      className={`pattern-card ${selected ? "is-selected" : ""}`}
+      className={`kami-card pattern-row ${selected ? "is-selected" : ""}`}
       onClick={() => onSelect(record.id)}
       aria-pressed={selected}
-      aria-label={`Open Pattern #${record.id}, ${record.title}`}
+      aria-label={`Open pattern #${record.id}, ${record.title}`}
     >
-      <span className="pattern-card__art">
-        <PatternSvg
-          patch={record.patch}
-          generation={record.generation}
-          size={260}
-          title={record.title}
-        />
+      <span className="pattern-row__art">
+        <PatternSvg patch={record.patch} generation={record.generation} size={96} title={record.title} />
       </span>
-      <span className="pattern-card__body">
-        <span className="pattern-card__topline">
-          <span>№ {String(record.id).padStart(3, "0")}</span>
-          <span className="pattern-card__gen">GEN {record.generation}</span>
+      <span className="pattern-row__body">
+        <span className="pattern-row__title">
+          <strong>{record.title}</strong>
+          <small>
+            № {String(record.id).padStart(3, "0")} · GEN {record.generation}
+          </small>
         </span>
-        <strong className="pattern-card__title">{record.title}</strong>
-        <span className="pattern-card__meta">
+        <span className="pattern-row__meta">
           {palette} / {scale} / {record.patch.bpm} BPM
         </span>
-        <span className="pattern-card__stats">
-          <span>{formatInteger(record.remixCount)} remixes</span>
-          <span>{formatGnot(record.tipsUgnot)}</span>
+      </span>
+      <span className="pattern-row__stats">
+        <span>
+          <b>{formatInteger(record.remixCount)}</b> remixes
+        </span>
+        <span>
+          <b>{formatGnot(record.tipsUgnot)}</b>
         </span>
       </span>
     </button>
