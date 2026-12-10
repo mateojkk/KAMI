@@ -1,24 +1,25 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Header } from "./components/Header";
+import { AppBar } from "./components/AppBar";
+import { Mark } from "./components/Mark";
+import { SiteHeader } from "./components/SiteHeader";
 import { usePayholdData } from "./hooks/usePayholdData";
-import { errorMessage, formatGnot, formatInteger, shortenAddress, shortenHash, sleep } from "./lib/format";
+import { AuthProvider, useAuth } from "./lib/auth";
+import { errorMessage, formatGnot, formatInteger, shortenHash, sleep } from "./lib/format";
 import {
   DEFAULT_REALM_PATH,
   buildCreateJobArgs,
   callRealmTx,
-  clearStoredWallet,
-  connectAdena,
   getNetwork,
   gnowebRealmUrl,
   gnowebWorkersUrl,
-  restoreAdena,
-  storeWallet,
   type NetworkId,
 } from "./lib/gno";
-import { BoardView } from "./views/BoardView";
+import { ACCESS, canAccess, pathForView, viewFromPath } from "./lib/routes";
 import { AgentView } from "./views/AgentView";
+import { BoardView } from "./views/BoardView";
 import { CreateView } from "./views/CreateView";
 import { LandingView } from "./views/LandingView";
+import { LoginView } from "./views/LoginView";
 import { WorkersView } from "./views/WorkersView";
 import type { JobRecord } from "./types/payhold";
 import type { Theme, View } from "./types/ui";
@@ -35,38 +36,23 @@ function initialTheme(): Theme {
   return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
 }
 
-/** Landing at `/`; the app lives under `/app`. */
-function pathForView(view: View): string {
-  switch (view) {
-    case "landing":
-      return "/";
-    case "board":
-      return "/app";
-    case "create":
-      return "/app/create";
-    case "agent":
-      return "/app/agent";
-    case "workers":
-      return "/app/workers";
-  }
-}
-
-function viewFromPath(pathname: string): View {
-  if (pathname.startsWith("/app/create")) return "create";
-  if (pathname.startsWith("/app/agent")) return "agent";
-  if (pathname.startsWith("/app/workers")) return "workers";
-  if (pathname.startsWith("/app")) return "board";
-  return "landing";
-}
-
 export default function App() {
+  return (
+    <AuthProvider>
+      <Shell />
+    </AuthProvider>
+  );
+}
+
+function Shell() {
+  const auth = useAuth();
   const [view, setView] = useState<View>(() => viewFromPath(window.location.pathname));
   const [theme, setTheme] = useState<Theme>(initialTheme);
   const [networkId, setNetworkId] = useState<NetworkId>("onyx");
-  const [wallet, setWallet] = useState("");
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
   const [selectedId, setSelectedId] = useState<number | null>(null);
+  const [blocked, setBlocked] = useState<View | null>(null);
 
   const data = usePayholdData(networkId);
   const { jobs, stats, network } = data;
@@ -80,6 +66,15 @@ export default function App() {
     const path = pathForView(next);
     if (window.location.pathname !== path) {
       window.history.pushState({}, "", path);
+    }
+    setView(next);
+    window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
+  }, []);
+
+  const replaceView = useCallback((next: View) => {
+    const path = pathForView(next);
+    if (window.location.pathname !== path) {
+      window.history.replaceState({}, "", path);
     }
     setView(next);
   }, []);
@@ -99,6 +94,23 @@ export default function App() {
     }
   }, [theme]);
 
+  // Route guard: the app shell requires a session, posting requires a wallet.
+  useEffect(() => {
+    if (!auth.ready) return;
+    if (view === "landing" || view === "login") return;
+    if (canAccess(view, auth.role)) return;
+    setBlocked(view);
+    replaceView("login");
+  }, [auth.ready, auth.role, view, replaceView]);
+
+  // A signed-in visitor has no reason to sit on the login screen.
+  useEffect(() => {
+    if (!auth.ready || view !== "login" || auth.role !== "member") return;
+    const target = blocked && canAccess(blocked, "member") ? blocked : "board";
+    setBlocked(null);
+    replaceView(target);
+  }, [auth.ready, auth.role, view, blocked, replaceView]);
+
   useEffect(() => {
     if (jobs.length === 0) return;
     if (selectedId === null || !jobs.some((job) => job.id === selectedId)) {
@@ -107,22 +119,12 @@ export default function App() {
   }, [jobs, selectedId]);
 
   useEffect(() => {
-    let active = true;
-    void restoreAdena().then((address) => {
-      if (!active || !address) return;
-      setWallet(address);
-      setNotice(`Adena reconnected · ${shortenAddress(address)}`);
-    });
-    return () => {
-      active = false;
-    };
-  }, []);
-
-  useEffect(() => {
     if (!notice) return;
     const timeout = window.setTimeout(() => setNotice(""), 9000);
     return () => window.clearTimeout(timeout);
   }, [notice]);
+
+  const wallet = auth.address;
 
   const transact = useCallback(
     async (label: string, func: string, args: string[], sendUgnot = 0): Promise<JobRecord[] | null> => {
@@ -131,7 +133,7 @@ export default function App() {
         return null;
       }
       if (!wallet) {
-        setNotice("Connect Adena to sign this transaction.");
+        setNotice("Sign in with Adena to sign this transaction.");
         return null;
       }
       const beforeCount = jobs.length;
@@ -173,12 +175,7 @@ export default function App() {
       reviewBlocks: number;
       amountUgnot: number;
     }): Promise<JobRecord[] | null> => {
-      const records = await transact(
-        "Post job",
-        "CreateJob",
-        buildCreateJobArgs(params),
-        params.amountUgnot,
-      );
+      const records = await transact("Post job", "CreateJob", buildCreateJobArgs(params), params.amountUgnot);
       if (records && records.length > 0) {
         setSelectedId(records[0]!.id);
       }
@@ -194,32 +191,48 @@ export default function App() {
     [transact],
   );
 
-  const handleConnect = useCallback(async () => {
-    try {
-      const address = await connectAdena();
-      setWallet(address);
-      storeWallet(address);
-      setNotice(`Adena connected · ${shortenAddress(address)}`);
-    } catch (cause) {
-      setNotice(`Wallet connection failed: ${errorMessage(cause)}`);
-    }
-  }, []);
-
-  const handleDisconnect = useCallback(() => {
-    setWallet("");
-    clearStoredWallet();
-    setNotice("Adena disconnected.");
-  }, []);
-
   const handleNetworkChange = useCallback((next: NetworkId) => {
     setNetworkId(next);
     setSelectedId(null);
     setNotice(
       next === "preview"
-        ? "Offline preview · the three real open bounties, read-only."
+        ? "Offline preview · the real seeded jobs, read-only."
         : `Switching to ${getNetwork(next).label}…`,
     );
   }, []);
+
+  const handleSignOut = useCallback(() => {
+    auth.signOut();
+    setBlocked(null);
+    navigate("landing");
+  }, [auth, navigate]);
+
+  const openLogin = useCallback(() => navigate("login"), [navigate]);
+
+  const openJob = useCallback(
+    (id: number) => {
+      setSelectedId(id);
+      navigate("board");
+    },
+    [navigate],
+  );
+
+  const scrollToSection = useCallback(
+    (id: string) => {
+      if (id === "top") {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        return;
+      }
+      const scroll = () => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+      if (view !== "landing") {
+        navigate("landing");
+        window.setTimeout(scroll, 90);
+      } else {
+        scroll();
+      }
+    },
+    [navigate, view],
+  );
 
   const chainStatus =
     data.status === "loading"
@@ -243,120 +256,181 @@ export default function App() {
     ? new Date(data.updatedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
     : "—";
 
-  const openJob = useCallback(
-    (id: number) => {
-      setSelectedId(id);
-      navigate("board");
-    },
-    [navigate],
-  );
+  if (!auth.ready) {
+    return (
+      <div className="boot" role="status" aria-live="polite">
+        <span className="boot__mark">
+          <Mark size={20} />
+        </span>
+        <span>Resuming session…</span>
+      </div>
+    );
+  }
+
+  const isLogin = view === "login";
+  const isSite = view === "landing";
 
   return (
-    <div className="app">
-      <Header
-        view={view}
-        theme={theme}
-        networkId={networkId}
-        wallet={wallet}
-        busy={busy}
-        onNavigate={navigate}
-        onToggleTheme={() => setTheme((cur) => (cur === "dark" ? "light" : "dark"))}
-        onNetworkChange={handleNetworkChange}
-        onConnect={() => void handleConnect()}
-        onDisconnect={handleDisconnect}
-      />
+    <div className={isSite || isLogin ? "app app--site" : "app app--console"}>
+      {isSite ? (
+        <SiteHeader
+          signedIn={auth.role !== null}
+          onOpenApp={() => navigate(auth.role ? "board" : "login")}
+          onSignIn={openLogin}
+          onAnchor={scrollToSection}
+        />
+      ) : null}
 
-      <main className="site-main">
-        <div className={`status-bar ${statusClass}`} role="status" aria-live="polite">
-          <span className="status-bar__dot" aria-hidden="true" />
-          <span className="status-bar__text">{statusText}</span>
-          <span className="status-bar__meta">
-            {network.shortLabel}
-            {data.height !== null ? ` · block ${data.height.toLocaleString()}` : ""} · {refreshedAt}
-          </span>
-          <button
-            type="button"
-            className="status-bar__refresh"
-            onClick={() => void data.refresh()}
-            aria-label="Refresh chain data"
-          >
-            ↻
-          </button>
-        </div>
+      {!isSite && !isLogin ? (
+        <AppBar
+          view={view}
+          theme={theme}
+          networkId={networkId}
+          role={auth.role}
+          address={auth.address}
+          onNavigate={navigate}
+          onToggleTheme={() => setTheme((cur) => (cur === "dark" ? "light" : "dark"))}
+          onNetworkChange={handleNetworkChange}
+          onSignOut={handleSignOut}
+          onExit={() => navigate("landing")}
+        />
+      ) : null}
 
-        {view === "landing" ? (
-          <LandingView
-            jobs={jobs}
-            stats={stats}
-            height={data.height}
-            network={network}
-            wallet={wallet}
-            onNavigate={navigate}
-            onOpenJob={openJob}
-            onConnect={() => void handleConnect()}
-          />
-        ) : null}
+      {isLogin ? (
+        <LoginView
+          required={blocked && ACCESS[blocked] === "member" ? "member" : null}
+          onSignedIn={() => {
+            const target = blocked && canAccess(blocked, "member") ? blocked : "board";
+            setBlocked(null);
+            navigate(target);
+          }}
+          onGuest={() => {
+            const target = blocked && canAccess(blocked, "guest") ? blocked : "board";
+            setBlocked(null);
+            auth.continueAsGuest();
+            navigate(target);
+          }}
+          onExit={() => navigate("landing")}
+        />
+      ) : (
+        <main className={isSite ? "site-main" : "console-main"}>
+          {isSite || auth.role === "member" ? null : (
+            <div className="guest-banner">
+              <span>
+                <b>Guest session</b> · read-only. Claiming, posting and releasing need a wallet.
+              </span>
+              <button type="button" className="btn btn--primary btn--small" onClick={openLogin}>
+                Sign in with Adena
+              </button>
+            </div>
+          )}
 
-        {view === "board" ? (
-          <BoardView
-            jobs={jobs}
-            stats={stats}
-            selected={selected}
-            height={data.height}
-            wallet={wallet}
-            busy={busy}
-            readOnly={network.id === "preview"}
-            network={network}
-            gnowebUrl={network.gnowebUrl}
-            onSelect={setSelectedId}
-            onNavigate={navigate}
-            onClaim={(id) => act("Claim bounty", "ClaimJob", [String(id)])()}
-            onSubmit={(id, proof) => act("Submit work", "SubmitWork", [String(id), proof])()}
-            onApprove={(id) => act("Release escrow", "ApproveRelease", [String(id)])()}
-            onReject={(id) => act("Dispute job", "RejectWork", [String(id)])()}
-            onAcceptRefund={(id) => act("Concede refund", "AcceptRefund", [String(id)])()}
-            onResolve={(id, bps) => act("Resolve dispute", "ResolveDispute", [String(id), String(bps)])()}
-            onSettle={(id) => act("Settle expired job", "SettleExpired", [String(id)])()}
-            onCancel={(id) => act("Cancel bounty", "CancelJob", [String(id)])()}
-            onNotice={setNotice}
-            onRefresh={data.refresh}
-          />
-        ) : null}
+          {isSite ? null : (
+            <div className={`status-bar ${statusClass}`} role="status" aria-live="polite">
+              <span className="status-bar__dot" aria-hidden="true" />
+              <span className="status-bar__text">{statusText}</span>
+              <span className="status-bar__meta">
+                {network.shortLabel}
+                {data.height !== null ? ` · block ${data.height.toLocaleString()}` : ""} · {refreshedAt}
+              </span>
+              <button
+                type="button"
+                className="status-bar__refresh"
+                onClick={() => void data.refresh()}
+                aria-label="Refresh chain data"
+              >
+                ↻
+              </button>
+            </div>
+          )}
 
-        {view === "create" ? (
-          <CreateView
-            wallet={wallet}
-            busy={busy}
-            network={network}
-            onCreate={handleCreate}
-            onNavigate={navigate}
-            onNotice={setNotice}
-            onConnect={() => void handleConnect()}
-          />
-        ) : null}
+          {view === "landing" ? (
+            <LandingView
+              jobs={jobs}
+              stats={stats}
+              height={data.height}
+              network={network}
+              wallet={wallet}
+              onNavigate={navigate}
+              onOpenJob={openJob}
+              onConnect={openLogin}
+            />
+          ) : null}
 
-        {view === "agent" ? (
-          <AgentView jobs={jobs} stats={stats} network={network} wallet={wallet} onNotice={setNotice} />
-        ) : null}
+          {view === "board" ? (
+            <BoardView
+              jobs={jobs}
+              stats={stats}
+              selected={selected}
+              height={data.height}
+              wallet={wallet}
+              busy={busy}
+              readOnly={network.id === "preview" || auth.role !== "member"}
+              network={network}
+              gnowebUrl={gnowebUrl}
+              onSelect={setSelectedId}
+              onNavigate={navigate}
+              onClaim={(id) => act("Claim bounty", "ClaimJob", [String(id)])()}
+              onSubmit={(id, proof) => act("Submit work", "SubmitWork", [String(id), proof])()}
+              onApprove={(id) => act("Release escrow", "ApproveRelease", [String(id)])()}
+              onReject={(id) => act("Dispute job", "RejectWork", [String(id)])()}
+              onAcceptRefund={(id) => act("Concede refund", "AcceptRefund", [String(id)])()}
+              onResolve={(id, bps) => act("Resolve dispute", "ResolveDispute", [String(id), String(bps)])()}
+              onSettle={(id) => act("Settle expired job", "SettleExpired", [String(id)])()}
+              onCancel={(id) => act("Cancel bounty", "CancelJob", [String(id)])()}
+              onNotice={setNotice}
+              onRefresh={data.refresh}
+            />
+          ) : null}
 
-        {view === "workers" ? <WorkersView jobs={jobs} onNavigate={navigate} /> : null}
-      </main>
+          {view === "create" ? (
+            <CreateView
+              wallet={wallet}
+              busy={busy}
+              network={network}
+              onCreate={handleCreate}
+              onNavigate={navigate}
+              onNotice={setNotice}
+              onConnect={openLogin}
+            />
+          ) : null}
 
-      <footer className="site-footer">
-        <div className="site-footer__brand">
-          <span className="brand__mark" aria-hidden="true">◆</span>
-          <div>
-            <strong>PAYHOLD</strong>
-            <small>Money held until work is done</small>
+          {view === "agent" ? (
+            <AgentView jobs={jobs} stats={stats} network={network} wallet={wallet} onNotice={setNotice} />
+          ) : null}
+
+          {view === "workers" ? <WorkersView jobs={jobs} onNavigate={navigate} /> : null}
+        </main>
+      )}
+
+      {isSite ? (
+        <footer className="site-footer">
+          <div className="site-footer__brand">
+            <span className="brand__mark" aria-hidden="true">
+              <Mark size={18} />
+            </span>
+            <div>
+              <strong>Payhold</strong>
+              <small>Money held until work is done</small>
+            </div>
           </div>
-        </div>
-        <nav className="site-footer__links" aria-label="Project links">
-          <a href="https://github.com/mateojkk/KAMI" target="_blank" rel="noreferrer">Repository</a>
-          <a href={gnowebRealmUrl(gnowebUrl)} target="_blank" rel="noreferrer">Realm board</a>
-          <a href={gnowebWorkersUrl(gnowebUrl)} target="_blank" rel="noreferrer">Top workers</a>
-        </nav>
-        <span className="site-footer__meta">Escrow · Deadlines · Disputes — on Gno.land</span>
-      </footer>
+          <nav className="site-footer__links" aria-label="Project links">
+            <a href="https://github.com/mateojkk/KAMI" target="_blank" rel="noreferrer">
+              Repository
+            </a>
+            <a href={gnowebRealmUrl(gnowebUrl)} target="_blank" rel="noreferrer">
+              Realm board
+            </a>
+            <a href={gnowebWorkersUrl(gnowebUrl)} target="_blank" rel="noreferrer">
+              Top workers
+            </a>
+            <button type="button" className="site-footer__link-button" onClick={openLogin}>
+              Sign in
+            </button>
+          </nav>
+          <span className="site-footer__meta">Escrow · Deadlines · Disputes — on Gno.land</span>
+        </footer>
+      ) : null}
     </div>
   );
 }

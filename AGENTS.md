@@ -6,7 +6,7 @@ review-deadline auto-release, refunded on submit-deadline expiry, and split by a
 arbiter on dispute. Deadlines are block heights. It ships as two parts:
 
 - `gno/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/payhold/v1` — stateful realm: escrow lifecycle, JSON queries, native gnoweb board, tests.
-- `web` — React + TypeScript app: landing at `/`, app under `/app` (Board, New job, For agents, Top workers), Adena transactions, light/dark themes, offline preview.
+- `web` — React + TypeScript app: public site at `/`, authenticated console under `/app` (Board, New job, For agents, Top workers), Adena sessions, light/dark themes, offline preview.
 
 Deployer namespace is the address above (Onyx rejects `lowki`). Changing it touches
 the `gnomod.toml`, render links, test package address, `scripts/deploy-payhold.sh`,
@@ -56,8 +56,10 @@ Bump the version segment for any realm code change that has to go on-chain.
 
 ## Web notes
 
-- Routes: `/` landing, `/app` board, `/app/create`, `/app/agent`, `/app/workers`
+- Routes: `/` site, `/login`, `/app` board, `/app/create`, `/app/agent`, `/app/workers`
   (SPA rewrite in both `vercel.json` files).
+- The marketing site and the console never share chrome: `SiteHeader` for `/`, `AppBar` for `/app/*`, neither on `/login`.
+- Access lives in `web/src/lib/routes.ts` (`ACCESS`/`canAccess`) and is enforced in `App.tsx`; `create` requires a wallet, the rest of `/app` accepts a guest session. `web/src/lib/auth.tsx` owns the session (address only, no keys).
 - Native gnoweb sub-routes use the modern `:args` form: `/r/<pkg>:j/1`, `/r/<pkg>:workers`.
   The slash form (`/r/<pkg>/j/1`) 404s on current gnoweb.
 - `queryEval` reads `result.response.ResponseBase.Data` (legacy `Value` fallback kept).

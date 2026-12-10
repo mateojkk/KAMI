@@ -50,7 +50,18 @@ npm run dev   # http://127.0.0.1:5173
 npm run build
 ```
 
-The app loads the live Onyx realm by default (landing `/`, app `/app`). Switch the network picker to Offline Preview for a read-only snapshot of the seeded jobs. Adena is required for transactions; audio-free, wallet-optional browsing works everywhere else.
+The app loads the live Onyx realm by default. The public site lives at `/`; the escrow console lives at `/app` behind `/login`, with its own navigation and no marketing chrome. Switch the network picker to Offline Preview for a read-only snapshot of the seeded jobs.
+
+Access is wallet-based, not password-based:
+
+| Route | Who gets in |
+| --- | --- |
+| `/` | anyone — the marketing site |
+| `/login` | anyone — connect Adena, or continue as a read-only guest |
+| `/app`, `/app/agent`, `/app/workers` | a session (wallet member or guest) |
+| `/app/create` | a wallet member — posting moves real funds |
+
+The wallet is the account: Adena signs, the session stores only the address, and signing out clears it. Guest sessions are read-only everywhere transactions would be needed.
 
 ## Run Gno tests
 
