@@ -514,7 +514,7 @@ a {
   z-index: 1;
 }
 
-.hero__art .origami {
+.hero__art .emblem {
   display: block;
   width: min(100%, 470px);
   height: auto;
@@ -677,7 +677,7 @@ a {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
-.kami-card {
+.pattern-card {
   display: flex;
   flex-direction: column;
   min-width: 0;
@@ -689,38 +689,38 @@ a {
   transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
 }
 
-.kami-card:hover,
-.kami-card.is-selected {
+.pattern-card:hover,
+.pattern-card.is-selected {
   transform: translateY(-3px);
   border-color: var(--accent);
   box-shadow: 0 14px 34px rgba(0, 0, 0, 0.12);
 }
 
-.kami-card.is-selected {
+.pattern-card.is-selected {
   outline: 1px solid var(--accent);
   outline-offset: -1px;
 }
 
-.kami-card__art {
+.pattern-card__art {
   display: block;
   overflow: hidden;
   background: var(--art-bg);
 }
 
-.kami-card__art .origami {
+.pattern-card__art .emblem {
   display: block;
   width: 100%;
   height: auto;
 }
 
-.kami-card__body {
+.pattern-card__body {
   display: flex;
   flex-direction: column;
   gap: 7px;
   padding: 14px 4px 8px;
 }
 
-.kami-card__topline {
+.pattern-card__topline {
   display: flex;
   justify-content: space-between;
   gap: 10px;
@@ -729,21 +729,21 @@ a {
   color: var(--soft);
 }
 
-.kami-card__gen {
+.pattern-card__gen {
   color: var(--accent);
 }
 
-.kami-card__title {
+.pattern-card__title {
   font: 500 clamp(19px, 1.6vw, 23px) "Fraunces", Georgia, serif;
   letter-spacing: -0.02em;
 }
 
-.kami-card__meta {
+.pattern-card__meta {
   font: 10px "DM Mono", monospace;
   color: var(--soft);
 }
 
-.kami-card__stats {
+.pattern-card__stats {
   display: flex;
   justify-content: space-between;
   gap: 10px;
@@ -754,7 +754,7 @@ a {
   color: var(--muted);
 }
 
-.kami-card--skeleton {
+.pattern-card--skeleton {
   min-height: 340px;
 }
 
@@ -838,7 +838,7 @@ a {
   white-space: nowrap;
 }
 
-.detail__badge.is-folded {
+.detail__badge.is-remixed {
   border-color: var(--accent);
   color: var(--accent);
 }
@@ -851,7 +851,7 @@ a {
   background: var(--art-bg);
 }
 
-.detail__art .origami {
+.detail__art .emblem {
   width: 100%;
   height: auto;
 }
@@ -1237,7 +1237,7 @@ a {
   background: var(--art-bg);
 }
 
-.studio-art__frame .origami {
+.studio-art__frame .emblem {
   width: 100%;
   height: auto;
   box-shadow: 0 18px 44px rgba(0, 0, 0, 0.18);
@@ -1300,7 +1300,7 @@ a {
 
 .field input,
 .field select,
-.fold-parent select {
+.remix-parent select {
   width: 100%;
   min-width: 0;
   padding: 10px 11px;
@@ -1314,7 +1314,7 @@ a {
 
 .field input:focus,
 .field select:focus,
-.fold-parent select:focus {
+.remix-parent select:focus {
   border-color: var(--accent);
   box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.08);
 }
@@ -1484,15 +1484,15 @@ a {
 
 /* ---------- fold lab ---------- */
 
-.fold-layout {
+.remix-layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 52px minmax(0, 1fr) minmax(0, 1.15fr);
   gap: 14px;
   align-items: stretch;
 }
 
-.fold-parent,
-.fold-child {
+.remix-parent,
+.remix-child {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1501,16 +1501,16 @@ a {
   padding: 18px;
 }
 
-.fold-parent .section-heading__index,
-.fold-child .section-heading__index {
+.remix-parent .section-heading__index,
+.remix-child .section-heading__index {
   align-self: flex-start;
 }
 
-.fold-parent select {
+.remix-parent select {
   align-self: stretch;
 }
 
-.fold-parent__art {
+.remix-parent__art {
   display: grid;
   place-items: center;
   width: 100%;
@@ -1518,33 +1518,33 @@ a {
   background: var(--art-bg);
 }
 
-.fold-parent__art .origami {
+.remix-parent__art .emblem {
   width: 100%;
   height: auto;
 }
 
-.fold-parent__meta {
+.remix-parent__meta {
   text-align: center;
 }
 
-.fold-parent__meta strong {
+.remix-parent__meta strong {
   display: block;
   font: 500 19px "Fraunces", Georgia, serif;
 }
 
-.fold-parent__meta small {
+.remix-parent__meta small {
   display: block;
   margin-top: 5px;
   font: 9px / 1.5 "DM Mono", monospace;
   color: var(--soft);
 }
 
-.fold-parent__empty {
+.remix-parent__empty {
   color: var(--muted);
   font-size: 11px;
 }
 
-.fold-sign {
+.remix-sign {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1553,18 +1553,18 @@ a {
   font: 38px "Fraunces", Georgia, serif;
 }
 
-.fold-sign span {
+.remix-sign span {
   margin-top: 4px;
   font: 8px "DM Mono", monospace;
   letter-spacing: 0.12em;
 }
 
-.fold-child {
+.remix-child {
   background: var(--art-bg);
   border-color: var(--line-strong);
 }
 
-.fold-child__art {
+.remix-child__art {
   display: grid;
   place-items: center;
   width: 100%;
@@ -1572,38 +1572,38 @@ a {
   background: var(--art-bg);
 }
 
-.fold-child__art .origami {
+.remix-child__art .emblem {
   width: 100%;
   height: auto;
 }
 
-.fold-child__fields {
+.remix-child__fields {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 8px 12px;
   width: 100%;
 }
 
-.fold-child__fields div {
+.remix-child__fields div {
   min-width: 0;
   padding-bottom: 6px;
   border-bottom: 1px solid var(--line-strong);
 }
 
-.fold-child__fields span {
+.remix-child__fields span {
   display: block;
   font: 8px "DM Mono", monospace;
   letter-spacing: 0.08em;
   color: var(--soft);
 }
 
-.fold-child__fields b {
+.remix-child__fields b {
   display: block;
   margin-top: 3px;
   font-size: 10px;
 }
 
-.fold-child__empty {
+.remix-child__empty {
   flex: 1;
   display: flex;
   flex-direction: column;
@@ -1615,18 +1615,18 @@ a {
   text-align: center;
 }
 
-.fold-child__empty span {
+.remix-child__empty span {
   color: rgba(0, 0, 0, 0.35);
   font: 500 40px "Fraunces", Georgia, serif;
 }
 
-.fold-child__empty p {
+.remix-child__empty p {
   max-width: 220px;
   margin: 0;
   font-size: 11px;
 }
 
-.fold-form {
+.remix-form {
   display: flex;
   flex-direction: column;
   gap: 14px;
@@ -1634,7 +1634,7 @@ a {
   padding: 22px;
 }
 
-.fold-actions {
+.remix-actions {
   display: flex;
   align-items: center;
   justify-content: flex-end;
@@ -1687,7 +1687,7 @@ a {
   color: var(--soft);
 }
 
-.hall__kami {
+.hall__pattern {
   display: flex;
   align-items: center;
   gap: 12px;
@@ -1702,7 +1702,7 @@ a {
   background: var(--art-bg);
 }
 
-.hall__thumb .origami {
+.hall__thumb .emblem {
   display: block;
   width: 100%;
   height: 100%;
@@ -1830,7 +1830,7 @@ a {
     order: -1;
   }
 
-  .hero__art .origami {
+  .hero__art .emblem {
     width: min(78%, 380px);
   }
 
@@ -1860,11 +1860,11 @@ a {
     position: static;
   }
 
-  .fold-layout {
+  .remix-layout {
     grid-template-columns: 1fr 40px 1fr;
   }
 
-  .fold-child {
+  .remix-child {
     grid-column: 1 / -1;
   }
 }
@@ -1907,15 +1907,15 @@ a {
     display: none;
   }
 
-  .fold-layout {
+  .remix-layout {
     grid-template-columns: 1fr;
   }
 
-  .fold-sign {
+  .remix-sign {
     height: 34px;
   }
 
-  .fold-child {
+  .remix-child {
     grid-column: auto;
   }
 }
@@ -1981,7 +1981,7 @@ a {
     grid-template-columns: 1fr;
   }
 
-  .fold-child__fields {
+  .remix-child__fields {
     grid-template-columns: 1fr;
   }
 
@@ -2283,7 +2283,7 @@ a {
 }
 
 .lp-mock__art { padding: 18px; background: var(--art-bg); }
-.lp-mock__art .origami { display: block; width: 100%; height: auto; }
+.lp-mock__art .emblem { display: block; width: 100%; height: auto; }
 
 .lp-mock__panel { padding: 24px; display: flex; flex-direction: column; gap: 12px; }
 

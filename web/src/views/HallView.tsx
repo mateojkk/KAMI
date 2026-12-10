@@ -1,10 +1,10 @@
-import { OrigamiSvg } from "../components/OrigamiSvg";
+import { PatternSvg } from "../components/PatternSvg";
 import { formatGnot, formatInteger, shortenAddress } from "../lib/format";
-import type { KamiRecord } from "../types/kami";
+import type { PatternRecord } from "../types/pattern";
 import type { View } from "../types/ui";
 
 interface HallViewProps {
-  records: KamiRecord[];
+  records: PatternRecord[];
   onSelect: (id: number) => void;
   onNavigate: (view: View) => void;
 }
@@ -13,7 +13,7 @@ export function HallView({ records, onSelect, onNavigate }: HallViewProps) {
   const ranked = [...records].sort(
     (left, right) =>
       right.tipsUgnot - left.tipsUgnot ||
-      right.foldCount - left.foldCount ||
+      right.remixCount - left.remixCount ||
       left.id - right.id,
   );
 
@@ -32,8 +32,8 @@ export function HallView({ records, onSelect, onNavigate }: HallViewProps) {
 
       {ranked.length === 0 ? (
         <div className="empty">
-          <span className="empty__mark">紙</span>
-          <h3>No Kamis to rank yet.</h3>
+          <span className="empty__mark">◆</span>
+          <h3>No Patterns to rank yet.</h3>
           <p>Mint one in the studio or switch to Offline Preview to explore the seeded collection.</p>
           <div className="empty__actions">
             <button type="button" className="btn btn--primary" onClick={() => onNavigate("studio")}>
@@ -45,7 +45,7 @@ export function HallView({ records, onSelect, onNavigate }: HallViewProps) {
         <div className="hall panel">
           <div className="hall__head" aria-hidden="true">
             <span>RANK</span>
-            <span>KAMI</span>
+            <span>PATTERN</span>
             <span>CREATOR</span>
             <span>FOLDS</span>
             <span>TIPS</span>
@@ -62,9 +62,9 @@ export function HallView({ records, onSelect, onNavigate }: HallViewProps) {
               }}
             >
               <span className="hall__rank">#{String(index + 1).padStart(2, "0")}</span>
-              <span className="hall__kami">
+              <span className="hall__pattern">
                 <span className="hall__thumb">
-                  <OrigamiSvg
+                  <PatternSvg
                     patch={record.patch}
                     generation={record.generation}
                     size={56}
@@ -81,7 +81,7 @@ export function HallView({ records, onSelect, onNavigate }: HallViewProps) {
               <span className="hall__creator" title={record.creator}>
                 {shortenAddress(record.creator)}
               </span>
-              <span className="hall__stat">{formatInteger(record.foldCount)}</span>
+              <span className="hall__stat">{formatInteger(record.remixCount)}</span>
               <span className="hall__stat">{formatGnot(record.tipsUgnot)}</span>
             </button>
           ))}

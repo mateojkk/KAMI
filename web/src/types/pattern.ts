@@ -3,8 +3,8 @@ export type Symmetry = 4 | 6 | 8;
 export const SYMMETRIES: Symmetry[] = [4, 6, 8];
 
 /**
- * The complete Kami genome. This is the TypeScript mirror of `kami.Patch` in
- * gno/p/<deployer>/kami/genome.gno. Keep field order and ranges identical.
+ * The complete Pattern genome. This is the TypeScript mirror of `seedbeat.Patch` in
+ * gno/p/<deployer>/seedbeat/genome.gno. Keep field order and ranges identical.
  */
 export interface Patch {
   symmetry: Symmetry;
@@ -12,14 +12,14 @@ export interface Patch {
   scale: number; // 0..5
   wave: number; // 0..3
   bpm: number; // 64..152
-  creaseDepth: number; // 2..5
-  foldTwist: number; // -45..45
+  layers: number; // 2..5
+  twist: number; // -45..45
   leadMask: number; // 16-bit
   bassMask: number; // 16-bit
   seed: string; // uint64 as a decimal string across JSON boundaries
 }
 
-export interface KamiRecord {
+export interface PatternRecord {
   id: number;
   title: string;
   creator: string;
@@ -28,19 +28,19 @@ export interface KamiRecord {
   generation: number;
   createdAt: number;
   tipsUgnot: number;
-  foldCount: number;
+  remixCount: number;
   patch: Patch;
 }
 
 export interface StudioStats {
-  totalKamis: number;
-  totalFolds: number;
+  totalPatterns: number;
+  totalRemixes: number;
   totalTipsUgnot: number;
 }
 
 export const EMPTY_STATS: StudioStats = {
-  totalKamis: 0,
-  totalFolds: 0,
+  totalPatterns: 0,
+  totalRemixes: 0,
   totalTipsUgnot: 0,
 };
 
@@ -55,10 +55,10 @@ export interface PaletteInfo {
   ink: string;
 }
 
-/** Exact mirror of `palettes` in gno/p/<deployer>/kami/svg.gno. */
+/** Exact mirror of `palettes` in gno/p/<deployer>/seedbeat/svg.gno. */
 export const PALETTES: PaletteInfo[] = [
   {
-    name: "Washi",
+    name: "Ivory",
     bg: "#F6F1E7",
     frame: "#D6CCB8",
     light: "#FFFDF8",
@@ -68,7 +68,7 @@ export const PALETTES: PaletteInfo[] = [
     ink: "#241E19",
   },
   {
-    name: "Sumi",
+    name: "Charcoal",
     bg: "#15161A",
     frame: "#2E313A",
     light: "#3C404C",
@@ -78,7 +78,7 @@ export const PALETTES: PaletteInfo[] = [
     ink: "#EDEAE0",
   },
   {
-    name: "Vermilion",
+    name: "Rust",
     bg: "#211212",
     frame: "#5C221E",
     light: "#F06449",
@@ -98,7 +98,7 @@ export const PALETTES: PaletteInfo[] = [
     ink: "#ECF3FB",
   },
   {
-    name: "Kintsugi",
+    name: "Ochre",
     bg: "#171412",
     frame: "#4A3C28",
     light: "#F4D58D",
@@ -108,7 +108,7 @@ export const PALETTES: PaletteInfo[] = [
     ink: "#FAF3E0",
   },
   {
-    name: "Matcha",
+    name: "Sage",
     bg: "#121C16",
     frame: "#294233",
     light: "#9AC29D",
@@ -129,22 +129,22 @@ export interface ScaleInfo {
 /** Names must match `ScaleName` in genome.gno. Intervals drive the browser synth. */
 export const SCALES: ScaleInfo[] = [
   {
-    name: "Hirajoshi",
+    name: "Minor",
     intervals: [0, 2, 3, 7, 8, 12, 14, 15, 19, 20],
     character: "taut, meditative",
   },
   {
-    name: "Insen",
+    name: "Phrygian",
     intervals: [0, 1, 5, 7, 10, 12, 13, 17, 19, 22],
     character: "smoky, unresolved",
   },
   {
-    name: "Yo",
+    name: "Major",
     intervals: [0, 2, 5, 7, 9, 12, 14, 17, 19, 21],
     character: "bright, folkloric",
   },
   {
-    name: "Iwato",
+    name: "Harmonic Minor",
     intervals: [0, 1, 5, 6, 10, 12, 13, 17, 18, 22],
     character: "stark, ritual",
   },
@@ -162,10 +162,10 @@ export const SCALES: ScaleInfo[] = [
 
 /** Names must match `WaveName` in genome.gno. */
 export const WAVES = [
-  "Koto Pluck",
+  "Pluck",
   "Warm Sine",
-  "Paper Tri",
-  "Shrine Bell",
+  "Triangle",
+  "Bell",
 ] as const;
 
 export const DEPLOYER_ADDRESS = "g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e";
@@ -174,80 +174,80 @@ export const DEPLOYER_ADDRESS = "g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e";
  * Offline fallback. Mirrors `seedGenesis` in the realm: same three patches,
  * titles, generation, and creator attribution.
  */
-export const GENESIS_PREVIEW_RECORDS: KamiRecord[] = [
+export const GENESIS_PREVIEW_RECORDS: PatternRecord[] = [
   {
     id: 1,
-    title: "Koto Sunrise",
+    title: "First Light",
     creator: DEPLOYER_ADDRESS,
     parentA: 0,
     parentB: 0,
     generation: 1,
     createdAt: 1,
     tipsUgnot: 0,
-    foldCount: 0,
+    remixCount: 0,
     patch: {
       symmetry: 6,
       palette: 0,
       scale: 0,
       wave: 0,
       bpm: 96,
-      creaseDepth: 4,
-      foldTwist: 12,
+      layers: 4,
+      twist: 12,
       leadMask: 0x9249,
       bassMask: 0x1011,
-      seed: String(0x4b414d490001),
+      seed: String(0x534545440001),
     },
   },
   {
     id: 2,
-    title: "Sumi Pulse",
+    title: "Night Pulse",
     creator: DEPLOYER_ADDRESS,
     parentA: 0,
     parentB: 0,
     generation: 1,
     createdAt: 1,
     tipsUgnot: 0,
-    foldCount: 0,
+    remixCount: 0,
     patch: {
       symmetry: 8,
       palette: 1,
       scale: 1,
       wave: 1,
       bpm: 114,
-      creaseDepth: 4,
-      foldTwist: -18,
+      layers: 4,
+      twist: -18,
       leadMask: 0xa55a,
       bassMask: 0x8889,
-      seed: String(0x4b414d490002),
+      seed: String(0x534545440002),
     },
   },
   {
     id: 3,
-    title: "Kintsugi Bloom",
+    title: "Golden Hour",
     creator: DEPLOYER_ADDRESS,
     parentA: 0,
     parentB: 0,
     generation: 1,
     createdAt: 1,
     tipsUgnot: 0,
-    foldCount: 0,
+    remixCount: 0,
     patch: {
       symmetry: 4,
       palette: 4,
       scale: 2,
       wave: 3,
       bpm: 84,
-      creaseDepth: 5,
-      foldTwist: 24,
+      layers: 5,
+      twist: 24,
       leadMask: 0x8421,
       bassMask: 0x4041,
-      seed: String(0x4b414d490003),
+      seed: String(0x534545440003),
     },
   },
 ];
 
 export const GENESIS_PREVIEW_STATS: StudioStats = {
-  totalKamis: GENESIS_PREVIEW_RECORDS.length,
-  totalFolds: 0,
+  totalPatterns: GENESIS_PREVIEW_RECORDS.length,
+  totalRemixes: 0,
   totalTipsUgnot: 0,
 };

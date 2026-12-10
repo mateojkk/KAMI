@@ -19,7 +19,7 @@ const NAV_ITEMS: Array<{ id: View; label: string }> = [
   { id: "landing", label: "Home" },
   { id: "gallery", label: "Gallery" },
   { id: "studio", label: "Studio" },
-  { id: "fold", label: "Fold" },
+  { id: "remix", label: "Remix" },
   { id: "hall", label: "Hall" },
 ];
 
@@ -42,14 +42,14 @@ export function Header({
           type="button"
           className="brand"
           onClick={() => onNavigate("landing")}
-          aria-label="Kami home"
+          aria-label="Pattern home"
         >
           <span className="brand__mark" aria-hidden="true">
-            紙
+            ◆
           </span>
           <span className="brand__text">
-            <strong>KAMI</strong>
-            <small>FOLDED SOUND &amp; ART</small>
+            <strong>SEEDBEAT</strong>
+            <small>A SEED BECOMES A SONG</small>
           </span>
         </button>
 

@@ -1,4 +1,4 @@
-import { PALETTES, type PaletteInfo, type Patch } from "../types/kami";
+import { PALETTES, type PaletteInfo, type Patch } from "../types/pattern";
 import { splitMix64, MASK_64 } from "./rng";
 
 /**
@@ -36,7 +36,7 @@ function polarPoint(cx: number, cy: number, radius: number, deg: number): [numbe
   ];
 }
 
-export interface OrigamiFacet {
+export interface EmblemFacet {
   layer: number;
   index: number;
   leftPoints: string;
@@ -45,7 +45,7 @@ export interface OrigamiFacet {
   rightColor: string;
 }
 
-export interface OrigamiStepDot {
+export interface EmblemStepDot {
   step: number;
   x: number;
   y: number;
@@ -55,18 +55,18 @@ export interface OrigamiStepDot {
   bassActive: boolean;
 }
 
-export interface OrigamiGeometry {
+export interface EmblemGeometry {
   palette: PaletteInfo;
-  facets: OrigamiFacet[];
-  dots: OrigamiStepDot[];
+  facets: EmblemFacet[];
+  dots: EmblemStepDot[];
 }
 
-export function buildOrigamiGeometry(patch: Patch, generation = 1): OrigamiGeometry {
+export function buildEmblemGeometry(patch: Patch, generation = 1): EmblemGeometry {
   const palette = PALETTES[patch.palette] ?? PALETTES[0]!;
   const cx = 200;
   const cy = 200;
 
-  const dots: OrigamiStepDot[] = [];
+  const dots: EmblemStepDot[] = [];
   for (let step = 0; step < 16; step += 1) {
     // Gno: deg := step*22 + step/2 - 90
     const deg = step * 22 + Math.floor(step / 2) - 90;
@@ -87,11 +87,11 @@ export function buildOrigamiGeometry(patch: Patch, generation = 1): OrigamiGeome
     dots.push({ step, x, y, r, fill, leadActive, bassActive });
   }
 
-  const facets: OrigamiFacet[] = [];
+  const facets: EmblemFacet[] = [];
   const symmetry = patch.symmetry || 4;
   const stepDeg = Math.trunc(360 / symmetry);
   const halfStep = Math.trunc(stepDeg / 2);
-  const layers = patch.creaseDepth;
+  const layers = patch.layers;
 
   let seed: bigint;
   try {
@@ -108,7 +108,7 @@ export function buildOrigamiGeometry(patch: Patch, generation = 1): OrigamiGeome
     rng = splitMix64(rng);
     const outerR = 142 - layer * 24;
     const innerR = Math.max(18, outerR - 46 + Number(rng % 14n));
-    const layerTwist = layer * patch.foldTwist - 90;
+    const layerTwist = layer * patch.twist - 90;
 
     for (let k = 0; k < symmetry; k += 1) {
       const baseDeg = layerTwist + k * stepDeg;

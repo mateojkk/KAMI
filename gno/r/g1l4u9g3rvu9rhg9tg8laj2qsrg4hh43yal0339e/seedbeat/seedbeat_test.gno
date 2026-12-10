@@ -1,4 +1,4 @@
-package kami
+package seedbeat
 
 import (
 	"chain"
@@ -18,7 +18,7 @@ var (
 func resetRealm(creator address) {
 	records = avl.NewTree()
 	nextID = 0
-	totalFolds = 0
+	totalRemixes = 0
 	totalTips = 0
 	testing.SetHeight(100)
 	testing.SetOriginCaller(creator)
@@ -31,18 +31,18 @@ func TestGenesisAndQueries(t *testing.T) {
 	resetRealm(alice)
 
 	if Count() != 3 {
-		t.Fatalf("expected 3 genesis Kamis, got %d", Count())
+		t.Fatalf("expected 3 genesis Patterns, got %d", Count())
 	}
-	jsonOne := GetKamiJSON(1)
-	if !strings.Contains(jsonOne, `"title":"Koto Sunrise"`) {
-		t.Fatalf("unexpected GetKamiJSON(1): %s", jsonOne)
+	jsonOne := GetPatternJSON(1)
+	if !strings.Contains(jsonOne, `"title":"First Light"`) {
+		t.Fatalf("unexpected GetPatternJSON(1): %s", jsonOne)
 	}
-	list := ListKamisJSON(0, 10)
+	list := ListPatternsJSON(0, 10)
 	if !strings.HasPrefix(list, "[") || !strings.HasSuffix(list, "]") {
 		t.Fatalf("expected JSON array, got: %s", list)
 	}
 	stats := GetStatsJSON()
-	if !strings.Contains(stats, `"totalKamis":3`) {
+	if !strings.Contains(stats, `"totalPatterns":3`) {
 		t.Fatalf("unexpected stats: %s", stats)
 	}
 }
@@ -59,7 +59,7 @@ func TestMintAndFoldWithRoyaltySplit(cur realm, t *testing.T) {
 	}
 
 	// Carol folds #1 (alice) and #4 (bob) into #5, attaching 1001 ugnot tribute.
-	realmAddr := chain.PackageAddress("gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/kami")
+	realmAddr := chain.PackageAddress("gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/seedbeat")
 	foldCoins := chain.NewCoins(chain.NewCoin("ugnot", 1001))
 	testing.SetRealm(testing.NewUserRealm(carol))
 	testing.SetOriginCaller(carol)
@@ -70,7 +70,7 @@ func TestMintAndFoldWithRoyaltySplit(cur realm, t *testing.T) {
 	aliceBefore := ro.GetCoin(alice, "ugnot")
 	bobBefore := ro.GetCoin(bob, "ugnot")
 
-	idChild := FoldKamis(cross(cur), 1, idB, "Twilight Fold", 777)
+	idChild := RemixPatterns(cross(cur), 1, idB, "Twilight Fold", 777)
 	if idChild != 5 {
 		t.Fatalf("expected child ID 5, got %d", idChild)
 	}
@@ -87,7 +87,7 @@ func TestMintAndFoldWithRoyaltySplit(cur realm, t *testing.T) {
 	}
 }
 
-func TestTipKamiSplitsRoyalties(cur realm, t *testing.T) {
+func TestTipPatternSplitsRoyalties(cur realm, t *testing.T) {
 	resetRealm(alice)
 
 	testing.SetRealm(testing.NewUserRealm(bob))
@@ -96,10 +96,10 @@ func TestTipKamiSplitsRoyalties(cur realm, t *testing.T) {
 
 	testing.SetRealm(testing.NewUserRealm(carol))
 	testing.SetOriginCaller(carol)
-	idChild := FoldKamis(cross(cur), 1, idB, "Twilight Fold", 777)
+	idChild := RemixPatterns(cross(cur), 1, idB, "Twilight Fold", 777)
 
 	// Tipping the folded child (#5, created by carol) splits 70% carol, 15% alice, 15% bob.
-	realmAddr := chain.PackageAddress("gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/kami")
+	realmAddr := chain.PackageAddress("gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/seedbeat")
 	tipCoins := chain.NewCoins(chain.NewCoin("ugnot", 1000))
 	testing.SetRealm(testing.NewUserRealm(alice))
 	testing.SetOriginCaller(alice)
@@ -112,7 +112,7 @@ func TestTipKamiSplitsRoyalties(cur realm, t *testing.T) {
 	alicePreTip := ro.GetCoin(alice, "ugnot")
 	bobPreTip := ro.GetCoin(bob, "ugnot")
 
-	TipKami(cross(cur), idChild)
+	TipPattern(cross(cur), idChild)
 
 	if ro.GetCoin(carol, "ugnot")-carolBefore != 700 {
 		t.Fatalf("expected carol +700, got +%d", ro.GetCoin(carol, "ugnot")-carolBefore)
@@ -136,7 +136,7 @@ func TestMintRandomAndRenderRoutes(cur realm, t *testing.T) {
 	}
 
 	home := Render("")
-	if !strings.Contains(home, "Kami Studio") || !strings.Contains(home, "data:image/svg+xml;base64,") {
+	if !strings.Contains(home, "Seedbeat Studio") || !strings.Contains(home, "data:image/svg+xml;base64,") {
 		t.Fatalf("home render missing expected content")
 	}
 	detail := Render("k/4")

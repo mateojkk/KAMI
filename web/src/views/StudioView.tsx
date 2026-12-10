@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { SequencerGrid } from "../components/SequencerGrid";
-import { OrigamiSvg } from "../components/OrigamiSvg";
+import { PatternSvg } from "../components/PatternSvg";
 import {
   MAX_BPM,
   MAX_CREASE_DEPTH,
@@ -26,10 +26,10 @@ import {
   SCALES,
   SYMMETRIES,
   WAVES,
-  type KamiRecord,
+  type PatternRecord,
   type Patch,
   type Symmetry,
-} from "../types/kami";
+} from "../types/pattern";
 import type { View } from "../types/ui";
 
 interface StudioViewProps {
@@ -37,7 +37,7 @@ interface StudioViewProps {
   wallet: string;
   busy: boolean;
   network: NetworkPreset;
-  onMint: (title: string, patch: Patch) => Promise<KamiRecord[] | null>;
+  onMint: (title: string, patch: Patch) => Promise<PatternRecord[] | null>;
   onNavigate: (view: View) => void;
   onNotice: (message: string) => void;
   onConnect: () => void;
@@ -55,7 +55,7 @@ export function StudioView({
 }: StudioViewProps) {
   const [draft, setDraft] = useState<Patch>(() => patchFromSeed(7919n));
   const [seedInput, setSeedInput] = useState("7919");
-  const [title, setTitle] = useState("Untitled Kami");
+  const [title, setTitle] = useState("Untitled Pattern");
   const [formError, setFormError] = useState("");
 
   const { update, toggle, isPlaying, audition, activeStep, pulse } = player;
@@ -134,7 +134,7 @@ export function StudioView({
   const canMint =
     !readOnly && wallet !== "" && !busy && titleError === null && patchError === null && seedValue !== null;
 
-  const mintArgs = buildMintArgs(title.trim() || "Untitled Kami", draft);
+  const mintArgs = buildMintArgs(title.trim() || "Untitled Pattern", draft);
   const encoded = encodePatch(draft);
   const gnokeyCommand = buildGnokeyCallCmd({
     realmPath: DEFAULT_REALM_PATH,
@@ -168,12 +168,12 @@ export function StudioView({
       <div className="studio-layout">
         <div className="panel studio-art">
           <div className="studio-art__frame">
-            <OrigamiSvg
+            <PatternSvg
               patch={draft}
               activeStep={playing ? activeStep : -1}
               pulse={playing && pulse === 1}
               size={420}
-              title={title || "Studio Kami"}
+              title={title || "Studio Pattern"}
             />
           </div>
 
@@ -206,8 +206,8 @@ export function StudioView({
             <span className="chip">{draft.symmetry}-fold</span>
             <span className="chip">{palette.name}</span>
             <span className="chip">{scale.name}</span>
-            <span className="chip">{draft.creaseDepth} layers</span>
-            <span className="chip">{draft.foldTwist}° twist</span>
+            <span className="chip">{draft.layers} layers</span>
+            <span className="chip">{draft.twist}° twist</span>
           </div>
 
         </div>
@@ -221,7 +221,7 @@ export function StudioView({
               value={title}
               onChange={(event) => setTitle(event.target.value)}
               maxLength={64}
-              placeholder="Name this Kami"
+              placeholder="Name this Pattern"
             />
             {titleError ? <span className="field__error">{titleError}</span> : null}
           </label>
@@ -325,21 +325,21 @@ export function StudioView({
                 type="range"
                 min={MIN_CREASE_DEPTH}
                 max={MAX_CREASE_DEPTH}
-                value={draft.creaseDepth}
-                onChange={(event) => setField("creaseDepth", Number(event.target.value))}
+                value={draft.layers}
+                onChange={(event) => setField("layers", Number(event.target.value))}
               />
             </label>
 
             <label className="field">
               <span className="field__label">
-                FOLD TWIST <small>{MIN_TWIST}°–{MAX_TWIST}°</small>
+                TWIST <small>{MIN_TWIST}°–{MAX_TWIST}°</small>
               </span>
               <input
                 type="range"
                 min={MIN_TWIST}
                 max={MAX_TWIST}
-                value={draft.foldTwist}
-                onChange={(event) => setField("foldTwist", Number(event.target.value))}
+                value={draft.twist}
+                onChange={(event) => setField("twist", Number(event.target.value))}
               />
             </label>
           </div>

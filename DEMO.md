@@ -7,9 +7,9 @@ make sure the recording captures tab audio. Open the hosted studio (or
 ## 0:00 — Hook (15s)
 
 - Start on the landing page hero: "Paper has a pulse."
-- Click **▶ Hear #3** on the featured origami.
-- Let the origami pulse and the loop play for a few seconds.
-- Say: "Every Kami is one on-chain integer genome that renders an origami SVG
+- Click **▶ Hear #3** on the featured emblem.
+- Let the emblem pulse and the loop play for a few seconds.
+- Say: "Every Pattern is one on-chain integer genome that renders an emblem SVG
   and drives this synth. No audio files, no image files."
 - Click **Enter the studio** to move from the landing page into the app.
 
@@ -18,7 +18,7 @@ make sure the recording captures tab audio. Open the hosted studio (or
 - Scroll the gallery. Point out Gen 1 originals and the Gen 2 fold.
 - Select **First Onyx Fold** (`№ 005`). Show `#1 × #2`, GEN 2, and the tip split
   note in the detail panel.
-- Press the round play button next to **LISTEN TO THIS KAMI**.
+- Press the round play button next to **LISTEN TO THIS PATTERN**.
 - Open the gnoweb link at the bottom of the detail panel and show the native
   on-chain SVG and lineage tree.
 
@@ -30,14 +30,14 @@ make sure the recording captures tab audio. Open the hosted studio (or
 - Click a few sequencer steps to edit the rhythm.
 - Say: "The same fields are the mint arguments. The seed makes it reproducible."
 - Connect Adena, mint it, wait for the confirmation notice, and return to the
-  gallery where the new Kami is selected.
+  gallery where the new Pattern is selected.
 
 ## 1:15 — Fold lab (35s)
 
-- Open **Fold Lab**. Pick two different Kamis and type a salt (or hit
+- Open **Fold Lab**. Pick two different Patterns and type a salt (or hit
   **Reshuffle salt ↻**).
-- Show the child preview and press **Hear the fold ▶**.
-- Say: "The salt is the entire fold input, so this preview is exactly what the
+- Show the child preview and press **Hear the remix ▶**.
+- Say: "The salt is the entire remix input, so this preview is exactly what the
   chain will store."
 - Fold on-chain, wait for the confirmation, then open the child and show its
   lineage.
@@ -47,7 +47,7 @@ make sure the recording captures tab audio. Open the hosted studio (or
 - Open **Hall of Folds** to show the tip/fold ranking.
 - Show the gnoweb gallery root and the leaderboard.
 - Say: "A reusable Gno package, a stateful realm, a native gnoweb gallery, and a
-  WebAudio studio. Kami: folded sound and art."
+  WebAudio studio. Pattern: folded sound and art."
 - End card: repo URL, realm URL, hosted studio URL.
 
 ## Recording checklist

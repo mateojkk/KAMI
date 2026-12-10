@@ -1,7 +1,7 @@
-// Package kami implements the stateful Kami Studio realm on Gno.land:
-// minting deterministic origami SVG + synth patches, folding parent pairs
+// Package pattern implements the stateful Seedbeat Studio realm on Gno.land:
+// minting deterministic emblem SVG + synth patches, folding parent pairs
 // into child lineages, and routing GNOT tips across parent creators.
-package kami
+package seedbeat
 
 import (
 	"chain"
@@ -11,7 +11,7 @@ import (
 	"strconv"
 	"strings"
 
-	"gno.land/p/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/kami"
+	"gno.land/p/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/seedbeat"
 	"gno.land/p/nt/avl/v0"
 	"gno.land/p/nt/ufmt/v0"
 )
@@ -21,7 +21,7 @@ const (
 	MaxPageSize = 50
 )
 
-// Record stores an on-chain Kami patch and its lineage metadata.
+// Record stores an on-chain Pattern patch and its lineage metadata.
 type Record struct {
 	ID         uint64
 	Title      string
@@ -31,14 +31,14 @@ type Record struct {
 	Generation uint32
 	CreatedAt  int64
 	TipsUgnot  int64
-	FoldCount  uint32
-	Patch      kami.Patch
+	RemixCount  uint32
+	Patch      seedbeat.Patch
 }
 
 var (
 	records    *avl.Tree // zero-padded id -> *Record
 	nextID     uint64
-	totalFolds uint64
+	totalRemixes uint64
 	totalTips  int64
 )
 
@@ -54,51 +54,51 @@ func init(cur realm) {
 func seedGenesis(creator address) {
 	starters := []struct {
 		title string
-		patch kami.Patch
+		patch seedbeat.Patch
 	}{
 		{
-			title: "Koto Sunrise",
-			patch: kami.Patch{
+			title: "First Light",
+			patch: seedbeat.Patch{
 				Symmetry:    6,
-				Palette:     0, // Washi
-				Scale:       0, // Hirajoshi
-				Wave:        0, // Koto Pluck
+				Palette:     0, // Ivory
+				Scale:       0, // Minor
+				Wave:        0, // Pluck
 				BPM:         96,
-				CreaseDepth: 4,
-				FoldTwist:   12,
+				Layers: 4,
+				Twist:   12,
 				LeadMask:    0x9249,
 				BassMask:    0x1011,
-				Seed:        0x4B414D490001,
+				Seed:        0x534545440001,
 			},
 		},
 		{
-			title: "Sumi Pulse",
-			patch: kami.Patch{
+			title: "Night Pulse",
+			patch: seedbeat.Patch{
 				Symmetry:    8,
-				Palette:     1, // Sumi
-				Scale:       1, // Insen
+				Palette:     1, // Charcoal
+				Scale:       1, // Phrygian
 				Wave:        1, // Warm Sine
 				BPM:         114,
-				CreaseDepth: 4,
-				FoldTwist:   -18,
+				Layers: 4,
+				Twist:   -18,
 				LeadMask:    0xA55A,
 				BassMask:    0x8889,
-				Seed:        0x4B414D490002,
+				Seed:        0x534545440002,
 			},
 		},
 		{
-			title: "Kintsugi Bloom",
-			patch: kami.Patch{
+			title: "Golden Hour",
+			patch: seedbeat.Patch{
 				Symmetry:    4,
-				Palette:     4, // Kintsugi
+				Palette:     4, // Ochre
 				Scale:       2, // Yo
-				Wave:        3, // Shrine Bell
+				Wave:        3, // Bell
 				BPM:         84,
-				CreaseDepth: 5,
-				FoldTwist:   24,
+				Layers: 5,
+				Twist:   24,
 				LeadMask:    0x8421,
 				BassMask:    0x4041,
-				Seed:        0x4B414D490003,
+				Seed:        0x534545440003,
 			},
 		},
 	}
@@ -108,7 +108,7 @@ func seedGenesis(creator address) {
 	}
 }
 
-// MintPatch mints an original Generation-1 Kami with explicit genome parameters.
+// MintPatch mints an original Generation-1 Pattern with explicit genome parameters.
 func MintPatch(
 	cur realm,
 	title string,
@@ -117,22 +117,22 @@ func MintPatch(
 	scale uint8,
 	wave uint8,
 	bpm uint16,
-	creaseDepth uint8,
-	foldTwist int16,
+	layers uint8,
+	twist int16,
 	leadMask uint16,
 	bassMask uint16,
 	seed uint64,
 ) uint64 {
 	cleanTitle := sanitizeTitle(title)
 	creator := callerAddress(cur)
-	patch := kami.Patch{
+	patch := seedbeat.Patch{
 		Symmetry:    symmetry,
 		Palette:     palette,
 		Scale:       scale,
 		Wave:        wave,
 		BPM:         bpm,
-		CreaseDepth: creaseDepth,
-		FoldTwist:   foldTwist,
+		Layers: layers,
+		Twist:   twist,
 		LeadMask:    leadMask,
 		BassMask:    bassMask,
 		Seed:        seed,
@@ -142,7 +142,7 @@ func MintPatch(
 	}
 
 	rec := insertRecord(cleanTitle, creator, 0, 0, 1, patch)
-	chain.Emit("KamiMinted",
+	chain.Emit("PatternMinted",
 		"id", strconv.FormatUint(rec.ID, 10),
 		"creator", creator.String(),
 		"title", rec.Title,
@@ -150,14 +150,14 @@ func MintPatch(
 	return rec.ID
 }
 
-// MintRandom mints a Generation-1 Kami derived deterministically from salt and chain height.
+// MintRandom mints a Generation-1 Pattern derived deterministically from salt and chain height.
 func MintRandom(cur realm, title string, salt uint64) uint64 {
 	cleanTitle := sanitizeTitle(title)
 	creator := callerAddress(cur)
 	entropy := salt ^ (uint64(runtime.ChainHeight()) << 16) ^ (nextID + 1)
-	patch := kami.FromSeed(entropy)
+	patch := seedbeat.FromSeed(entropy)
 	rec := insertRecord(cleanTitle, creator, 0, 0, 1, patch)
-	chain.Emit("KamiMinted",
+	chain.Emit("PatternMinted",
 		"id", strconv.FormatUint(rec.ID, 10),
 		"creator", creator.String(),
 		"title", rec.Title,
@@ -165,11 +165,11 @@ func MintRandom(cur realm, title string, salt uint64) uint64 {
 	return rec.ID
 }
 
-// FoldKamis folds two existing Kamis into a new child Kami inheriting traits from both.
+// RemixPatterns remixes two existing Patterns into a new child Pattern inheriting traits from both.
 // Any ugnot sent with the call is split 50/50 between the two parent creators.
-func FoldKamis(cur realm, idA, idB uint64, title string, salt uint64) uint64 {
+func RemixPatterns(cur realm, idA, idB uint64, title string, salt uint64) uint64 {
 	if idA == idB {
-		panic("kami: cannot fold a Kami with itself")
+		panic("seedbeat: cannot fold a Pattern with itself")
 	}
 	parentA := mustGetRecord(idA)
 	parentB := mustGetRecord(idB)
@@ -182,13 +182,13 @@ func FoldKamis(cur realm, idA, idB uint64, title string, salt uint64) uint64 {
 	}
 	gen++
 
-	// The caller's salt is the complete fold input, so browser previews match
+	// The caller's salt is the complete remix input, so browser previews match
 	// the committed child even when chain height changes before submission.
-	childPatch := kami.Fold(parentA.Patch, parentB.Patch, salt)
+	childPatch := seedbeat.Remix(parentA.Patch, parentB.Patch, salt)
 
-	parentA.FoldCount++
-	parentB.FoldCount++
-	totalFolds++
+	parentA.RemixCount++
+	parentB.RemixCount++
+	totalRemixes++
 
 	rec := insertRecord(cleanTitle, creator, idA, idB, gen, childPatch)
 
@@ -212,7 +212,7 @@ func FoldKamis(cur realm, idA, idB uint64, title string, salt uint64) uint64 {
 		}
 	}
 
-	chain.Emit("KamiFolded",
+	chain.Emit("PatternRemixed",
 		"id", strconv.FormatUint(rec.ID, 10),
 		"parentA", strconv.FormatUint(idA, 10),
 		"parentB", strconv.FormatUint(idB, 10),
@@ -221,16 +221,16 @@ func FoldKamis(cur realm, idA, idB uint64, title string, salt uint64) uint64 {
 	return rec.ID
 }
 
-// TipKami sends attached ugnot to a Kami's creator.
-// For folded Kamis (Gen > 1), 70% goes to the creator and 15% each to ParentA and ParentB creators.
-func TipKami(cur realm, id uint64) {
+// TipPattern sends attached ugnot to a Pattern's creator.
+// For folded Patterns (Gen > 1), 70% goes to the creator and 15% each to ParentA and ParentB creators.
+func TipPattern(cur realm, id uint64) {
 	if !cur.Previous().IsUserCall() {
-		panic("kami: TipKami must be a direct user call")
+		panic("seedbeat: TipPattern must be a direct user call")
 	}
 	rec := mustGetRecord(id)
 	sent := unsafe.OriginSend().AmountOf("ugnot")
 	if sent <= 0 {
-		panic("kami: attach positive ugnot amount to tip")
+		panic("seedbeat: attach positive ugnot amount to tip")
 	}
 
 	b := banker.NewBanker(banker.BankerTypeOriginSend, cur)
@@ -258,26 +258,26 @@ func TipKami(cur realm, id uint64) {
 	rec.TipsUgnot += sent
 	totalTips += sent
 
-	chain.Emit("KamiTipped",
+	chain.Emit("PatternTipped",
 		"id", strconv.FormatUint(id, 10),
 		"from", cur.Previous().Address().String(),
 		"ugnot", strconv.FormatInt(sent, 10),
 	)
 }
 
-// Count returns the total number of minted Kamis.
+// Count returns the total number of minted Patterns.
 func Count() uint64 {
 	return nextID
 }
 
-// GetKamiJSON returns a JSON object for a single Kami by ID.
-func GetKamiJSON(id uint64) string {
+// GetPatternJSON returns a JSON object for a single Pattern by ID.
+func GetPatternJSON(id uint64) string {
 	rec := mustGetRecord(id)
 	return recordToJSON(rec)
 }
 
-// ListKamisJSON returns a JSON array of Kamis in reverse chronological order (newest first).
-func ListKamisJSON(offset, limit uint64) string {
+// ListPatternsJSON returns a JSON array of Patterns in reverse chronological order (newest first).
+func ListPatternsJSON(offset, limit uint64) string {
 	if limit == 0 || limit > MaxPageSize {
 		limit = MaxPageSize
 	}
@@ -302,12 +302,12 @@ func ListKamisJSON(offset, limit uint64) string {
 // GetStatsJSON returns aggregate studio statistics as JSON.
 func GetStatsJSON() string {
 	return ufmt.Sprintf(
-		`{"totalKamis":%d,"totalFolds":%d,"totalTipsUgnot":%d}`,
-		nextID, totalFolds, totalTips,
+		`{"totalPatterns":%d,"totalRemixes":%d,"totalTipsUgnot":%d}`,
+		nextID, totalRemixes, totalTips,
 	)
 }
 
-func insertRecord(title string, creator address, parentA, parentB uint64, gen uint32, patch kami.Patch) *Record {
+func insertRecord(title string, creator address, parentA, parentB uint64, gen uint32, patch seedbeat.Patch) *Record {
 	nextID++
 	rec := &Record{
 		ID:         nextID,
@@ -337,7 +337,7 @@ func getRecord(id uint64) (*Record, bool) {
 func mustGetRecord(id uint64) *Record {
 	rec, ok := getRecord(id)
 	if !ok {
-		panic("kami: record not found: " + strconv.FormatUint(id, 10))
+		panic("seedbeat: record not found: " + strconv.FormatUint(id, 10))
 	}
 	return rec
 }
@@ -345,7 +345,7 @@ func mustGetRecord(id uint64) *Record {
 func callerAddress(cur realm) address {
 	addr := cur.Previous().Address()
 	if addr == "" {
-		panic("kami: missing caller address")
+		panic("seedbeat: missing caller address")
 	}
 	return addr
 }
@@ -353,15 +353,15 @@ func callerAddress(cur realm) address {
 func sanitizeTitle(raw string) string {
 	trimmed := strings.TrimSpace(raw)
 	if len(trimmed) == 0 {
-		panic("kami: title cannot be empty")
+		panic("seedbeat: title cannot be empty")
 	}
 	if len(trimmed) > MaxTitleLen {
-		panic("kami: title exceeds 48 bytes")
+		panic("seedbeat: title exceeds 48 bytes")
 	}
 	for i := 0; i < len(trimmed); i++ {
 		c := trimmed[i]
 		if c < 32 || c == '<' || c == '>' || c == '"' || c == '\\' || c == '|' || c == '[' || c == ']' {
-			panic("kami: title contains disallowed characters")
+			panic("seedbeat: title contains disallowed characters")
 		}
 	}
 	return trimmed
@@ -378,7 +378,7 @@ func padID(id uint64) string {
 func recordToJSON(rec *Record) string {
 	p := rec.Patch
 	return ufmt.Sprintf(
-		`{"id":%d,"title":"%s","creator":"%s","parentA":%d,"parentB":%d,"generation":%d,"createdAt":%d,"tipsUgnot":%d,"foldCount":%d,"patch":{"symmetry":%d,"palette":%d,"scale":%d,"wave":%d,"bpm":%d,"creaseDepth":%d,"foldTwist":%d,"leadMask":%d,"bassMask":%d,"seed":"%s"}}`,
+		`{"id":%d,"title":"%s","creator":"%s","parentA":%d,"parentB":%d,"generation":%d,"createdAt":%d,"tipsUgnot":%d,"remixCount":%d,"patch":{"symmetry":%d,"palette":%d,"scale":%d,"wave":%d,"bpm":%d,"layers":%d,"twist":%d,"leadMask":%d,"bassMask":%d,"seed":"%s"}}`,
 		rec.ID,
 		rec.Title,
 		rec.Creator.String(),
@@ -387,14 +387,14 @@ func recordToJSON(rec *Record) string {
 		rec.Generation,
 		rec.CreatedAt,
 		rec.TipsUgnot,
-		rec.FoldCount,
+		rec.RemixCount,
 		p.Symmetry,
 		p.Palette,
 		p.Scale,
 		p.Wave,
 		p.BPM,
-		p.CreaseDepth,
-		p.FoldTwist,
+		p.Layers,
+		p.Twist,
 		p.LeadMask,
 		p.BassMask,
 		strconv.FormatUint(p.Seed, 10),

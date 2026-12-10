@@ -1,4 +1,4 @@
-/** 64-bit arithmetic helpers shared by the genome, fold, and SVG engines. */
+/** 64-bit arithmetic helpers shared by the genome, remix, and SVG engines. */
 
 export const UINT64_MAX = (1n << 64n) - 1n;
 

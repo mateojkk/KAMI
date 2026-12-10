@@ -1,4 +1,4 @@
-import type { Patch, Symmetry } from "../types/kami";
+import type { Patch, Symmetry } from "../types/pattern";
 import { MASK_64, splitMix64 } from "./rng";
 
 export const MIN_BPM = 64;
@@ -10,7 +10,7 @@ export const MAX_TWIST = 45;
 export const MAX_TITLE_BYTES = 48;
 
 /**
- * Deterministic TypeScript mirror of `kami.FromSeed` (genome.gno).
+ * Deterministic TypeScript mirror of `seedbeat.FromSeed` (genome.gno).
  * The seed is masked to uint64 before the first splitMix64 call.
  */
 export function patchFromSeed(seedInput: bigint): Patch {
@@ -33,11 +33,11 @@ export function patchFromSeed(seedInput: bigint): Patch {
   const bpm = MIN_BPM + Number(s % BigInt(MAX_BPM - MIN_BPM + 1));
 
   s = splitMix64(s);
-  const creaseDepth =
+  const layers =
     MIN_CREASE_DEPTH + Number(s % BigInt(MAX_CREASE_DEPTH - MIN_CREASE_DEPTH + 1));
 
   s = splitMix64(s);
-  const foldTwist = Number(s % 91n) - 45;
+  const twist = Number(s % 91n) - 45;
 
   s = splitMix64(s);
   const leadMask = (Number(s & 0xffffn) | 0x0101) & 0xffff;
@@ -51,8 +51,8 @@ export function patchFromSeed(seedInput: bigint): Patch {
     scale,
     wave,
     bpm,
-    creaseDepth,
-    foldTwist,
+    layers,
+    twist,
     leadMask,
     bassMask,
     seed: seed.toString(),
@@ -67,8 +67,8 @@ export function encodePatch(patch: Patch): string {
     patch.scale,
     patch.wave,
     patch.bpm,
-    patch.creaseDepth,
-    patch.foldTwist,
+    patch.layers,
+    patch.twist,
     patch.leadMask.toString(16),
     patch.bassMask.toString(16),
     BigInt(patch.seed || "0").toString(16),
@@ -79,7 +79,7 @@ export function encodePatch(patch: Patch): string {
 export function decodePatch(raw: string): Patch {
   const parts = raw.trim().split(":");
   if (parts.length !== 10) {
-    throw new Error("kami: expected 10 encoded patch fields");
+    throw new Error("seedbeat: expected 10 encoded patch fields");
   }
 
   const [symRaw, palRaw, scaleRaw, waveRaw, bpmRaw, depthRaw, twistRaw, leadRaw, bassRaw, seedRaw] =
@@ -99,7 +99,7 @@ export function decodePatch(raw: string): Patch {
   if (
     [sym, pal, scale, wave, bpm, depth, twist, lead, bass].some((n) => !Number.isFinite(n))
   ) {
-    throw new Error("kami: malformed encoded patch");
+    throw new Error("seedbeat: malformed encoded patch");
   }
 
   const patch: Patch = {
@@ -108,8 +108,8 @@ export function decodePatch(raw: string): Patch {
     scale,
     wave,
     bpm,
-    creaseDepth: depth,
-    foldTwist: twist,
+    layers: depth,
+    twist: twist,
     leadMask: lead & 0xffff,
     bassMask: bass & 0xffff,
     seed: (seed & MASK_64).toString(),
@@ -140,18 +140,18 @@ export function validatePatch(patch: Patch): string | null {
     return `Tempo must be between ${MIN_BPM} and ${MAX_BPM} BPM.`;
   }
   if (
-    !Number.isInteger(patch.creaseDepth) ||
-    patch.creaseDepth < MIN_CREASE_DEPTH ||
-    patch.creaseDepth > MAX_CREASE_DEPTH
+    !Number.isInteger(patch.layers) ||
+    patch.layers < MIN_CREASE_DEPTH ||
+    patch.layers > MAX_CREASE_DEPTH
   ) {
     return `Crease depth must be between ${MIN_CREASE_DEPTH} and ${MAX_CREASE_DEPTH}.`;
   }
   if (
-    !Number.isInteger(patch.foldTwist) ||
-    patch.foldTwist < MIN_TWIST ||
-    patch.foldTwist > MAX_TWIST
+    !Number.isInteger(patch.twist) ||
+    patch.twist < MIN_TWIST ||
+    patch.twist > MAX_TWIST
   ) {
-    return `Fold twist must be between ${MIN_TWIST} and ${MAX_TWIST} degrees.`;
+    return `Twist must be between ${MIN_TWIST} and ${MAX_TWIST} degrees.`;
   }
   if (
     !Number.isInteger(patch.leadMask) ||

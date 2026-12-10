@@ -1,45 +1,45 @@
-import { KamiCard } from "../components/KamiCard";
-import { OrigamiSvg } from "../components/OrigamiSvg";
+import { PatternCard } from "../components/PatternCard";
+import { PatternSvg } from "../components/PatternSvg";
 import { SequencerGrid } from "../components/SequencerGrid";
 import { StatStrip } from "../components/StatStrip";
 import { encodePatch } from "../engine/genome";
 import type { PlayerApi } from "../hooks/usePlayer";
-import type { DataStatus } from "../hooks/useKamiData";
+import type { DataStatus } from "../hooks/usePatternData";
 import { formatGnot, formatInteger } from "../lib/format";
 import type { NetworkPreset } from "../lib/gno";
 import {
   GENESIS_PREVIEW_RECORDS,
-  type KamiRecord,
+  type PatternRecord,
   type StudioStats,
-} from "../types/kami";
+} from "../types/pattern";
 import type { View } from "../types/ui";
 
 interface LandingViewProps {
-  records: KamiRecord[];
+  records: PatternRecord[];
   stats: StudioStats;
   status: DataStatus;
   network: NetworkPreset;
   player: PlayerApi;
   onNavigate: (view: View) => void;
-  onOpenKami: (id: number) => void;
+  onOpenPattern: (id: number) => void;
 }
 
 const FAQS = [
   {
-    q: "What is a Kami?",
-    a: "A Kami is a single on-chain genome (a Patch) that renders an origami SVG in Gno and drives a 16-step synth loop in the browser. Shape, rhythm, palette, and sound all come from the same integer.",
+    q: "What is a Pattern?",
+    a: "A Pattern is a single on-chain genome (a Patch) that renders an emblem SVG in Gno and drives a 16-step synth loop in the browser. Shape, rhythm, palette, and sound all come from the same integer.",
   },
   {
     q: "Do I need a wallet to listen?",
-    a: "No. Every Kami in the gallery is playable instantly — press play and hear its pattern. You only need Adena when you mint, fold, or tip on-chain.",
+    a: "No. Every Pattern in the gallery is playable instantly — press play and hear its pattern. You only need Adena when you mint, remix, or tip on-chain.",
   },
   {
     q: "Is the preview really what gets minted?",
-    a: "Yes. The TypeScript engine mirrors the Gno math exactly — verified against live onyx-1 records. Folding is driven entirely by your salt, so the child you preview is the child the chain stores.",
+    a: "Yes. The TypeScript engine mirrors the Gno math exactly — verified against live onyx-1 records. Remixing is driven entirely by your salt, so the child you preview is the child the chain stores.",
   },
   {
-    q: "What does folding do?",
-    a: "FoldKamis blends two parents' geometry, tempo, voice, and step patterns into a new Generation +1 Kami. Both parents are recorded in its lineage, and tips on a folded Kami split 70% to its creator and 15% to each parent creator.",
+    q: "What does remixing do?",
+    a: "Remixing blends two parents' geometry, tempo, voice, and step patterns into a new Generation +1 Pattern. Both parents are recorded in its lineage, and tips on a remixed pattern split 70% to its creator and 15% to each parent creator.",
   },
 ] as const;
 
@@ -50,15 +50,15 @@ export function LandingView({
   network,
   player,
   onNavigate,
-  onOpenKami,
+  onOpenPattern,
 }: LandingViewProps) {
   const featured =
     records.find((record) => record.id === 3) ?? records[0] ?? GENESIS_PREVIEW_RECORDS[0]!;
-  const featuredKey = `kami-${featured.id}`;
+  const featuredKey = `pattern-${featured.id}`;
   const featuredPlaying = player.isPlaying(featuredKey);
   const preview = records.length > 0 ? records.slice(0, 3) : GENESIS_PREVIEW_RECORDS;
   const loading = status === "loading" && records.length === 0;
-  const foldedExample = records.find((record) => record.parentA > 0 && record.parentB > 0) ?? null;
+  const remixedExample = records.find((record) => record.parentA > 0 && record.parentB > 0) ?? null;
   const maxGeneration = records.reduce((max, record) => Math.max(max, record.generation), 1);
 
   return (
@@ -72,26 +72,26 @@ export function LandingView({
           aria-label="Live on Onyx — open the gallery"
         >
           <span className="lp-pill__dot" aria-hidden="true" />
-          Live on {network.chainId} · {formatInteger(stats.totalKamis)} Kamis minted
+          Live on {network.chainId} · {formatInteger(stats.totalPatterns)} Patterns minted
         </button>
 
         <h1 className="lp-hero__title">
           Paper has a <em>pulse.</em>
         </h1>
         <p className="lp-hero__sub">
-          Kami mints playable origami on Gno.land. One on-chain genome renders the artwork and
-          drives the synth — mint a Kami, hear it, then fold two into a child.
+          Pattern mints playable emblem on Gno.land. One on-chain genome renders the artwork and
+          drives the synth — mint a Pattern, hear it, then remix two into a child.
         </p>
 
         <div className="lp-hero__actions">
           <button type="button" className="btn btn--primary lp-btn" onClick={() => onNavigate("gallery")}>
-            Start folding →
+            Start creating →
           </button>
           <button
             type="button"
             className="btn btn--outline lp-btn"
             onClick={() => player.toggle(featuredKey, featured.patch)}
-            aria-label={featuredPlaying ? "Stop the featured Kami" : "Play a Kami"}
+            aria-label={featuredPlaying ? "Stop the featured Pattern" : "Play a Pattern"}
           >
             {featuredPlaying ? "■ Stop" : `▶ Hear #${featured.id}`}
           </button>
@@ -99,19 +99,19 @@ export function LandingView({
         <p className="lp-hero__micro">No audio files · No image files · Preview equals on-chain</p>
 
         {/* product mock */}
-        <div className="lp-mock" aria-label="Kami studio preview">
+        <div className="lp-mock" aria-label="Pattern studio preview">
           <div className="lp-mock__bar">
             <span className="lp-mock__dots" aria-hidden="true">
               <i />
               <i />
               <i />
             </span>
-            <span className="lp-mock__url">kami · /app/studio</span>
+            <span className="lp-mock__url">pattern · /app/studio</span>
             <span className="lp-mock__live">{featuredPlaying ? "● Playing" : "○ Ready"}</span>
           </div>
           <div className="lp-mock__body">
             <div className="lp-mock__art">
-              <OrigamiSvg
+              <PatternSvg
                 patch={featured.patch}
                 generation={featured.generation}
                 activeStep={featuredPlaying ? player.activeStep : -1}
@@ -121,7 +121,7 @@ export function LandingView({
               />
             </div>
             <div className="lp-mock__panel">
-              <span className="lp-mock__index">FEATURED KAMI / № {featured.id}</span>
+              <span className="lp-mock__index">FEATURED PATTERN / № {featured.id}</span>
               <h2 className="lp-mock__title">{featured.title}</h2>
               <p className="lp-mock__meta">
                 GEN {featured.generation} · {featured.patch.bpm} BPM · {featured.patch.symmetry}-fold
@@ -143,7 +143,7 @@ export function LandingView({
                 <button
                   type="button"
                   className="btn btn--outline btn--small"
-                  onClick={() => onOpenKami(featured.id)}
+                  onClick={() => onOpenPattern(featured.id)}
                 >
                   Open in gallery →
                 </button>
@@ -183,7 +183,7 @@ export function LandingView({
             <span className="lp-card__tag">DETERMINISTIC</span>
             <h3>Preview is the artifact</h3>
             <p>
-              The studio mirrors the Gno package exactly — same integer geometry, same fold math.
+              The studio mirrors the Gno package exactly — same integer geometry, same remix math.
               What you play in the browser is byte-for-byte what the realm commits.
             </p>
             <code className="lp-card__code">{encodePatch(featured.patch)}</code>
@@ -203,11 +203,11 @@ export function LandingView({
 
           <article className="lp-card">
             <span className="lp-card__tag">LINEAGE</span>
-            <h3>Folds inherit, on-chain</h3>
+            <h3>Remixes inherit, on-chain</h3>
             <p>
-              {foldedExample
-                ? `Kami #${foldedExample.id} was folded from #${foldedExample.parentA} × #${foldedExample.parentB} — now at generation ${maxGeneration}.`
-                : "Fold two Kamis with a salt and the child inherits form, rhythm, and voice from both."}
+              {remixedExample
+                ? `Pattern #${remixedExample.id} was remixed from #${remixedExample.parentA} × #${remixedExample.parentB} — now at generation ${maxGeneration}.`
+                : "Remix two patterns with a salt and the child inherits form, rhythm, and voice from both."}
             </p>
             <div className="lp-card__chips">
               <span className="chip">parent A</span>
@@ -221,8 +221,8 @@ export function LandingView({
           <article className="lp-card lp-card--wide">
             <span className="lp-card__tag">CREATOR ECONOMICS</span>
             <h3>Tips follow the lineage</h3>
-            <p>Originals pay 100% to their creator. Folded Kamis split every tip by generation:</p>
-            <div className="lp-tipbar" aria-label="Folded Kami tip split: 70 percent creator, 15 percent each parent">
+            <p>Originals pay 100% to their creator. Remixed patterns split every tip by generation:</p>
+            <div className="lp-tipbar" aria-label="Remixed pattern tip split: 70 percent creator, 15 percent each parent">
               <span className="lp-tipbar__creator">
                 <b>70%</b> creator
               </span>
@@ -237,50 +237,11 @@ export function LandingView({
         </div>
       </section>
 
-      {/* ---------- from origami to kami ---------- */}
-      <section className="section landing-section" aria-labelledby="lp-origin-title">
-        <div className="lp-section-head">
-          <span className="section-heading__index">FROM ORIGAMI TO KAMI</span>
-          <h2 id="lp-origin-title">Folded paper, folded sound</h2>
-          <p>
-            Origami (折り紙) is the Japanese art of folding a single sheet into a figure —{" "}
-            <i>ori</i>, “to fold,” plus <i>kami</i>, “paper.” No cuts, no glue: every form comes
-            from the crease pattern. Kami works the same way, in integers.
-          </p>
-        </div>
-        <div className="lp-origin">
-          <article className="lp-card">
-            <span className="lp-card__tag">THE CREASE PATTERN</span>
-            <h3>The genome is the diagram</h3>
-            <p>
-              A folder reads a crease pattern and knows the finished figure. A Kami’s Patch is
-              that pattern: symmetry, layers, and twist decide the crest before it is drawn.
-            </p>
-          </article>
-          <article className="lp-card">
-            <span className="lp-card__tag">ONE SHEET</span>
-            <h3>One integer, no added parts</h3>
-            <p>
-              Origami adds nothing to the sheet. Kami adds nothing to the genome — the same
-              integer renders the SVG here and plays the synth there.
-            </p>
-          </article>
-          <article className="lp-card">
-            <span className="lp-card__tag">THE FOLD</span>
-            <h3>Combining sheets, keeping lineage</h3>
-            <p>
-              Modular origami joins folded units into larger figures. Folding two Kamis does the
-              same: both parents stay in the child’s lineage, on-chain.
-            </p>
-          </article>
-        </div>
-      </section>
-
       {/* ---------- how it works ---------- */}
       <section className="section landing-section" aria-labelledby="lp-how-title">
         <div className="lp-section-head">
           <span className="section-heading__index">HOW IT WORKS</span>
-          <h2 id="lp-how-title">Mint. Play. Fold.</h2>
+          <h2 id="lp-how-title">Mint. Play. Remix.</h2>
         </div>
         <ol className="lp-steps">
           <li className="lp-step">
@@ -294,17 +255,17 @@ export function LandingView({
           <li className="lp-step">
             <span className="lp-step__num">2</span>
             <h3>Play</h3>
-            <p>Hit play on any Kami. Its genome is the score — a loop that exists nowhere else.</p>
+            <p>Hit play on any Pattern. Its genome is the score — a loop that exists nowhere else.</p>
             <button type="button" className="btn btn--ghost btn--small" onClick={() => onNavigate("gallery")}>
               Open Gallery →
             </button>
           </li>
           <li className="lp-step">
             <span className="lp-step__num">3</span>
-            <h3>Fold</h3>
-            <p>Pick two Kamis and a salt. The previewed child is exactly what the chain commits.</p>
-            <button type="button" className="btn btn--ghost btn--small" onClick={() => onNavigate("fold")}>
-              Open Fold Lab →
+            <h3>Remix</h3>
+            <p>Pick two Patterns and a salt. The previewed child is exactly what the chain commits.</p>
+            <button type="button" className="btn btn--ghost btn--small" onClick={() => onNavigate("remix")}>
+              Open Remix Lab →
             </button>
           </li>
         </ol>
@@ -318,12 +279,12 @@ export function LandingView({
             <h2 id="lp-showcase-title">{loading ? "Loading the gallery…" : "Listen to the latest"}</h2>
           </div>
           <button type="button" className="btn btn--outline" onClick={() => onNavigate("gallery")}>
-            View all {formatInteger(stats.totalKamis)} →
+            View all {formatInteger(stats.totalPatterns)} →
           </button>
         </div>
         <div className="card-grid landing-preview">
           {preview.map((record) => (
-            <KamiCard key={record.id} record={record} onSelect={onOpenKami} />
+            <PatternCard key={record.id} record={record} onSelect={onOpenPattern} />
           ))}
         </div>
       </section>
@@ -331,12 +292,12 @@ export function LandingView({
       {/* ---------- metrics ---------- */}
       <section className="lp-metrics" aria-label="Live network metrics">
         <div className="lp-metric">
-          <b>{formatInteger(stats.totalKamis)}</b>
-          <span>Kamis minted</span>
+          <b>{formatInteger(stats.totalPatterns)}</b>
+          <span>Patterns minted</span>
         </div>
         <div className="lp-metric">
-          <b>{formatInteger(stats.totalFolds)}</b>
-          <span>Folds made</span>
+          <b>{formatInteger(stats.totalRemixes)}</b>
+          <span>Remixes made</span>
         </div>
         <div className="lp-metric">
           <b>{maxGeneration}</b>
@@ -368,15 +329,15 @@ export function LandingView({
       <section className="landing-cta panel" aria-labelledby="lp-cta-title">
         <div>
           <span className="section-heading__index">READY WHEN YOU ARE</span>
-          <h2 id="lp-cta-title">Make the next fold yours.</h2>
-          <p>Mint a Generation 1 original, or fold two existing Kamis into something neither parent imagined.</p>
+          <h2 id="lp-cta-title">Make the next remix yours.</h2>
+          <p>Mint a Generation 1 original, or remix two existing patterns into something neither parent imagined.</p>
         </div>
         <div className="landing-cta__actions">
           <button type="button" className="btn btn--primary" onClick={() => onNavigate("studio")}>
             Open the Studio ↗
           </button>
           <button type="button" className="btn btn--outline" onClick={() => onNavigate("hall")}>
-            Hall of Folds
+            Hall
           </button>
         </div>
       </section>

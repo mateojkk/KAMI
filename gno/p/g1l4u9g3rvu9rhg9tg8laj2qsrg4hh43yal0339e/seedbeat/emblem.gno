@@ -1,4 +1,4 @@
-package kami
+package seedbeat
 
 import (
 	"strconv"
@@ -18,17 +18,17 @@ type paletteColors struct {
 }
 
 var palettes = [PaletteCount]paletteColors{
-	// 0: Washi
+	// 0: Ivory
 	{bg: "#F6F1E7", frame: "#D6CCB8", light: "#FFFDF8", mid: "#E6D9C3", shadow: "#B8A68E", accent: "#C84B31", ink: "#241E19"},
-	// 1: Sumi
+	// 1: Charcoal
 	{bg: "#15161A", frame: "#2E313A", light: "#3C404C", mid: "#262932", shadow: "#191B22", accent: "#E8C56E", ink: "#EDEAE0"},
-	// 2: Vermilion
+	// 2: Rust
 	{bg: "#211212", frame: "#5C221E", light: "#F06449", mid: "#C83E2B", shadow: "#7A1F18", accent: "#F5D07A", ink: "#FDF3E7"},
 	// 3: Indigo
 	{bg: "#101826", frame: "#243754", light: "#4F7CAC", mid: "#2D4D76", shadow: "#192B45", accent: "#F2A65A", ink: "#ECF3FB"},
-	// 4: Kintsugi
+	// 4: Ochre
 	{bg: "#171412", frame: "#4A3C28", light: "#F4D58D", mid: "#C99E48", shadow: "#735622", accent: "#FFFFFF", ink: "#FAF3E0"},
-	// 5: Matcha
+	// 5: Sage
 	{bg: "#121C16", frame: "#294233", light: "#9AC29D", mid: "#5C8D68", shadow: "#2F5239", accent: "#F2B880", ink: "#ECF5EE"},
 }
 
@@ -70,7 +70,7 @@ func polarPoint(cx, cy, radius, deg int) (int, int) {
 	return x, y
 }
 
-// RenderCanvas builds an origami SVG canvas using pure integer geometry.
+// RenderCanvas builds an emblem SVG canvas using pure integer geometry.
 func RenderCanvas(p Patch, gen uint32) *svg.Canvas {
 	pal := palettes[int(p.Palette)%PaletteCount]
 	const size = 400
@@ -79,7 +79,7 @@ func RenderCanvas(p Patch, gen uint32) *svg.Canvas {
 
 	c := svg.NewCanvas(size, size).WithViewBox(0, 0, size, size)
 
-	// Washi paper background and crisp inner frame.
+	// Ivory paper background and crisp inner frame.
 	bg := svg.NewRectangle(0, 0, size, size, pal.bg)
 	frame := svg.NewRectangle(14, 14, size-28, size-28, "none")
 	frame.Attr.Stroke = pal.frame
@@ -112,13 +112,13 @@ func RenderCanvas(p Patch, gen uint32) *svg.Canvas {
 		c.Append(dot)
 	}
 
-	// Render concentric origami fold layers from outer to inner.
+	// Render concentric emblem fold layers from outer to inner.
 	sym := int(p.Symmetry)
 	if sym == 0 {
 		sym = 4
 	}
 	stepDeg := 360 / sym
-	layers := int(p.CreaseDepth)
+	layers := int(p.Layers)
 	rng := splitMix64(p.Seed ^ uint64(gen)*0x9e3779b9)
 
 	for layer := 0; layer < layers; layer++ {
@@ -128,7 +128,7 @@ func RenderCanvas(p Patch, gen uint32) *svg.Canvas {
 		if innerR < 18 {
 			innerR = 18
 		}
-		layerTwist := layer*int(p.FoldTwist) - 90
+		layerTwist := layer*int(p.Twist) - 90
 
 		for k := 0; k < sym; k++ {
 			baseDeg := layerTwist + k*stepDeg
@@ -137,7 +137,7 @@ func RenderCanvas(p Patch, gen uint32) *svg.Canvas {
 			tipX, tipY := polarPoint(cx, cy, outerR, baseDeg)
 			leftX, leftY := polarPoint(cx, cy, innerR, baseDeg-halfStep)
 			rightX, rightY := polarPoint(cx, cy, innerR, baseDeg+halfStep)
-			// Inner spine point creates authentic two-tone origami crease shading.
+			// Inner spine point creates authentic two-tone emblem crease shading.
 			spineR := innerR / 2
 			spineX, spineY := polarPoint(cx, cy, spineR, baseDeg)
 
@@ -167,7 +167,7 @@ func RenderCanvas(p Patch, gen uint32) *svg.Canvas {
 		}
 	}
 
-	// Central origami jewel / core.
+	// Central emblem jewel / core.
 	coreOuter := svg.NewCircle(cx, cy, 16, pal.accent)
 	coreOuter.Attr.Stroke = pal.ink
 	coreOuter.Attr.StrokeWidth = "1"

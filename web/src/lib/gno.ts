@@ -1,6 +1,6 @@
-import type { KamiRecord, Patch, StudioStats } from "../types/kami";
+import type { PatternRecord, Patch, StudioStats } from "../types/pattern";
 
-export const DEFAULT_REALM_PATH = "gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/kami";
+export const DEFAULT_REALM_PATH = "gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/seedbeat";
 
 export type NetworkId = "local" | "onyx" | "preview";
 
@@ -40,7 +40,7 @@ export const NETWORK_PRESETS: NetworkPreset[] = [
     rpcUrl: "",
     gnowebUrl: "",
     chainId: "preview",
-    hint: "Three bundled sample Kamis",
+    hint: "Three bundled sample Patterns",
   },
 ];
 
@@ -177,7 +177,7 @@ export async function queryEval(rpcUrl: string, expression: string): Promise<str
   return parseGnoStringResult(fromBase64(encoded));
 }
 
-function normalizeRecord(raw: KamiRecord): KamiRecord {
+function normalizeRecord(raw: PatternRecord): PatternRecord {
   return {
     ...raw,
     patch: {
@@ -187,13 +187,13 @@ function normalizeRecord(raw: KamiRecord): KamiRecord {
   };
 }
 
-/** Fetches every page of `ListKamisJSON`, newest first. */
+/** Fetches every page of `ListPatternsJSON`, newest first. */
 export async function fetchRealmGallery(
   rpcUrl: string,
   realmPath: string,
-): Promise<{ records: KamiRecord[]; stats: StudioStats }> {
+): Promise<{ records: PatternRecord[]; stats: StudioStats }> {
   const stats = JSON.parse(await queryEval(rpcUrl, `${realmPath}.GetStatsJSON()`)) as StudioStats;
-  const pages = Math.ceil(stats.totalKamis / 50);
+  const pages = Math.ceil(stats.totalPatterns / 50);
 
   if (pages <= 0) {
     return { records: [], stats };
@@ -201,25 +201,25 @@ export async function fetchRealmGallery(
 
   const pageResults = await Promise.all(
     Array.from({ length: pages }, (_, page) =>
-      queryEval(rpcUrl, `${realmPath}.ListKamisJSON(${page * 50},50)`),
+      queryEval(rpcUrl, `${realmPath}.ListPatternsJSON(${page * 50},50)`),
     ),
   );
 
   const records = pageResults
-    .flatMap((page) => JSON.parse(page) as KamiRecord[])
+    .flatMap((page) => JSON.parse(page) as PatternRecord[])
     .map(normalizeRecord)
     .sort((left, right) => right.id - left.id);
 
   return { records, stats };
 }
 
-export async function fetchKamiRecord(
+export async function fetchPatternRecord(
   rpcUrl: string,
   realmPath: string,
   id: number,
-): Promise<KamiRecord> {
-  const raw = await queryEval(rpcUrl, `${realmPath}.GetKamiJSON(${id})`);
-  return normalizeRecord(JSON.parse(raw) as KamiRecord);
+): Promise<PatternRecord> {
+  const raw = await queryEval(rpcUrl, `${realmPath}.GetPatternJSON(${id})`);
+  return normalizeRecord(JSON.parse(raw) as PatternRecord);
 }
 
 export function hasAdena(): boolean {
@@ -232,7 +232,7 @@ export async function connectAdena(): Promise<string> {
     throw new Error("Adena Wallet not detected. Install the Adena extension to sign transactions.");
   }
 
-  const establishment = await adena.AddEstablish("Kami Studio");
+  const establishment = await adena.AddEstablish("Seedbeat Studio");
   if (establishment.code !== 0 && !/already|exist/i.test(establishment.message ?? "")) {
     throw new Error(establishment.message || "Adena rejected the connection request.");
   }
@@ -256,7 +256,7 @@ export async function restoreAdena(): Promise<string> {
   }
 }
 
-const WALLET_STORAGE_KEY = "kami.wallet.address";
+const WALLET_STORAGE_KEY = "seedbeat.wallet.address";
 
 export function readStoredWallet(): string {
   try {
@@ -311,7 +311,7 @@ export async function callRealmTx(params: {
     ],
     gasFee: 1_000_000,
     gasWanted: 10_000_000,
-    memo: params.memo ?? "Kami Studio",
+    memo: params.memo ?? "Seedbeat Studio",
   });
 
   if (result.code !== 0) {
@@ -328,8 +328,8 @@ export function buildMintArgs(title: string, patch: Patch): string[] {
     String(patch.scale),
     String(patch.wave),
     String(patch.bpm),
-    String(patch.creaseDepth),
-    String(patch.foldTwist),
+    String(patch.layers),
+    String(patch.twist),
     String(patch.leadMask),
     String(patch.bassMask),
     patch.seed,
@@ -358,7 +358,7 @@ export function gnowebRealmUrl(gnowebUrl: string): string {
   return `${gnowebUrl.replace(/\/$/, "")}/r/${realmRoute()}`;
 }
 
-export function gnowebKamiUrl(gnowebUrl: string, id: number): string {
+export function gnowebPatternUrl(gnowebUrl: string, id: number): string {
   return `${gnowebRealmUrl(gnowebUrl)}:k/${id}`;
 }
 

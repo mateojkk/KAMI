@@ -1,9 +1,9 @@
 import { useMemo } from "react";
-import type { KamiRecord } from "../types/kami";
+import type { PatternRecord } from "../types/pattern";
 
 interface LineageTreeProps {
-  record: KamiRecord;
-  records: KamiRecord[];
+  record: PatternRecord;
+  records: PatternRecord[];
   onSelect: (id: number) => void;
 }
 
@@ -24,7 +24,7 @@ export function LineageTree({ record, records, onSelect }: LineageTreeProps) {
 
 interface LineageNodeProps {
   id: number;
-  byId: Map<number, KamiRecord>;
+  byId: Map<number, PatternRecord>;
   onSelect: (id: number) => void;
   depth: number;
   seen: Set<number>;

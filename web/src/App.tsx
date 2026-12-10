@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Header } from "./components/Header";
-import { useKamiData } from "./hooks/useKamiData";
+import { usePatternData } from "./hooks/usePatternData";
 import { usePlayer } from "./hooks/usePlayer";
 import { errorMessage, formatGnot, formatInteger, shortenAddress, shortenHash, sleep } from "./lib/format";
 import {
@@ -19,12 +19,12 @@ import {
 import { GalleryView } from "./views/GalleryView";
 import { LandingView } from "./views/LandingView";
 import { StudioView } from "./views/StudioView";
-import { FoldLabView } from "./views/FoldLabView";
+import { RemixView } from "./views/RemixView";
 import { HallView } from "./views/HallView";
-import type { KamiRecord, Patch } from "./types/kami";
+import type { PatternRecord, Patch } from "./types/pattern";
 import type { Theme, View } from "./types/ui";
 
-const THEME_STORAGE_KEY = "kami.theme";
+const THEME_STORAGE_KEY = "seedbeat.theme";
 
 function initialTheme(): Theme {
   try {
@@ -36,7 +36,7 @@ function initialTheme(): Theme {
   return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
 }
 
-function newestId(records: KamiRecord[]): number | null {
+function newestId(records: PatternRecord[]): number | null {
   if (records.length === 0) return null;
   return records.reduce((highest, record) => (record.id > highest ? record.id : highest), records[0]!.id);
 }
@@ -50,8 +50,8 @@ function pathForView(view: View): string {
       return "/app";
     case "studio":
       return "/app/studio";
-    case "fold":
-      return "/app/fold";
+    case "remix":
+      return "/app/remix";
     case "hall":
       return "/app/hall";
   }
@@ -59,7 +59,7 @@ function pathForView(view: View): string {
 
 function viewFromPath(pathname: string): View {
   if (pathname.startsWith("/app/studio")) return "studio";
-  if (pathname.startsWith("/app/fold")) return "fold";
+  if (pathname.startsWith("/app/remix")) return "remix";
   if (pathname.startsWith("/app/hall")) return "hall";
   if (pathname.startsWith("/app")) return "gallery";
   return "landing";
@@ -74,7 +74,7 @@ export default function App() {
   const [busy, setBusy] = useState(false);
   const [selectedId, setSelectedId] = useState<number | null>(null);
 
-  const data = useKamiData(networkId);
+  const data = usePatternData(networkId);
   const player = usePlayer();
   const { stop } = player;
 
@@ -144,7 +144,7 @@ export default function App() {
       func: string,
       args: string[],
       options: { sendUgnot?: number; expectNewRecord?: boolean } = {},
-    ): Promise<KamiRecord[] | null> => {
+    ): Promise<PatternRecord[] | null> => {
       if (data.network.id === "preview") {
         setNotice("Offline Preview is read-only. Switch to Onyx Testnet to sign transactions.");
         return null;
@@ -171,7 +171,7 @@ export default function App() {
         setNotice(`${label} submitted · ${shortenHash(hash)}. Confirming…`);
 
         // Onyx blocks land in a couple of seconds. Poll rather than guess so a
-        // slow block cannot leave the new Kami missing from the gallery.
+        // slow block cannot leave the new Pattern missing from the gallery.
         let records = data.records;
         const attempts = expectNew ? 9 : 3;
         for (let attempt = 0; attempt < attempts; attempt += 1) {
@@ -188,7 +188,7 @@ export default function App() {
           : true;
         setNotice(
           confirmed
-            ? `${label} confirmed · ${records.length} Kamis on-chain.`
+            ? `${label} confirmed · ${records.length} Patterns on-chain.`
             : `${label} submitted · not indexed yet, refresh in a moment.`,
         );
         return records;
@@ -203,7 +203,7 @@ export default function App() {
   );
 
   const handleMint = useCallback(
-    async (title: string, patch: Patch): Promise<KamiRecord[] | null> => {
+    async (title: string, patch: Patch): Promise<PatternRecord[] | null> => {
       const records = await transact("Mint", "MintPatch", buildMintArgs(title, patch), {
         expectNewRecord: true,
       });
@@ -217,14 +217,14 @@ export default function App() {
     [navigate, transact],
   );
 
-  const handleFold = useCallback(
+  const handleRemix = useCallback(
     async (
       idA: number,
       idB: number,
       title: string,
       salt: string,
-    ): Promise<KamiRecord[] | null> => {
-      const records = await transact("Fold", "FoldKamis", [String(idA), String(idB), title, salt], {
+    ): Promise<PatternRecord[] | null> => {
+      const records = await transact("Remix", "RemixPatterns", [String(idA), String(idB), title, salt], {
         expectNewRecord: true,
       });
       if (records && records.length > 0) {
@@ -238,7 +238,7 @@ export default function App() {
 
   const handleTip = useCallback(
     async (id: number, ugnot: number): Promise<boolean> => {
-      const records = await transact(`Tip #${id}`, "TipKami", [String(id)], {
+      const records = await transact(`Tip #${id}`, "TipPattern", [String(id)], {
         sendUgnot: ugnot,
         expectNewRecord: false,
       });
@@ -279,9 +279,9 @@ export default function App() {
       ? `Reading ${data.network.label}…`
       : data.status === "error"
         ? `Chain read failed: ${data.error}`
-        : `${formatInteger(data.stats.totalKamis)} Kamis · ${formatInteger(
-            data.stats.totalFolds,
-          )} folds · ${formatGnot(data.stats.totalTipsUgnot)} tipped`;
+        : `${formatInteger(data.stats.totalPatterns)} Patterns · ${formatInteger(
+            data.stats.totalRemixes,
+          )} remixes · ${formatGnot(data.stats.totalTipsUgnot)} tipped`;
 
   const statusText = notice || chainStatus;
   const statusClass =
@@ -338,7 +338,7 @@ export default function App() {
             network={data.network}
             player={player}
             onNavigate={navigate}
-            onOpenKami={(id) => {
+            onOpenPattern={(id) => {
               setSelectedId(id);
               navigate("gallery");
             }}
@@ -377,14 +377,14 @@ export default function App() {
           />
         ) : null}
 
-        {view === "fold" ? (
-          <FoldLabView
+        {view === "remix" ? (
+          <RemixView
             records={data.records}
             player={player}
             wallet={wallet}
             busy={busy}
             network={data.network}
-            onFold={handleFold}
+            onRemix={handleRemix}
             onNavigate={navigate}
             onNotice={setNotice}
             onConnect={() => void handleConnect()}
@@ -403,11 +403,11 @@ export default function App() {
       <footer className="site-footer">
         <div className="site-footer__brand">
           <span className="brand__mark" aria-hidden="true">
-            紙
+            ◆
           </span>
           <div>
-            <strong>KAMI</strong>
-            <small>Folded sound &amp; art</small>
+            <strong>SEEDBEAT</strong>
+            <small>A seed becomes a song</small>
           </div>
         </div>
 

@@ -1,6 +1,6 @@
-// Package kami provides deterministic origami SVG geometry, generative synth
+// Package pattern provides deterministic emblem SVG geometry, generative synth
 // genomes, and parent-child folding mechanics for Gno.land realms.
-package kami
+package seedbeat
 
 import (
 	"errors"
@@ -12,8 +12,8 @@ const (
 	MinBPM = 64
 	MaxBPM = 152
 
-	MinCreaseDepth = 2
-	MaxCreaseDepth = 5
+	MinLayers = 2
+	MaxLayers = 5
 
 	MinTwist = -45
 	MaxTwist = 45
@@ -23,16 +23,16 @@ const (
 	WaveCount    = 4
 )
 
-// Patch encodes both the visual origami geometry and the polyphonic WebAudio
-// synth parameters of a Kami artifact in deterministic integer fields.
+// Patch encodes both the visual emblem geometry and the polyphonic WebAudio
+// synth parameters of a Pattern artifact in deterministic integer fields.
 type Patch struct {
 	Symmetry    uint8  // 4, 6, or 8 radial folds
 	Palette     uint8  // 0..5 color theme
 	Scale       uint8  // 0..5 musical scale
 	Wave        uint8  // 0..3 synth timbre
 	BPM         uint16 // 64..152 beats per minute
-	CreaseDepth uint8  // 2..5 layered origami rings
-	FoldTwist   int16  // -45..45 degree offset per layer
+	Layers uint8  // 2..5 layered emblem rings
+	Twist   int16  // -45..45 degree offset per layer
 	LeadMask    uint16 // 16-bit step sequencer mask (lead voice)
 	BassMask    uint16 // 16-bit step sequencer mask (bass pulse)
 	Seed        uint64 // deterministic PRNG seed for facets and melody
@@ -41,28 +41,28 @@ type Patch struct {
 // Validate checks that every Patch field is within canonical bounds.
 func (p Patch) Validate() error {
 	if p.Symmetry != 4 && p.Symmetry != 6 && p.Symmetry != 8 {
-		return errors.New("kami: symmetry must be 4, 6, or 8")
+		return errors.New("seedbeat: symmetry must be 4, 6, or 8")
 	}
 	if p.Palette >= PaletteCount {
-		return errors.New("kami: palette out of range")
+		return errors.New("seedbeat: palette out of range")
 	}
 	if p.Scale >= ScaleCount {
-		return errors.New("kami: scale out of range")
+		return errors.New("seedbeat: scale out of range")
 	}
 	if p.Wave >= WaveCount {
-		return errors.New("kami: wave out of range")
+		return errors.New("seedbeat: wave out of range")
 	}
 	if p.BPM < MinBPM || p.BPM > MaxBPM {
-		return errors.New("kami: bpm out of range")
+		return errors.New("seedbeat: bpm out of range")
 	}
-	if p.CreaseDepth < MinCreaseDepth || p.CreaseDepth > MaxCreaseDepth {
-		return errors.New("kami: crease depth out of range")
+	if p.Layers < MinLayers || p.Layers > MaxLayers {
+		return errors.New("seedbeat: crease depth out of range")
 	}
-	if p.FoldTwist < MinTwist || p.FoldTwist > MaxTwist {
-		return errors.New("kami: fold twist out of range")
+	if p.Twist < MinTwist || p.Twist > MaxTwist {
+		return errors.New("seedbeat: fold twist out of range")
 	}
 	if p.LeadMask == 0 && p.BassMask == 0 {
-		return errors.New("kami: at least one sequencer step must be active")
+		return errors.New("seedbeat: at least one sequencer step must be active")
 	}
 	return nil
 }
@@ -81,7 +81,7 @@ func FromSeed(seed uint64) Patch {
 	s = splitMix64(s)
 	bpm := uint16(MinBPM + (s % uint64(MaxBPM-MinBPM+1)))
 	s = splitMix64(s)
-	depth := uint8(MinCreaseDepth + (s % uint64(MaxCreaseDepth-MinCreaseDepth+1)))
+	depth := uint8(MinLayers + (s % uint64(MaxLayers-MinLayers+1)))
 	s = splitMix64(s)
 	twist := int16(int64(s%91) - 45)
 	s = splitMix64(s)
@@ -95,8 +95,8 @@ func FromSeed(seed uint64) Patch {
 		Scale:       scale,
 		Wave:        wave,
 		BPM:         bpm,
-		CreaseDepth: depth,
-		FoldTwist:   twist,
+		Layers: depth,
+		Twist:   twist,
 		LeadMask:    lead,
 		BassMask:    bass,
 		Seed:        seed,
@@ -111,8 +111,8 @@ func (p Patch) Encode() string {
 		strconv.Itoa(int(p.Scale)),
 		strconv.Itoa(int(p.Wave)),
 		strconv.Itoa(int(p.BPM)),
-		strconv.Itoa(int(p.CreaseDepth)),
-		strconv.Itoa(int(p.FoldTwist)),
+		strconv.Itoa(int(p.Layers)),
+		strconv.Itoa(int(p.Twist)),
 		strconv.FormatUint(uint64(p.LeadMask), 16),
 		strconv.FormatUint(uint64(p.BassMask), 16),
 		strconv.FormatUint(p.Seed, 16),
@@ -124,7 +124,7 @@ func (p Patch) Encode() string {
 func Decode(raw string) (Patch, error) {
 	parts := strings.Split(raw, ":")
 	if len(parts) != 10 {
-		return Patch{}, errors.New("kami: expected 10 encoded patch fields")
+		return Patch{}, errors.New("seedbeat: expected 10 encoded patch fields")
 	}
 	sym, err := strconv.Atoi(parts[0])
 	if err != nil {
@@ -168,7 +168,7 @@ func Decode(raw string) (Patch, error) {
 	}
 	// Reject oversized decimal fields before narrowing them into integer types.
 	if sym < 0 || sym > 255 || pal < 0 || pal > 255 || scale < 0 || scale > 255 || wave < 0 || wave > 255 || bpm < 0 || bpm > 65535 || depth < 0 || depth > 255 || twist < -32768 || twist > 32767 {
-		return Patch{}, errors.New("kami: encoded patch field out of range")
+		return Patch{}, errors.New("seedbeat: encoded patch field out of range")
 	}
 
 	p := Patch{
@@ -177,8 +177,8 @@ func Decode(raw string) (Patch, error) {
 		Scale:       uint8(scale),
 		Wave:        uint8(wave),
 		BPM:         uint16(bpm),
-		CreaseDepth: uint8(depth),
-		FoldTwist:   int16(twist),
+		Layers: uint8(depth),
+		Twist:   int16(twist),
 		LeadMask:    uint16(lead),
 		BassMask:    uint16(bass),
 		Seed:        seed,
@@ -191,7 +191,7 @@ func Decode(raw string) (Patch, error) {
 
 // PaletteName returns the display name for a palette index.
 func PaletteName(id uint8) string {
-	names := [PaletteCount]string{"Washi", "Sumi", "Vermilion", "Indigo", "Kintsugi", "Matcha"}
+	names := [PaletteCount]string{"Ivory", "Charcoal", "Rust", "Indigo", "Ochre", "Sage"}
 	if int(id) >= len(names) {
 		return "Unknown"
 	}
@@ -200,7 +200,7 @@ func PaletteName(id uint8) string {
 
 // ScaleName returns the display name for a musical scale index.
 func ScaleName(id uint8) string {
-	names := [ScaleCount]string{"Hirajoshi", "Insen", "Yo", "Iwato", "Pentatonic", "Dorian"}
+	names := [ScaleCount]string{"Minor", "Phrygian", "Major", "Harmonic Minor", "Pentatonic", "Dorian"}
 	if int(id) >= len(names) {
 		return "Unknown"
 	}
@@ -209,7 +209,7 @@ func ScaleName(id uint8) string {
 
 // WaveName returns the display name for a synth timbre index.
 func WaveName(id uint8) string {
-	names := [WaveCount]string{"Koto Pluck", "Warm Sine", "Paper Tri", "Shrine Bell"}
+	names := [WaveCount]string{"Pluck", "Warm Sine", "Triangle", "Bell"}
 	if int(id) >= len(names) {
 		return "Unknown"
 	}

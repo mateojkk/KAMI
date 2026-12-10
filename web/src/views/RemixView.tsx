@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
-import { OrigamiSvg } from "../components/OrigamiSvg";
-import { foldPatches } from "../engine/fold";
+import { PatternSvg } from "../components/PatternSvg";
+import { remixPatches } from "../engine/remix";
 import { encodePatch } from "../engine/genome";
 import { parseSeed, randomUint64 } from "../engine/rng";
 import type { PlayerApi } from "../hooks/usePlayer";
@@ -10,41 +10,41 @@ import {
   PALETTES,
   SCALES,
   WAVES,
-  type KamiRecord,
-} from "../types/kami";
+  type PatternRecord,
+} from "../types/pattern";
 import type { View } from "../types/ui";
 
-interface FoldLabViewProps {
-  records: KamiRecord[];
+interface RemixViewProps {
+  records: PatternRecord[];
   player: PlayerApi;
   wallet: string;
   busy: boolean;
   network: NetworkPreset;
-  onFold: (idA: number, idB: number, title: string, salt: string) => Promise<KamiRecord[] | null>;
+  onRemix: (idA: number, idB: number, title: string, salt: string) => Promise<PatternRecord[] | null>;
   onNavigate: (view: View) => void;
   onNotice: (message: string) => void;
   onConnect: () => void;
 }
 
-export function FoldLabView({
+export function RemixView({
   records,
   player,
   wallet,
   busy,
   network,
-  onFold,
+  onRemix,
   onNavigate,
   onNotice,
   onConnect,
-}: FoldLabViewProps) {
+}: RemixViewProps) {
   const [parentA, setParentA] = useState(0);
   const [parentB, setParentB] = useState(0);
   const [saltInput, setSaltInput] = useState("4701");
-  const [title, setTitle] = useState("First Fold");
+  const [title, setTitle] = useState("First Remix");
   const [formError, setFormError] = useState("");
 
   const { update, toggle, isPlaying, activeStep, pulse } = player;
-  const playing = isPlaying("fold-child");
+  const playing = isPlaying("remix-child");
   const readOnly = network.id === "preview";
 
   const effectiveA = records.some((record) => record.id === parentA)
@@ -62,7 +62,7 @@ export function FoldLabView({
 
   const child = useMemo(() => {
     if (!a || !b || a.id === b.id || saltValue === null) return null;
-    return foldPatches(a.patch, b.patch, saltValue);
+    return remixPatches(a.patch, b.patch, saltValue);
   }, [a, b, saltValue]);
 
   useEffect(() => {
@@ -74,7 +74,7 @@ export function FoldLabView({
   const scale = child ? (SCALES[child.scale] ?? SCALES[0]!) : null;
   const voice = child ? (WAVES[child.wave] ?? WAVES[0]) : null;
 
-  const canFold =
+  const canRemix =
     !readOnly &&
     wallet !== "" &&
     !busy &&
@@ -85,10 +85,10 @@ export function FoldLabView({
     saltValue !== null &&
     titleError === null;
 
-  async function handleFold() {
-    if (!canFold || !a || !b || saltValue === null) return;
+  async function handleRemix() {
+    if (!canRemix || !a || !b || saltValue === null) return;
     setFormError("");
-    const result = await onFold(a.id, b.id, title.trim(), saltValue.toString());
+    const result = await onRemix(a.id, b.id, title.trim(), saltValue.toString());
     if (!result) return;
     onNavigate("gallery");
   }
@@ -110,19 +110,19 @@ export function FoldLabView({
 
   const blockers = [
     readOnly ? "Offline Preview is read-only." : null,
-    !readOnly && wallet === "" ? "Connect Adena to sign the fold." : null,
+    !readOnly && wallet === "" ? "Connect Adena to sign the remix." : null,
     titleError,
-    saltValue === null ? "Fold salt must be a decimal uint64." : null,
-    records.length < 2 ? "At least two Kamis are needed to fold." : null,
+    saltValue === null ? "Remix salt must be a decimal uint64." : null,
+    records.length < 2 ? "At least two Patterns are needed to remix." : null,
   ].filter((value): value is string => Boolean(value));
 
-  const childKey = "fold-child";
+  const childKey = "remix-child";
 
   return (
     <section className="section">
       <div className="section-heading">
         <div>
-          <h2>Fold</h2>
+          <h2>Remix</h2>
         </div>
         <div className="section-heading__actions">
           <button type="button" className="btn btn--outline" onClick={handleShuffle}>
@@ -131,9 +131,9 @@ export function FoldLabView({
         </div>
       </div>
 
-      <div className="fold-layout">
+      <div className="remix-layout">
         <ParentCard
-          label="PARENT A / FIRST FOLD"
+          label="PARENT A / FIRST PATTERN"
           records={records}
           selectedId={effectiveA}
           disabledId={effectiveB}
@@ -141,12 +141,12 @@ export function FoldLabView({
           record={a}
         />
 
-        <div className="fold-sign" aria-hidden="true">
-          ×<span>FOLD</span>
+        <div className="remix-sign" aria-hidden="true">
+          ×<span>REMIX</span>
         </div>
 
         <ParentCard
-          label="PARENT B / SECOND FOLD"
+          label="PARENT B / SECOND PATTERN"
           records={records}
           selectedId={effectiveB}
           disabledId={effectiveA}
@@ -154,27 +154,27 @@ export function FoldLabView({
           record={b}
         />
 
-        <div className="fold-child panel">
+        <div className="remix-child panel">
           <span className="section-heading__index">CHILD</span>
 
           {child && palette && scale && voice ? (
             <>
-              <div className="fold-child__art">
-                <OrigamiSvg
+              <div className="remix-child__art">
+                <PatternSvg
                   patch={child}
                   generation={childGeneration}
                   activeStep={playing ? activeStep : -1}
                   pulse={playing && pulse === 1}
                   size={320}
-                  title="Folded child preview"
+                  title="Remixed preview"
                 />
               </div>
 
-              <div className="fold-child__fields">
+              <div className="remix-child__fields">
                 <div>
                   <span>FORM</span>
                   <b>
-                    {child.symmetry}-fold · {child.creaseDepth} layers
+                    {child.symmetry}-fold · {child.layers} layers
                   </b>
                 </div>
                 <div>
@@ -196,7 +196,7 @@ export function FoldLabView({
               </div>
 
               <div className="chip-row">
-                <span className="chip">{child.foldTwist}° twist</span>
+                <span className="chip">{child.twist}° twist</span>
                 <span className="chip">{palette.name}</span>
               </div>
 
@@ -205,19 +205,19 @@ export function FoldLabView({
                 className="btn btn--outline btn--full"
                 onClick={() => toggle(childKey, child)}
               >
-                {playing ? "Stop the fold preview ■" : "Hear the fold ▶"}
+                {playing ? "Stop the remix preview ■" : "Hear the remix ▶"}
               </button>
             </>
           ) : (
-            <div className="fold-child__empty">
-              <span aria-hidden="true">紙 × 紙</span>
-              <p>Select two different Kamis to preview the next generation.</p>
+            <div className="remix-child__empty">
+              <span aria-hidden="true">◆ × ◆</span>
+              <p>Select two different Patterns to preview the next generation.</p>
             </div>
           )}
         </div>
       </div>
 
-      <div className="panel fold-form">
+      <div className="panel remix-form">
         <label className="field">
           <span className="field__label">
             CHILD TITLE <small>48 BYTES MAX</small>
@@ -226,7 +226,7 @@ export function FoldLabView({
             value={title}
             onChange={(event) => setTitle(event.target.value)}
             maxLength={64}
-            placeholder="Name the folded Kami"
+            placeholder="Name the remixed pattern"
           />
           {titleError ? <span className="field__error">{titleError}</span> : null}
         </label>
@@ -274,7 +274,7 @@ export function FoldLabView({
           </ul>
         ) : null}
 
-        <div className="fold-actions">
+        <div className="remix-actions">
           {!readOnly && wallet === "" ? (
             <button type="button" className="btn btn--outline" onClick={onConnect}>
               Connect Adena
@@ -283,10 +283,10 @@ export function FoldLabView({
           <button
             type="button"
             className="btn btn--primary"
-            disabled={!canFold}
-            onClick={() => void handleFold()}
+            disabled={!canRemix}
+            onClick={() => void handleRemix()}
           >
-            {busy ? "Waiting for wallet…" : "Fold ↗"}
+            {busy ? "Waiting for wallet…" : "Remix ↗"}
           </button>
         </div>
 
@@ -297,16 +297,16 @@ export function FoldLabView({
 
 interface ParentCardProps {
   label: string;
-  records: KamiRecord[];
+  records: PatternRecord[];
   selectedId: number;
   disabledId: number;
   onChange: (id: number) => void;
-  record: KamiRecord | null;
+  record: PatternRecord | null;
 }
 
 function ParentCard({ label, records, selectedId, disabledId, onChange, record }: ParentCardProps) {
   return (
-    <div className="fold-parent panel">
+    <div className="remix-parent panel">
       <span className="section-heading__index">{label}</span>
       <select
         value={selectedId}
@@ -322,15 +322,15 @@ function ParentCard({ label, records, selectedId, disabledId, onChange, record }
 
       {record ? (
         <>
-          <div className="fold-parent__art">
-            <OrigamiSvg
+          <div className="remix-parent__art">
+            <PatternSvg
               patch={record.patch}
               generation={record.generation}
               size={260}
               title={record.title}
             />
           </div>
-          <div className="fold-parent__meta">
+          <div className="remix-parent__meta">
             <strong>#{record.id} {record.title}</strong>
             <small>
               GEN {record.generation} · {PALETTES[record.patch.palette]?.name ?? "Unknown"} /{" "}
@@ -339,7 +339,7 @@ function ParentCard({ label, records, selectedId, disabledId, onChange, record }
           </div>
         </>
       ) : (
-        <p className="fold-parent__empty">Choose a Kami.</p>
+        <p className="remix-parent__empty">Choose a Pattern.</p>
       )}
     </div>
   );

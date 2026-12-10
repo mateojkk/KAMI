@@ -1,8 +1,8 @@
 import { useMemo } from "react";
-import { buildOrigamiGeometry } from "../engine/origami";
-import type { Patch } from "../types/kami";
+import { buildEmblemGeometry } from "../engine/emblem";
+import type { Patch } from "../types/pattern";
 
-interface OrigamiSvgProps {
+interface PatternSvgProps {
   patch: Patch;
   generation?: number;
   activeStep?: number;
@@ -17,7 +17,7 @@ interface OrigamiSvgProps {
  * The optional activeStep/pulse only decorate the live preview; the base
  * artwork is byte-for-byte the on-chain composition.
  */
-export function OrigamiSvg({
+export function PatternSvg({
   patch,
   generation = 1,
   activeStep = -1,
@@ -25,9 +25,9 @@ export function OrigamiSvg({
   size = 360,
   className = "",
   title,
-}: OrigamiSvgProps) {
+}: PatternSvgProps) {
   const geometry = useMemo(
-    () => buildOrigamiGeometry(patch, generation),
+    () => buildEmblemGeometry(patch, generation),
     [patch, generation],
   );
   const { palette, facets, dots } = geometry;
@@ -38,9 +38,9 @@ export function OrigamiSvg({
       width={size}
       height={size}
       viewBox="0 0 400 400"
-      className={`origami ${className}`.trim()}
+      className={`emblem ${className}`.trim()}
       role="img"
-      aria-label={title ?? `Origami Kami, ${patch.symmetry}-fold, generation ${generation}`}
+      aria-label={title ?? `Emblem Pattern, ${patch.symmetry}-fold, generation ${generation}`}
     >
       {title ? <title>{title}</title> : null}
 

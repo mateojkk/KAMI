@@ -5,32 +5,32 @@ import {
   EMPTY_STATS,
   GENESIS_PREVIEW_RECORDS,
   GENESIS_PREVIEW_STATS,
-  type KamiRecord,
+  type PatternRecord,
   type StudioStats,
-} from "../types/kami";
+} from "../types/pattern";
 
 export type DataStatus = "loading" | "ready" | "error";
 
-export interface KamiData {
-  records: KamiRecord[];
+export interface PatternData {
+  records: PatternRecord[];
   stats: StudioStats;
   status: DataStatus;
   error: string;
   updatedAt: number;
   network: ReturnType<typeof getNetwork>;
-  refresh: () => Promise<KamiRecord[]>;
+  refresh: () => Promise<PatternRecord[]>;
 }
 
-export function useKamiData(networkId: NetworkId): KamiData {
+export function usePatternData(networkId: NetworkId): PatternData {
   const network = getNetwork(networkId);
-  const [records, setRecords] = useState<KamiRecord[]>([]);
+  const [records, setRecords] = useState<PatternRecord[]>([]);
   const [stats, setStats] = useState<StudioStats>(EMPTY_STATS);
   const [status, setStatus] = useState<DataStatus>("loading");
   const [error, setError] = useState("");
   const [updatedAt, setUpdatedAt] = useState(0);
   const requestId = useRef(0);
 
-  const refresh = useCallback(async (): Promise<KamiRecord[]> => {
+  const refresh = useCallback(async (): Promise<PatternRecord[]> => {
     const request = requestId.current + 1;
     requestId.current = request;
 

@@ -1,4 +1,4 @@
-import { SCALES, type Patch } from "../types/kami";
+import { SCALES, type Patch } from "../types/pattern";
 import { splitMix64 } from "./rng";
 
 type StepListener = (step: number, leadHit: boolean, bassHit: boolean) => void;
@@ -8,13 +8,13 @@ function midiToFreq(midi: number): number {
 }
 
 /**
- * Polyphonic WebAudio synth driven entirely by a Kami Patch.
+ * Polyphonic WebAudio synth driven entirely by a Pattern Patch.
  *
  * No audio files are loaded: the seed, scale, wave, and 16-bit masks are the
  * score. Scheduling uses a 25 ms timer with a 120 ms lookahead so the rhythm is
  * stable even when React is busy rendering.
  */
-export class KamiSynth {
+export class SeedSynth {
   private ctx: AudioContext | null = null;
   private voiceBus: GainNode | null = null;
   private delay: DelayNode | null = null;
@@ -166,7 +166,7 @@ export class KamiSynth {
     if (leadHit) {
       const degree = Number(stepHash % BigInt(scale.intervals.length));
       const interval = scale.intervals[degree] ?? 0;
-      this.playLead(time, midiToFreq(baseMidi + interval), patch.wave, patch.creaseDepth);
+      this.playLead(time, midiToFreq(baseMidi + interval), patch.wave, patch.layers);
     }
 
     if (bassHit) {

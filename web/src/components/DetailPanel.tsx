@@ -1,16 +1,16 @@
 import { useState } from "react";
 import { encodePatch } from "../engine/genome";
 import { formatGnot, formatInteger, gnotToUgnot, pattern, shortenAddress } from "../lib/format";
-import { gnowebKamiUrl } from "../lib/gno";
-import { PALETTES, SCALES, WAVES, type KamiRecord } from "../types/kami";
+import { gnowebPatternUrl } from "../lib/gno";
+import { PALETTES, SCALES, WAVES, type PatternRecord } from "../types/pattern";
 import { LineageTree } from "./LineageTree";
-import { OrigamiSvg } from "./OrigamiSvg";
+import { PatternSvg } from "./PatternSvg";
 import { SequencerGrid } from "./SequencerGrid";
 import type { PlayerApi } from "../hooks/usePlayer";
 
 interface DetailPanelProps {
-  record: KamiRecord;
-  records: KamiRecord[];
+  record: PatternRecord;
+  records: PatternRecord[];
   player: PlayerApi;
   wallet: string;
   busy: boolean;
@@ -32,14 +32,14 @@ export function DetailPanel({
   onTip,
 }: DetailPanelProps) {
   const [tipAmount, setTipAmount] = useState("0.1");
-  const playing = player.isPlaying(`kami-${record.id}`);
+  const playing = player.isPlaying(`pattern-${record.id}`);
   const tipUgnot = gnotToUgnot(tipAmount);
   const canTip = !readOnly && wallet !== "" && tipUgnot !== null && !busy;
 
   const palette = PALETTES[record.patch.palette]?.name ?? "Unknown";
   const scale = SCALES[record.patch.scale]?.name ?? "Unknown";
   const voice = WAVES[record.patch.wave] ?? "Unknown";
-  const folded = record.parentA > 0 && record.parentB > 0;
+  const remixed = record.parentA > 0 && record.parentB > 0;
 
   async function handleTip() {
     if (tipUgnot === null) return;
@@ -47,22 +47,22 @@ export function DetailPanel({
   }
 
   return (
-    <aside className="detail panel" aria-label={`Kami #${record.id} details`}>
+    <aside className="detail panel" aria-label={`Pattern #${record.id} details`}>
       <div className="detail__head">
         <div>
-          <span className="detail__index">SELECTED KAMI / #{record.id}</span>
+          <span className="detail__index">SELECTED PATTERN / #{record.id}</span>
           <h3 className="detail__title">{record.title}</h3>
           <p className="detail__artist" title={record.creator}>
             {shortenAddress(record.creator)} · GEN {record.generation}
           </p>
         </div>
-        <span className={`detail__badge ${folded ? "is-folded" : ""}`}>
-          {folded ? "FOLDED" : "ORIGINAL"}
+        <span className={`detail__badge ${remixed ? "is-remixed" : ""}`}>
+          {remixed ? "FOLDED" : "ORIGINAL"}
         </span>
       </div>
 
       <div className="detail__art">
-        <OrigamiSvg
+        <PatternSvg
           patch={record.patch}
           generation={record.generation}
           activeStep={playing ? player.activeStep : -1}
@@ -76,13 +76,13 @@ export function DetailPanel({
         <button
           type="button"
           className="play-button"
-          onClick={() => player.toggle(`kami-${record.id}`, record.patch)}
-          aria-label={playing ? "Stop this Kami" : "Play this Kami"}
+          onClick={() => player.toggle(`pattern-${record.id}`, record.patch)}
+          aria-label={playing ? "Stop this Pattern" : "Play this Pattern"}
         >
           {playing ? "■" : "▶"}
         </button>
         <div>
-          <strong>{playing ? "NOW PLAYING" : "LISTEN TO THIS KAMI"}</strong>
+          <strong>{playing ? "NOW PLAYING" : "LISTEN TO THIS PATTERN"}</strong>
           <small>
             {record.patch.bpm} BPM · {scale} · {voice}
           </small>
@@ -101,7 +101,7 @@ export function DetailPanel({
         <div>
           <dt>FORM</dt>
           <dd>
-            {record.patch.symmetry}-fold · {record.patch.creaseDepth} layers
+            {record.patch.symmetry}-fold · {record.patch.layers} layers
           </dd>
         </div>
         <div>
@@ -118,15 +118,15 @@ export function DetailPanel({
         </div>
         <div>
           <dt>TWIST</dt>
-          <dd>{record.patch.foldTwist}°</dd>
+          <dd>{record.patch.twist}°</dd>
         </div>
         <div>
           <dt>LINEAGE</dt>
-          <dd>{folded ? `#${record.parentA} × #${record.parentB}` : "Genesis"}</dd>
+          <dd>{remixed ? `#${record.parentA} × #${record.parentB}` : "Genesis"}</dd>
         </div>
         <div>
-          <dt>CHILD FOLDS</dt>
-          <dd>{formatInteger(record.foldCount)}</dd>
+          <dt>REMIXES</dt>
+          <dd>{formatInteger(record.remixCount)}</dd>
         </div>
         <div>
           <dt>TIPS EARNED</dt>
@@ -153,13 +153,13 @@ export function DetailPanel({
       />
 
       <div className="detail__lineage">
-        <span className="detail__label">FOLD LINEAGE</span>
+        <span className="detail__label">REMIX LINEAGE</span>
         <LineageTree record={record} records={records} onSelect={onSelect} />
       </div>
 
       <div className="detail__tip">
         <label>
-          <span>TIP THIS KAMI</span>
+          <span>TIP THIS PATTERN</span>
           <div className="detail__tip-row">
             <input
               value={tipAmount}
@@ -183,7 +183,7 @@ export function DetailPanel({
             ? "Preview mode is read-only."
             : wallet === ""
               ? "Connect Adena to tip."
-              : folded
+              : remixed
                 ? "70% creator · 15% each parent."
                 : "100% to creator."}
         </p>
@@ -195,8 +195,8 @@ export function DetailPanel({
       </details>
 
       {gnowebUrl ? (
-        <a className="detail__link" href={gnowebKamiUrl(gnowebUrl, record.id)} target="_blank" rel="noreferrer">
-          Open this Kami on gnoweb ↗
+        <a className="detail__link" href={gnowebPatternUrl(gnowebUrl, record.id)} target="_blank" rel="noreferrer">
+          Open this Pattern on gnoweb ↗
         </a>
       ) : null}
     </aside>

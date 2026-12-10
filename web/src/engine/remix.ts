@@ -1,13 +1,13 @@
-import type { Patch } from "../types/kami";
+import type { Patch } from "../types/pattern";
 import { MASK_64, splitMix64 } from "./rng";
 
 /**
- * Exact 1:1 TypeScript mirror of `kami.Fold(a, b, salt)` in fold.gno.
+ * Exact 1:1 TypeScript mirror of `seedbeat.Remix(a, b, salt)` in remix.gno.
  *
- * The salt is the *entire* fold input; chain height is deliberately not mixed
- * in. That is what lets the Fold Lab preview equal the committed child.
+ * The salt is the *entire* remix input; chain height is deliberately not mixed
+ * in. That is what lets the Remix preview equal the committed child.
  */
-export function foldPatches(a: Patch, b: Patch, salt: bigint): Patch {
+export function remixPatches(a: Patch, b: Patch, salt: bigint): Patch {
   const seedA = BigInt(a.seed || "0") & MASK_64;
   const seedB = BigInt(b.seed || "0") & MASK_64;
   const mix = splitMix64((seedA ^ ((seedB << 1n) & MASK_64) ^ (salt & MASK_64)) & MASK_64);
@@ -33,15 +33,15 @@ export function foldPatches(a: Patch, b: Patch, salt: bigint): Patch {
   const drift = Number((mix >> 18n) % 9n) - 4;
   const bpm = clamp(avgBpm + drift, 64, 152);
 
-  let creaseDepth = Math.trunc((a.creaseDepth + b.creaseDepth + 1) / 2);
-  if (((mix >> 22n) & 3n) === 0n && creaseDepth < 5) {
-    creaseDepth += 1;
+  let layers = Math.trunc((a.layers + b.layers + 1) / 2);
+  if (((mix >> 22n) & 3n) === 0n && layers < 5) {
+    layers += 1;
   }
-  creaseDepth = clamp(creaseDepth, 2, 5);
+  layers = clamp(layers, 2, 5);
 
-  const avgTwist = Math.trunc((a.foldTwist + b.foldTwist) / 2);
+  const avgTwist = Math.trunc((a.twist + b.twist) / 2);
   const twistDrift = Number((mix >> 24n) % 15n) - 7;
-  const foldTwist = clamp(avgTwist + twistDrift, -45, 45);
+  const twist = clamp(avgTwist + twistDrift, -45, 45);
 
   let leadMask = 0;
   let bassMask = 0;
@@ -61,7 +61,7 @@ export function foldPatches(a: Patch, b: Patch, salt: bigint): Patch {
     }
   }
 
-  // One deliberate lead mutation keeps folded patterns from feeling cloned.
+  // One deliberate lead mutation keeps remixed patterns from feeling cloned.
   const mutationBit = 1 << Number((mix >> 32n) % 16n);
   leadMask = (leadMask ^ mutationBit) & 0xffff;
   if (leadMask === 0 && bassMask === 0) {
@@ -76,8 +76,8 @@ export function foldPatches(a: Patch, b: Patch, salt: bigint): Patch {
     scale,
     wave,
     bpm,
-    creaseDepth,
-    foldTwist,
+    layers,
+    twist,
     leadMask,
     bassMask,
     seed: childSeed.toString(),

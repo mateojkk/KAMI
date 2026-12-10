@@ -1,5 +1,5 @@
 import { formatGnot, formatInteger } from "../lib/format";
-import type { StudioStats } from "../types/kami";
+import type { StudioStats } from "../types/pattern";
 
 interface StatStripProps {
   stats: StudioStats;
@@ -10,12 +10,12 @@ export function StatStrip({ stats, networkLabel }: StatStripProps) {
   return (
     <section className="stat-strip" aria-label={`Collection statistics from ${networkLabel}`}>
       <div className="stat-strip__item">
-        <b>{formatInteger(stats.totalKamis).padStart(2, "0")}</b>
-        <span>KAMIS CREATED</span>
+        <b>{formatInteger(stats.totalPatterns).padStart(2, "0")}</b>
+        <span>PATTERNS MINTED</span>
       </div>
       <div className="stat-strip__item">
-        <b>{formatInteger(stats.totalFolds).padStart(2, "0")}</b>
-        <span>FOLDS MADE</span>
+        <b>{formatInteger(stats.totalRemixes).padStart(2, "0")}</b>
+        <span>REMIXES MADE</span>
       </div>
       <div className="stat-strip__item">
         <b>{formatGnot(stats.totalTipsUgnot)}</b>

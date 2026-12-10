@@ -1,4 +1,4 @@
-package kami
+package seedbeat
 
 import (
 	"strings"
@@ -50,11 +50,11 @@ func TestDecodeRejectsNarrowingOverflow(t *testing.T) {
 	}
 }
 
-func TestFoldDeterminismAndValidity(t *testing.T) {
+func TestRemixDeterminismAndValidity(t *testing.T) {
 	a := FromSeed(101)
 	b := FromSeed(202)
-	c1 := Fold(a, b, 999)
-	c2 := Fold(a, b, 999)
+	c1 := Remix(a, b, 999)
+	c2 := Remix(a, b, 999)
 	if c1 != c2 {
 		t.Fatalf("Fold is not deterministic: %+v != %+v", c1, c2)
 	}
@@ -73,13 +73,13 @@ func TestRenderSVGAndMarkdown(t *testing.T) {
 		t.Fatalf("unexpected SVG wrapper: %q", svgStr[:40])
 	}
 	if !strings.Contains(svgStr, "<polygon ") {
-		t.Fatal("expected origami polygons in SVG output")
+		t.Fatal("expected emblem polygons in SVG output")
 	}
 	if !strings.Contains(svgStr, "GEN 2") {
 		t.Fatal("expected generation stamp in SVG output")
 	}
-	md := RenderMarkdown(p, 2, "Kami #1")
-	if !strings.HasPrefix(md, "![Kami #1](data:image/svg+xml;base64,") {
+	md := RenderMarkdown(p, 2, "Pattern #1")
+	if !strings.HasPrefix(md, "![Pattern #1](data:image/svg+xml;base64,") {
 		t.Fatalf("unexpected markdown data URI: %q", md[:50])
 	}
 }

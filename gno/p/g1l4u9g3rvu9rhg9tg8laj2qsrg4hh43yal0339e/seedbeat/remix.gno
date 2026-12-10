@@ -1,9 +1,9 @@
-package kami
+package seedbeat
 
 // Fold deterministically combines two parent Patches into a child Patch.
 // Geometry, scale, tempo, and sequencer masks blend traits from both parents
 // with a bounded mutation derived from salt.
-func Fold(a, b Patch, salt uint64) Patch {
+func Remix(a, b Patch, salt uint64) Patch {
 	mix := splitMix64(a.Seed ^ (b.Seed << 1) ^ salt)
 
 	sym := a.Symmetry
@@ -38,20 +38,20 @@ func Fold(a, b Patch, salt uint64) Patch {
 	drift := int((mix>>18)%9) - 4
 	bpm := clampInt(avgBPM+drift, MinBPM, MaxBPM)
 
-	// Increase depth gently when folding, bounded by MaxCreaseDepth.
-	depth := (a.CreaseDepth + b.CreaseDepth + 1) / 2
-	if (mix>>22)&3 == 0 && depth < MaxCreaseDepth {
+	// Increase depth gently when folding, bounded by MaxLayers.
+	depth := (a.Layers + b.Layers + 1) / 2
+	if (mix>>22)&3 == 0 && depth < MaxLayers {
 		depth++
 	}
-	if depth < MinCreaseDepth {
-		depth = MinCreaseDepth
+	if depth < MinLayers {
+		depth = MinLayers
 	}
-	if depth > MaxCreaseDepth {
-		depth = MaxCreaseDepth
+	if depth > MaxLayers {
+		depth = MaxLayers
 	}
 
 	// Blend twist angle with small deterministic offset.
-	avgTwist := (int(a.FoldTwist) + int(b.FoldTwist)) / 2
+	avgTwist := (int(a.Twist) + int(b.Twist)) / 2
 	twistDrift := int((mix>>24)%15) - 7
 	twist := clampInt(avgTwist+twistDrift, MinTwist, MaxTwist)
 
@@ -72,7 +72,7 @@ func Fold(a, b Patch, salt uint64) Patch {
 			bassMask |= b.BassMask & bit
 		}
 	}
-	// Light single-bit mutation on lead voice to keep folded patterns fresh.
+	// Light single-bit mutation on lead voice to keep remixed patterns fresh.
 	mutBit := uint16(1) << ((mix >> 32) % 16)
 	leadMask ^= mutBit
 	if leadMask == 0 && bassMask == 0 {
@@ -87,8 +87,8 @@ func Fold(a, b Patch, salt uint64) Patch {
 		Scale:       scale,
 		Wave:        wave,
 		BPM:         uint16(bpm),
-		CreaseDepth: depth,
-		FoldTwist:   int16(twist),
+		Layers: depth,
+		Twist:   int16(twist),
 		LeadMask:    leadMask,
 		BassMask:    bassMask,
 		Seed:        childSeed,

@@ -1,26 +1,26 @@
 import { useEffect, useRef } from "react";
 import { DetailPanel } from "../components/DetailPanel";
-import { KamiCard } from "../components/KamiCard";
+import { PatternCard } from "../components/PatternCard";
 import { StatStrip } from "../components/StatStrip";
 import type { PlayerApi } from "../hooks/usePlayer";
-import type { DataStatus } from "../hooks/useKamiData";
+import type { DataStatus } from "../hooks/usePatternData";
 import type { NetworkPreset } from "../lib/gno";
-import type { KamiRecord, StudioStats } from "../types/kami";
+import type { PatternRecord, StudioStats } from "../types/pattern";
 import type { View } from "../types/ui";
 
 interface GalleryViewProps {
-  records: KamiRecord[];
+  records: PatternRecord[];
   stats: StudioStats;
   status: DataStatus;
   error: string;
-  selected: KamiRecord | null;
+  selected: PatternRecord | null;
   network: NetworkPreset;
   player: PlayerApi;
   wallet: string;
   busy: boolean;
   onSelect: (id: number) => void;
   onTip: (id: number, ugnot: number) => Promise<boolean>;
-  onRefresh: () => Promise<KamiRecord[]>;
+  onRefresh: () => Promise<PatternRecord[]>;
   onNavigate: (view: View) => void;
   onUsePreview: () => void;
 }
@@ -43,7 +43,7 @@ export function GalleryView({
 }: GalleryViewProps) {
   const { stop } = player;
 
-  // Stop playback only when the selection actually moves to another Kami.
+  // Stop playback only when the selection actually moves to another Pattern.
   const previousSelectedId = useRef<number | null>(null);
   useEffect(() => {
     if (previousSelectedId.current !== null && previousSelectedId.current !== selected?.id) {
@@ -69,15 +69,15 @@ export function GalleryView({
               Refresh ↻
             </button>
             <button type="button" className="btn btn--primary btn--small" onClick={() => onNavigate("studio")}>
-              New Kami
+              New Pattern
             </button>
           </div>
         </div>
 
         {loading ? (
-          <div className="card-grid" aria-label="Loading Kamis">
+          <div className="card-grid" aria-label="Loading Patterns">
             {Array.from({ length: 6 }, (_, index) => (
-              <div className="kami-card kami-card--skeleton" key={index}>
+              <div className="pattern-card pattern-card--skeleton" key={index}>
                 <div className="skeleton skeleton--art" />
                 <div className="skeleton skeleton--line" />
                 <div className="skeleton skeleton--line short" />
@@ -100,8 +100,8 @@ export function GalleryView({
           </div>
         ) : records.length === 0 ? (
           <div className="empty">
-            <span className="empty__mark">紙</span>
-            <h3>No Kamis at this realm yet.</h3>
+            <span className="empty__mark">◆</span>
+            <h3>No Patterns at this realm yet.</h3>
             <p>Mint the first one, or switch to Offline Preview to explore the seeded collection.</p>
             <div className="empty__actions">
               <button type="button" className="btn btn--primary" onClick={() => onNavigate("studio")}>
@@ -116,7 +116,7 @@ export function GalleryView({
           <div className={`gallery-layout ${selected ? "has-detail" : ""}`}>
             <div className="card-grid">
               {records.map((record) => (
-                <KamiCard
+                <PatternCard
                   key={record.id}
                   record={record}
                   selected={selected?.id === record.id}

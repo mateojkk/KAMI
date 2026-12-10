@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { KamiSynth } from "../engine/synth";
-import type { Patch } from "../types/kami";
+import { SeedSynth } from "../engine/synth";
+import type { Patch } from "../types/pattern";
 
 export interface PlayerApi {
   playing: boolean;
@@ -16,9 +16,9 @@ export interface PlayerApi {
 }
 
 export function usePlayer(): PlayerApi {
-  const synthRef = useRef<KamiSynth | null>(null);
+  const synthRef = useRef<SeedSynth | null>(null);
   if (!synthRef.current) {
-    synthRef.current = new KamiSynth();
+    synthRef.current = new SeedSynth();
   }
 
   const [targetKey, setTargetKey] = useState<string | null>(null);

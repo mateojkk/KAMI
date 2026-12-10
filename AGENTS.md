@@ -59,7 +59,7 @@ must equal the committed on-chain artifact, so **change both sides together**:
 | Gno (`gno/`) | TypeScript (`web/src/`) |
 | --- | --- |
 | `FromSeed` (`genome.gno`) | `patchFromSeed` (`engine/origami.ts`) |
-| `Fold` (`fold.gno`) | `foldPatches` (`engine/origami.ts`) |
+| `Fold` (`remix.gno`) | `foldPatches` (`engine/origami.ts`) |
 | `RenderCanvas` geometry (`svg.gno`) | `buildOrigamiGeometry` (`engine/origami.ts`) |
 | `palettes` (`svg.gno`) | `PALETTES` (`types/kami.ts`) |
 | `ScaleName` / `WaveName` (`genome.gno`) | `SCALES[].name` / `WAVES` (`types/kami.ts`) |
@@ -76,7 +76,7 @@ Details that are easy to break:
 - The SVG is pure integer geometry (lookup-table sine). Do not introduce floats in
   `svg.gno`; mirror any change in `buildOrigamiGeometry`.
 - A fold child's `Generation` is `max(parent generations) + 1`; `FoldKamis` takes at
-  most two parent records, and the caller-provided `salt` is the *entire* fold input
+  most two parent records, and the caller-provided `salt` is the *entire* remix input
   (no chain height), so previews match.
 - `Seed` crosses boundaries as a **decimal string** in JSON and `Patch.seed`; masks
   cross as decimal numbers.
