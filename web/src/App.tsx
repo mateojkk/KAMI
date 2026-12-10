@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Header } from "./components/Header";
-import { useEscrowDeskData } from "./hooks/useEscrowDeskData";
+import { usePayholdData } from "./hooks/usePayholdData";
 import { errorMessage, formatGnot, formatInteger, shortenAddress, shortenHash, sleep } from "./lib/format";
 import {
   DEFAULT_REALM_PATH,
@@ -20,10 +20,10 @@ import { AgentView } from "./views/AgentView";
 import { CreateView } from "./views/CreateView";
 import { LandingView } from "./views/LandingView";
 import { WorkersView } from "./views/WorkersView";
-import type { JobRecord } from "./types/escrowdesk";
+import type { JobRecord } from "./types/payhold";
 import type { Theme, View } from "./types/ui";
 
-const THEME_STORAGE_KEY = "escrowdesk.theme";
+const THEME_STORAGE_KEY = "payhold.theme";
 
 function initialTheme(): Theme {
   try {
@@ -68,7 +68,7 @@ export default function App() {
   const [busy, setBusy] = useState(false);
   const [selectedId, setSelectedId] = useState<number | null>(null);
 
-  const data = useEscrowDeskData(networkId);
+  const data = usePayholdData(networkId);
   const { jobs, stats, network } = data;
 
   const selected = useMemo(
@@ -346,7 +346,7 @@ export default function App() {
         <div className="site-footer__brand">
           <span className="brand__mark" aria-hidden="true">◆</span>
           <div>
-            <strong>ESCROWDESK</strong>
+            <strong>PAYHOLD</strong>
             <small>Money held until work is done</small>
           </div>
         </div>

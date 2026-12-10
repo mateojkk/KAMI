@@ -1,9 +1,9 @@
-// Package escrowdesk implements escrowed jobs on Gno.land: a poster locks
+// Package payhold implements escrowed jobs on Gno.land: a poster locks
 // GNOT in the realm, a worker delivers proof of work, and funds release
 // to the worker on approval — or to the poster on expiry, rejection, or
 // an arbiter's split decision. Release is unstoppable: if the poster
 // goes silent past the review deadline, anyone can settle the job.
-package escrowdesk
+package payhold
 
 import (
 	"chain"
@@ -76,11 +76,11 @@ func GetArbiter() string {
 // UpdateArbiter transfers the arbiter role. Only the current arbiter may call it.
 func UpdateArbiter(cur realm, newArbiter string) {
 	if callerAddress(cur) != arbiterAddr {
-		panic("escrowdesk: only the arbiter can update the arbiter")
+		panic("payhold: only the arbiter can update the arbiter")
 	}
 	next := address(newArbiter)
 	if next == "" {
-		panic("escrowdesk: new arbiter cannot be empty")
+		panic("payhold: new arbiter cannot be empty")
 	}
 	arbiterAddr = next
 }
@@ -94,19 +94,19 @@ func CreateJob(cur realm, title string, description string, worker string, submi
 		cleanDesc = sanitizeText(description, MaxTextLen, "description")
 	}
 	if submitBlocks == 0 || submitBlocks > MaxBlocks {
-		panic("escrowdesk: submitBlocks out of range")
+		panic("payhold: submitBlocks out of range")
 	}
 	if reviewBlocks == 0 || reviewBlocks > MaxBlocks {
-		panic("escrowdesk: reviewBlocks out of range")
+		panic("payhold: reviewBlocks out of range")
 	}
 	poster := callerAddress(cur)
 	sent := unsafe.OriginSend().AmountOf("ugnot")
 	if sent <= 0 {
-		panic("escrowdesk: attach positive ugnot amount to escrow")
+		panic("payhold: attach positive ugnot amount to escrow")
 	}
 	workerAddr := address(worker)
 	if workerAddr != "" && workerAddr == poster {
-		panic("escrowdesk: poster cannot be the assigned worker")
+		panic("payhold: poster cannot be the assigned worker")
 	}
 
 	nextID++
@@ -144,11 +144,11 @@ func CreateJob(cur realm, title string, description string, worker string, submi
 func ClaimJob(cur realm, id uint64) {
 	job := mustGetJob(id)
 	if job.State != stateOpen {
-		panic("escrowdesk: job is not open for claiming")
+		panic("payhold: job is not open for claiming")
 	}
 	caller := callerAddress(cur)
 	if caller == job.Poster {
-		panic("escrowdesk: poster cannot claim their own bounty")
+		panic("payhold: poster cannot claim their own bounty")
 	}
 	job.Worker = caller
 	job.State = stateFunded
@@ -163,13 +163,13 @@ func ClaimJob(cur realm, id uint64) {
 func SubmitWork(cur realm, id uint64, proof string) {
 	job := mustGetJob(id)
 	if callerAddress(cur) != job.Worker {
-		panic("escrowdesk: only the assigned worker can submit work")
+		panic("payhold: only the assigned worker can submit work")
 	}
 	if job.State != stateFunded {
-		panic("escrowdesk: job is not awaiting work")
+		panic("payhold: job is not awaiting work")
 	}
 	if runtime.ChainHeight() > job.SubmitDeadline {
-		panic("escrowdesk: submission deadline has passed; job can be expired")
+		panic("payhold: submission deadline has passed; job can be expired")
 	}
 	job.Proof = sanitizeText(proof, MaxTextLen, "proof")
 	job.State = stateSubmitted
@@ -184,10 +184,10 @@ func SubmitWork(cur realm, id uint64, proof string) {
 func ApproveRelease(cur realm, id uint64) {
 	job := mustGetJob(id)
 	if callerAddress(cur) != job.Poster {
-		panic("escrowdesk: only the poster can approve release")
+		panic("payhold: only the poster can approve release")
 	}
 	if job.State != stateSubmitted {
-		panic("escrowdesk: job is not awaiting approval")
+		panic("payhold: job is not awaiting approval")
 	}
 	pay(cur, job.Worker, job.Amount)
 	job.State = stateReleased
@@ -206,10 +206,10 @@ func ApproveRelease(cur realm, id uint64) {
 func RejectWork(cur realm, id uint64) {
 	job := mustGetJob(id)
 	if callerAddress(cur) != job.Poster {
-		panic("escrowdesk: only the poster can reject work")
+		panic("payhold: only the poster can reject work")
 	}
 	if job.State != stateSubmitted {
-		panic("escrowdesk: job is not awaiting approval")
+		panic("payhold: job is not awaiting approval")
 	}
 	job.State = stateDisputed
 	chain.Emit("JobDisputed",
@@ -223,10 +223,10 @@ func RejectWork(cur realm, id uint64) {
 func AcceptRefund(cur realm, id uint64) {
 	job := mustGetJob(id)
 	if callerAddress(cur) != job.Worker {
-		panic("escrowdesk: only the worker can concede a dispute")
+		panic("payhold: only the worker can concede a dispute")
 	}
 	if job.State != stateDisputed {
-		panic("escrowdesk: job is not in dispute")
+		panic("payhold: job is not in dispute")
 	}
 	pay(cur, job.Poster, job.Amount)
 	job.State = stateRefunded
@@ -244,13 +244,13 @@ func AcceptRefund(cur realm, id uint64) {
 func ResolveDispute(cur realm, id uint64, workerShareBps uint64) {
 	job := mustGetJob(id)
 	if callerAddress(cur) != arbiterAddr {
-		panic("escrowdesk: only the arbiter can resolve disputes")
+		panic("payhold: only the arbiter can resolve disputes")
 	}
 	if job.State != stateDisputed {
-		panic("escrowdesk: job is not in dispute")
+		panic("payhold: job is not in dispute")
 	}
 	if workerShareBps > 10000 {
-		panic("escrowdesk: workerShareBps out of range")
+		panic("payhold: workerShareBps out of range")
 	}
 	workerAmt := job.Amount * int64(workerShareBps) / 10000
 	posterAmt := job.Amount - workerAmt
@@ -276,10 +276,10 @@ func ResolveDispute(cur realm, id uint64, workerShareBps uint64) {
 func CancelJob(cur realm, id uint64) {
 	job := mustGetJob(id)
 	if callerAddress(cur) != job.Poster {
-		panic("escrowdesk: only the poster can cancel")
+		panic("payhold: only the poster can cancel")
 	}
 	if job.State != stateOpen {
-		panic("escrowdesk: only an unclaimed bounty can be cancelled")
+		panic("payhold: only an unclaimed bounty can be cancelled")
 	}
 	pay(cur, job.Poster, job.Amount)
 	job.State = stateCancelled
@@ -300,7 +300,7 @@ func SettleExpired(cur realm, id uint64) {
 	switch job.State {
 	case stateOpen, stateFunded:
 		if height <= job.SubmitDeadline {
-			panic("escrowdesk: submission deadline has not passed")
+			panic("payhold: submission deadline has not passed")
 		}
 		pay(cur, job.Poster, job.Amount)
 		job.State = stateExpired
@@ -313,7 +313,7 @@ func SettleExpired(cur realm, id uint64) {
 		)
 	case stateSubmitted:
 		if height < job.ReviewDeadline {
-			panic("escrowdesk: review deadline has not passed")
+			panic("payhold: review deadline has not passed")
 		}
 		pay(cur, job.Worker, job.Amount)
 		job.State = stateReleased
@@ -326,7 +326,7 @@ func SettleExpired(cur realm, id uint64) {
 			"ugnot", strconv.FormatInt(job.Amount, 10),
 		)
 	default:
-		panic("escrowdesk: job cannot be settled by expiry")
+		panic("payhold: job cannot be settled by expiry")
 	}
 }
 
@@ -381,18 +381,18 @@ func pay(cur realm, to address, amount int64) {
 func callerAddress(cur realm) address {
 	addr := cur.Previous().Address()
 	if addr == "" {
-		panic("escrowdesk: missing caller address")
+		panic("payhold: missing caller address")
 	}
 	return addr
 }
 
 func mustGetJob(id uint64) *Job {
 	if id == 0 {
-		panic("escrowdesk: job not found: 0")
+		panic("payhold: job not found: 0")
 	}
 	val := jobs.Get(padID(id))
 	if val == nil {
-		panic("escrowdesk: job not found: " + strconv.FormatUint(id, 10))
+		panic("payhold: job not found: " + strconv.FormatUint(id, 10))
 	}
 	return val.(*Job)
 }
@@ -400,15 +400,15 @@ func mustGetJob(id uint64) *Job {
 func sanitizeText(raw string, maxBytes int, field string) string {
 	trimmed := strings.TrimSpace(raw)
 	if len(trimmed) == 0 {
-		panic("escrowdesk: " + field + " cannot be empty")
+		panic("payhold: " + field + " cannot be empty")
 	}
 	if len(trimmed) > maxBytes {
-		panic("escrowdesk: " + field + " exceeds " + strconv.Itoa(maxBytes) + " bytes")
+		panic("payhold: " + field + " exceeds " + strconv.Itoa(maxBytes) + " bytes")
 	}
 	for i := 0; i < len(trimmed); i++ {
 		c := trimmed[i]
 		if c < 32 || c == '<' || c == '>' || c == '"' || c == '\\' || c == '|' || c == '[' || c == ']' {
-			panic("escrowdesk: " + field + " contains disallowed characters")
+			panic("payhold: " + field + " contains disallowed characters")
 		}
 	}
 	return trimmed

@@ -1,22 +1,26 @@
-# EscrowDesk — money held until work is done
+# Payhold — money held until work is done
 
-EscrowDesk is an escrow realm for jobs and bounties on Gno.land. A poster locks GNOT in the realm before work starts; a worker delivers proof of work; the poster approves and the funds release — or the deadline releases them automatically. Disputes are split by an on-chain arbiter, and expired undelivered work refunds the poster. Every job, deadline, and escrow balance is readable JSON, so humans and AI agents can work the board the same way.
+Payhold is an escrow realm for jobs and bounties on Gno.land. A poster locks GNOT in the realm before work starts; a worker delivers proof of work; the poster approves and the funds release — or the deadline releases them automatically. Disputes are split by an on-chain arbiter, and expired undelivered work refunds the poster. Every job, deadline, and escrow balance is readable JSON, so humans and AI agents can work the board the same way.
 
 ## Layout
 
-- `gno/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/escrowdesk`: the stateful realm — job lifecycle, escrow accounting, JSON query helpers, native gnoweb board, tests.
+- `gno/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/payhold/v1`: the stateful realm — job lifecycle, escrow accounting, JSON query helpers, native gnoweb board, tests.
 - `web`: React + TypeScript app — landing page at `/`, the escrow board under `/app` (Board, New job, For agents, Top workers), Adena transactions, light/dark themes, offline preview.
 
-The realm deploys under an address namespace (`g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e`), which needs no username registration. To deploy from a different account, update that address in `scripts/deploy-escrowdesk.sh`, both `gnomod.toml` files, the render links, the test package address, and `DEFAULT_REALM_PATH` in `web/src/lib/gno.ts`.
+The realm deploys under an address namespace (`g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e`), which needs no username registration. To deploy from a different account, update that address in `scripts/deploy-payhold.sh`, both `gnomod.toml` files, the render links, the test package address, and `DEFAULT_REALM_PATH` in `web/src/lib/gno.ts`.
 
 ## Live on Onyx
 
-- Native board (gnoweb): https://onyx.testnets.gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/escrowdesk
-- Realm: `gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/escrowdesk`
+- Native board (gnoweb): https://onyx.testnets.gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/payhold/v1
+- Job detail: https://onyx.testnets.gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/payhold/v1:j/1
+- Top workers: https://onyx.testnets.gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/payhold/v1:workers
+- Realm: `gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/payhold/v1`
+
+The `/v1` segment is a versioned realm path (the same convention as `gnoland/boards2/v0`); Gno package paths are immutable, so each shipped version gets its own segment.
 
 At deployment, three bounties were escrowed with real funds (10 GNOT total). Job #1 was then claimed, submitted, and released end-to-end by a fresh worker key, so the board shows the full lifecycle live: one RELEASED job and two OPEN bounties anyone can claim.
 
-Redeploy with `./scripts/deploy-escrowdesk.sh <key-name>` (uses `GNOKEY_PASSWORD_FILE` for non-interactive signing when set).
+Redeploy with `./scripts/deploy-payhold.sh <key-name>` (uses `GNOKEY_PASSWORD_FILE` for non-interactive signing when set).
 
 ## How escrow works
 
@@ -53,7 +57,7 @@ The app loads the live Onyx realm by default (landing `/`, app `/app`). Switch t
 Use a Gno v1.8.1 source checkout as `GNOROOT` and copy the realm into its examples workspace (see `AGENTS.md`), then:
 
 ```sh
-GNOROOT="$GNOROOT" gno test ./gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/escrowdesk
+GNOROOT="$GNOROOT" gno test ./gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/payhold/v1
 ```
 
 Tests cover the full lifecycle with real coin movements: approve-release, arbiter split (40/60), review-deadline auto-release, submit-deadline expiry refund, and open-bounty claiming.

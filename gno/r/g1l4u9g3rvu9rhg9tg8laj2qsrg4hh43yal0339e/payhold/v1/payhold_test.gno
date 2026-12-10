@@ -1,4 +1,4 @@
-package escrowdesk
+package payhold
 
 import (
 	"chain"
@@ -15,7 +15,7 @@ var (
 	carol    = address("g1carol0000000000000000000000000000000003")
 	bobStr   = "g1bob000000000000000000000000000000000002"
 	carolStr = "g1carol0000000000000000000000000000000003"
-	realmPkg = "gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/escrowdesk"
+	realmPkg = "gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/payhold/v1"
 )
 
 func resetRealm(creator address) {
@@ -199,7 +199,7 @@ func TestOpenBountyClaim(cur realm, t *testing.T) {
 	}
 
 	home := Render("")
-	if !strings.Contains(home, "Open bounty") || !strings.Contains(home, "EscrowDesk") {
+	if !strings.Contains(home, "Open bounty") || !strings.Contains(home, "Payhold") {
 		t.Fatalf("home render missing job")
 	}
 	detail := Render("j/1")

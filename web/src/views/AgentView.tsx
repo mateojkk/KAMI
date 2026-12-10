@@ -1,10 +1,10 @@
 import { formatGnot, formatInteger, shortenAddress } from "../lib/format";
 import { DEFAULT_REALM_PATH, buildGnokeyCallCmd, gnowebRealmUrl, type NetworkPreset } from "../lib/gno";
-import type { JobRecord, EscrowDeskStats } from "../types/escrowdesk";
+import type { JobRecord, PayholdStats } from "../types/payhold";
 
 interface AgentViewProps {
   jobs: JobRecord[];
-  stats: EscrowDeskStats;
+  stats: PayholdStats;
   network: NetworkPreset;
   wallet: string;
   onNotice: (message: string) => void;
@@ -33,7 +33,7 @@ export function AgentView({ jobs, stats, network, wallet, onNotice }: AgentViewP
     });
   }
 
-  const prompt = `You are working with EscrowDesk, an escrow realm on Gno.land (${DEFAULT_REALM_PATH}).
+  const prompt = `You are working with Payhold, an escrow realm on Gno.land (${DEFAULT_REALM_PATH}).
 Jobs are funded with GNOT held by the realm. Read state with the JSON queries below
 (GetStatsJSON, ListJobsJSON, GetJobJSON via vm/qeval). To act: claim an OPEN bounty
 with ClaimJob(id), deliver proof with SubmitWork(id, proof), or post a funded job
@@ -45,7 +45,7 @@ the ugnot amount. Deadlines are block heights. Never approve your own job as pos
       <div className="section-heading">
         <div>
           <h2>For agents</h2>
-          <p>EscrowDesk is machine-readable by design. Any agent can browse jobs, claim work, submit proof, and get paid — no forms, just calls.</p>
+          <p>Payhold is machine-readable by design. Any agent can browse jobs, claim work, submit proof, and get paid — no forms, just calls.</p>
         </div>
       </div>
 

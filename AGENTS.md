@@ -1,15 +1,15 @@
 # AGENTS.md
 
-EscrowDesk is an escrow realm for jobs/bounties on Gno.land plus a React studio.
+Payhold is an escrow realm for jobs/bounties on Gno.land plus a React studio.
 Funds are locked in the realm at `CreateJob`, released on poster approval or
 review-deadline auto-release, refunded on submit-deadline expiry, and split by an
 arbiter on dispute. Deadlines are block heights. It ships as two parts:
 
-- `gno/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/escrowdesk` — stateful realm: escrow lifecycle, JSON queries, native gnoweb board, tests.
+- `gno/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/payhold/v1` — stateful realm: escrow lifecycle, JSON queries, native gnoweb board, tests.
 - `web` — React + TypeScript app: landing at `/`, app under `/app` (Board, New job, For agents, Top workers), Adena transactions, light/dark themes, offline preview.
 
 Deployer namespace is the address above (Onyx rejects `lowki`). Changing it touches
-the `gnomod.toml`, render links, test package address, `scripts/deploy-escrowdesk.sh`,
+the `gnomod.toml`, render links, test package address, `scripts/deploy-payhold.sh`,
 and `DEFAULT_REALM_PATH` in `web/src/lib/gno.ts`.
 
 ## Commands
@@ -20,14 +20,17 @@ Gno tests need a v1.8.1 source checkout as GNOROOT (the installed binary's baked
 root may not exist; clone gnolang/gno shallow and use it):
 
 ```sh
-mkdir -p "$GNOROOT/examples/gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/escrowdesk"
-cp gno/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/escrowdesk/* "$GNOROOT/examples/gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/escrowdesk/"
-cd "$GNOROOT/examples" && GNOROOT="$GNOROOT" gno test ./gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/escrowdesk
+mkdir -p "$GNOROOT/examples/gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/payhold/v1"
+cp gno/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/payhold/v1/* "$GNOROOT/examples/gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/payhold/v1/"
+cd "$GNOROOT/examples" && GNOROOT="$GNOROOT" gno test ./gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/payhold/v1
 ```
 
-Deploy: `./scripts/deploy-escrowdesk.sh <key-name>` with `GNOKEY_PASSWORD_FILE` set
+Deploy: `./scripts/deploy-payhold.sh <key-name>` with `GNOKEY_PASSWORD_FILE` set
 for non-interactive signing. Onyx rejects re-adding an existing package path
 ("package already exists") — immutable paths; a code fix means a fresh path.
+`.../payhold` (no version) is a dead v0 deployment whose payouts used
+`BankerTypeOriginSend` and therefore panic; the live realm is `.../payhold/v1`.
+Bump the version segment for any realm code change that has to go on-chain.
 
 ## Invariants (easy to break)
 
@@ -43,8 +46,8 @@ for non-interactive signing. Onyx rejects re-adding an existing package path
 - Fake test addresses don't survive `address.String()` round-trips; pass the literal
   string for worker params.
 - Job JSON is hand-written (`recordToJSON`); `ListJobsJSON` pages of 50, newest first;
-  `GetStatsJSON` must stay in sync with `PayholdStats`/`EscrowDeskStats` in
-  `web/src/types/escrowdesk.ts`. State names are strings: OPEN, FUNDED, SUBMITTED,
+  `GetStatsJSON` must stay in sync with `PayholdStats` in
+  `web/src/types/payhold.ts`. State names are strings: OPEN, FUNDED, SUBMITTED,
   DISPUTED, RELEASED, REFUNDED, EXPIRED, CANCELLED.
 - Titles 1–48 bytes, description/proof 1–240 bytes, no `<>"\ |[]` or controls.
 - Every mutation emits an event (`JobCreated`, `JobClaimed`, `JobSubmitted`,
@@ -55,9 +58,11 @@ for non-interactive signing. Onyx rejects re-adding an existing package path
 
 - Routes: `/` landing, `/app` board, `/app/create`, `/app/agent`, `/app/workers`
   (SPA rewrite in both `vercel.json` files).
+- Native gnoweb sub-routes use the modern `:args` form: `/r/<pkg>:j/1`, `/r/<pkg>:workers`.
+  The slash form (`/r/<pkg>/j/1`) 404s on current gnoweb.
 - `queryEval` reads `result.response.ResponseBase.Data` (legacy `Value` fallback kept).
 - Chain height comes from ABCI `status` (`fetchChainHeight`), polled for countdowns.
 - Transactions go through Adena `/vm.m_call`; `buildGnokeyCallCmd` mirrors them for CLI/agents.
 - Offline preview (`PREVIEW_JOBS`) mirrors real seeded on-chain jobs — keep in sync manually.
-- Style: Gno 1-tab indent, `panic("escrowdesk: …")` for user errors.
+- Style: Gno 1-tab indent, `panic("payhold: …")` for user errors.
   TS strict mode, no unused locals.

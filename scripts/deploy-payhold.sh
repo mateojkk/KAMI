@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Deploy the EscrowDesk realm to the Gno.land Onyx testnet.
-# Usage: ./scripts/deploy-escrowdesk.sh [key-name]
+# Deploy the Payhold realm to the Gno.land Onyx testnet.
+# Usage: ./scripts/deploy-payhold.sh [key-name]
 set -euo pipefail
 
 ADDR="g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e"
@@ -8,8 +8,8 @@ CHAIN_ID="onyx-1"
 REMOTE="https://rpc.onyx.testnets.gno.land:443"
 KEY_NAME="${1:-kami}"
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-REALM_PATH="gno.land/r/$ADDR/escrowdesk"
-REALM_DIR="$REPO_ROOT/gno/r/$ADDR/escrowdesk"
+REALM_PATH="gno.land/r/$ADDR/payhold/v1"
+REALM_DIR="$REPO_ROOT/gno/r/$ADDR/payhold/v1"
 
 if ! command -v gnokey >/dev/null 2>&1; then
   export PATH="$HOME/.gno/bin:$PATH"
@@ -51,7 +51,7 @@ while [ "$SECONDS" -lt "$deadline" ]; do
   status="$(package_status "$REALM_PATH")"
   if [ "$status" = "live" ]; then
     echo "$REALM_PATH is live."
-    echo "Gallery: https://onyx.testnets.gno.land/r/$ADDR/escrowdesk"
+    echo "Gallery: https://onyx.testnets.gno.land/r/$ADDR/payhold/v1"
     exit 0
   fi
   printf '  status: %s; waiting for approval...\n' "${status:-unknown}"

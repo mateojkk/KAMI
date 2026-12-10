@@ -1,5 +1,5 @@
 import { blocksRemaining, formatGnot, shortenAddress } from "../lib/format";
-import type { JobRecord } from "../types/escrowdesk";
+import type { JobRecord } from "../types/payhold";
 
 interface JobRowProps {
   job: JobRecord;

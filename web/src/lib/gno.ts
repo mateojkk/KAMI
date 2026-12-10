@@ -1,6 +1,6 @@
-import type { JobRecord, EscrowDeskStats } from "../types/escrowdesk";
+import type { JobRecord, PayholdStats } from "../types/payhold";
 
-export const DEFAULT_REALM_PATH = "gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/escrowdesk";
+export const DEFAULT_REALM_PATH = "gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/payhold/v1";
 
 export type NetworkId = "local" | "onyx" | "preview";
 
@@ -181,8 +181,8 @@ export async function queryEval(rpcUrl: string, expression: string): Promise<str
 export async function fetchRealmJobs(
   rpcUrl: string,
   realmPath: string,
-): Promise<{ jobs: JobRecord[]; stats: EscrowDeskStats }> {
-  const stats = JSON.parse(await queryEval(rpcUrl, `${realmPath}.GetStatsJSON()`)) as EscrowDeskStats;
+): Promise<{ jobs: JobRecord[]; stats: PayholdStats }> {
+  const stats = JSON.parse(await queryEval(rpcUrl, `${realmPath}.GetStatsJSON()`)) as PayholdStats;
   const pages = Math.ceil(stats.totalJobs / 50);
   if (pages <= 0) {
     return { jobs: [], stats };
@@ -235,7 +235,7 @@ export async function connectAdena(): Promise<string> {
     throw new Error("Adena Wallet not detected. Install the Adena extension to sign transactions.");
   }
 
-  const establishment = await adena.AddEstablish("EscrowDesk");
+  const establishment = await adena.AddEstablish("Payhold");
   if (establishment.code !== 0 && !/already|exist/i.test(establishment.message ?? "")) {
     throw new Error(establishment.message || "Adena rejected the connection request.");
   }
@@ -259,7 +259,7 @@ export async function restoreAdena(): Promise<string> {
   }
 }
 
-const WALLET_STORAGE_KEY = "escrowdesk.wallet.address";
+const WALLET_STORAGE_KEY = "payhold.wallet.address";
 
 export function readStoredWallet(): string {
   try {
@@ -314,7 +314,7 @@ export async function callRealmTx(params: {
     ],
     gasFee: 1_000_000,
     gasWanted: 10_000_000,
-    memo: params.memo ?? "EscrowDesk",
+    memo: params.memo ?? "Payhold",
   });
 
   if (result.code !== 0) {

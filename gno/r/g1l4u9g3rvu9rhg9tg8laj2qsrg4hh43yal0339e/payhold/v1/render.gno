@@ -1,4 +1,4 @@
-package escrowdesk
+package payhold
 
 import (
 	"strconv"
@@ -7,9 +7,9 @@ import (
 	"gno.land/p/nt/ufmt/v0"
 )
 
-const realmLink = "/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/escrowdesk"
+const realmLink = "/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/payhold/v1"
 
-// Render serves the native gnoweb board for EscrowDesk escrow jobs.
+// Render serves the native gnoweb board for Payhold escrow jobs.
 func Render(path string) string {
 	clean := strings.Trim(path, "/")
 	if clean == "" {
@@ -30,7 +30,7 @@ func Render(path string) string {
 		}
 		return renderDetail(job)
 	}
-	return "# EscrowDesk\n\nUnknown route. [Back to board](" + realmLink + ")"
+	return "# Payhold\n\nUnknown route. [Back to board](" + realmLink + ")"
 }
 
 func getJob(id uint64) (*Job, bool) {
@@ -46,7 +46,7 @@ func getJob(id uint64) (*Job, bool) {
 
 func renderHome() string {
 	var b strings.Builder
-	b.WriteString("# EscrowDesk — money held until work is done\n\n")
+	b.WriteString("# Payhold — money held until work is done\n\n")
 	b.WriteString(ufmt.Sprintf("**Jobs:** %d · **Escrowed:** %d ugnot · **Released:** %d ugnot · **Held now:** %d ugnot · [Top workers](" + realmLink + ":workers)\n\n",
 		nextID, totalEscrowed, totalReleased, heldUgnot))
 	b.WriteString("| Job | Escrow (ugnot) | Status | Poster | Worker | Submit by block |\n")

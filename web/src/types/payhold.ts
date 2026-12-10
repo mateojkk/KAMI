@@ -25,7 +25,7 @@ export interface JobRecord {
   workerShareBps: number;
 }
 
-export interface EscrowDeskStats {
+export interface PayholdStats {
   totalJobs: number;
   totalEscrowedUgnot: number;
   totalReleasedUgnot: number;
@@ -34,7 +34,7 @@ export interface EscrowDeskStats {
   arbiter: string;
 }
 
-export const EMPTY_STATS: EscrowDeskStats = {
+export const EMPTY_STATS: PayholdStats = {
   totalJobs: 0,
   totalEscrowedUgnot: 0,
   totalReleasedUgnot: 0,
@@ -43,7 +43,7 @@ export const EMPTY_STATS: EscrowDeskStats = {
   arbiter: "",
 };
 
-export const WALLET_STORAGE_KEY = "escrowdesk.wallet.address";
+export const WALLET_STORAGE_KEY = "payhold.wallet.address";
 
 /**
  * Offline preview: the real jobs escrowed on onyx-1 (two open bounties,
@@ -59,8 +59,8 @@ export const PREVIEW_JOBS: JobRecord[] = [
     worker: "",
     amountUgnot: 3000000,
     state: "OPEN",
-    createdAt: 1756337,
-    submitDeadline: 1956337,
+    createdAt: 1756523,
+    submitDeadline: 1956523,
     reviewDeadline: 0,
     reviewBlocks: 2000,
     proof: "",
@@ -75,8 +75,8 @@ export const PREVIEW_JOBS: JobRecord[] = [
     worker: "",
     amountUgnot: 5000000,
     state: "OPEN",
-    createdAt: 1756335,
-    submitDeadline: 1956335,
+    createdAt: 1756521,
+    submitDeadline: 1956521,
     reviewDeadline: 0,
     reviewBlocks: 2000,
     proof: "",
@@ -84,23 +84,23 @@ export const PREVIEW_JOBS: JobRecord[] = [
   },
   {
     id: 1,
-    title: "Translate the EscrowDesk landing page",
+    title: "Translate the Payhold landing page",
     description:
       "Translate hero and features copy into Spanish. Proof: link to your translated page draft.",
     poster: "g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e",
     worker: "g1a2fdrrqk7v0sqqgycq3tasy3sdplncvdg53l0q",
     amountUgnot: 2000000,
     state: "RELEASED",
-    createdAt: 1756334,
-    submitDeadline: 1956334,
-    reviewDeadline: 1758342,
+    createdAt: 1756520,
+    submitDeadline: 1956520,
+    reviewDeadline: 1758530,
     reviewBlocks: 2000,
     proof: "proof: https://example.com/translation-draft-es",
     workerShareBps: 10000,
   },
 ];
 
-export const PREVIEW_STATS: EscrowDeskStats = {
+export const PREVIEW_STATS: PayholdStats = {
   totalJobs: 3,
   totalEscrowedUgnot: 10000000,
   totalReleasedUgnot: 2000000,

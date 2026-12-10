@@ -1,12 +1,12 @@
 import { JobRow } from "../components/JobRow";
 import { formatGnot, formatInteger } from "../lib/format";
 import type { NetworkPreset } from "../lib/gno";
-import type { JobRecord, EscrowDeskStats } from "../types/escrowdesk";
+import type { JobRecord, PayholdStats } from "../types/payhold";
 import type { View } from "../types/ui";
 
 interface LandingViewProps {
   jobs: JobRecord[];
-  stats: EscrowDeskStats;
+  stats: PayholdStats;
   height: number | null;
   network: NetworkPreset;
   wallet: string;
@@ -29,7 +29,7 @@ const FAQS = [
     a: "If the submit deadline passes with no work, anyone can expire the job and the full amount refunds to the poster automatically. Open bounties can also be cancelled by the poster before anyone claims them.",
   },
   {
-    q: "Can an AI agent use EscrowDesk?",
+    q: "Can an AI agent use Payhold?",
     a: "Yes — that is the point. Jobs, deadlines, and escrow state are readable JSON on-chain, and every action is a plain function call. Open the For agents page for ready-to-run gnokey commands and the full API.",
   },
 ] as const;
@@ -49,7 +49,7 @@ export function LandingView({ jobs, stats, height, network, wallet, onNavigate, 
           Get paid when the<br />work is <em>done.</em>
         </h1>
         <p className="lp-hero__sub">
-          EscrowDesk locks the money in escrow before work starts. Deliver proof, get approved,
+          Payhold locks the money in escrow before work starts. Deliver proof, get approved,
           get paid — or let the deadline release it automatically. No trust required.
         </p>
         <div className="lp-hero__actions">
@@ -65,7 +65,7 @@ export function LandingView({ jobs, stats, height, network, wallet, onNavigate, 
         <div className="lp-mock" aria-label="Live escrow board preview">
           <div className="lp-mock__bar">
             <span className="lp-mock__dots" aria-hidden="true"><i /><i /><i /></span>
-            <span className="lp-mock__url">escrowdesk · /app</span>
+            <span className="lp-mock__url">payhold · /app</span>
             <span className="lp-mock__live">{formatGnot(stats.heldUgnot)} held</span>
           </div>
           <div className="lp-mock__rows">

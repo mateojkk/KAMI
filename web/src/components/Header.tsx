@@ -42,13 +42,13 @@ export function Header({
           type="button"
           className="brand"
           onClick={() => onNavigate("landing")}
-          aria-label="EscrowDesk home"
+          aria-label="Payhold home"
         >
           <span className="brand__mark" aria-hidden="true">
             ◆
           </span>
           <span className="brand__text">
-            <strong>ESCROWDESK</strong>
+            <strong>PAYHOLD</strong>
             <small>MONEY HELD UNTIL WORK IS DONE</small>
           </span>
         </button>

@@ -11,7 +11,7 @@ import {
   gnowebJobUrl,
   type NetworkPreset,
 } from "../lib/gno";
-import type { JobRecord } from "../types/escrowdesk";
+import type { JobRecord } from "../types/payhold";
 import { stateClass } from "./JobRow";
 
 interface JobDetailProps {

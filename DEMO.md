@@ -11,7 +11,7 @@ Record at 1080p, browser at 100%. Open the hosted studio (or `npm run dev`) on *
 ## 0:20 — The board (30s)
 
 - Enter the studio → Board. Show the metrics strip (jobs, held, released, arbiter, block height).
-- Open job #1 "Translate the EscrowDesk landing page" — state RELEASED, proof attached, worker share 100%.
+- Open job #1 "Translate the Payhold landing page" — state RELEASED, proof attached, worker share 100%.
 - Say: "This one already went end-to-end: claimed, proof submitted, approved, paid — you can verify the worker's balance on-chain."
 - Open job #2 (OPEN bounty, 5 GNOT). Show "anyone can claim" and the submit-by countdown.
 
@@ -31,7 +31,7 @@ Record at 1080p, browser at 100%. Open the hosted studio (or `npm run dev`) on *
 
 - Open **For agents**: copy the system prompt; show the JSON queries and gnokey commands.
 - Show the native gnoweb board for the same jobs.
-- Say: "Humans get a dashboard, agents get an API, and the realm holds the money either way. EscrowDesk."
+- Say: "Humans get a dashboard, agents get an API, and the realm holds the money either way. Payhold."
 - End card: repo URL, realm URL, hosted studio URL.
 
 ## Checklist

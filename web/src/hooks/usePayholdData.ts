@@ -1,13 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { DEFAULT_REALM_PATH, fetchChainHeight, fetchRealmJobs, getNetwork, type NetworkId } from "../lib/gno";
 import { errorMessage } from "../lib/format";
-import { EMPTY_STATS, PREVIEW_JOBS, PREVIEW_STATS, type JobRecord, type EscrowDeskStats } from "../types/escrowdesk";
+import { EMPTY_STATS, PREVIEW_JOBS, PREVIEW_STATS, type JobRecord, type PayholdStats } from "../types/payhold";
 
 export type DataStatus = "loading" | "ready" | "error";
 
-export interface EscrowDeskData {
+export interface PayholdData {
   jobs: JobRecord[];
-  stats: EscrowDeskStats;
+  stats: PayholdStats;
   status: DataStatus;
   error: string;
   updatedAt: number;
@@ -16,10 +16,10 @@ export interface EscrowDeskData {
   refresh: () => Promise<JobRecord[]>;
 }
 
-export function useEscrowDeskData(networkId: NetworkId): EscrowDeskData {
+export function usePayholdData(networkId: NetworkId): PayholdData {
   const network = getNetwork(networkId);
   const [jobs, setJobs] = useState<JobRecord[]>([]);
-  const [stats, setStats] = useState<EscrowDeskStats>(EMPTY_STATS);
+  const [stats, setStats] = useState<PayholdStats>(EMPTY_STATS);
   const [status, setStatus] = useState<DataStatus>("loading");
   const [error, setError] = useState("");
   const [updatedAt, setUpdatedAt] = useState(0);

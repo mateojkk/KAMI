@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { formatGnot, gnotToUgnot, validateJobText, validateTitle } from "../lib/format";
 import { DEFAULT_REALM_PATH, buildCreateJobArgs, buildGnokeyCallCmd, type NetworkPreset } from "../lib/gno";
-import type { JobRecord } from "../types/escrowdesk";
+import type { JobRecord } from "../types/payhold";
 import type { View } from "../types/ui";
 
 interface CreateViewProps {

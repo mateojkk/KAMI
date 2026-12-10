@@ -3,7 +3,7 @@ import { JobDetail } from "../components/JobDetail";
 import { JobRow } from "../components/JobRow";
 import { formatGnot, formatInteger, shortenAddress } from "../lib/format";
 import type { NetworkPreset } from "../lib/gno";
-import type { JobRecord, EscrowDeskStats } from "../types/escrowdesk";
+import type { JobRecord, PayholdStats } from "../types/payhold";
 import type { View } from "../types/ui";
 
 type Filter = "all" | "open" | "active" | "submitted" | "disputed" | "done";
@@ -36,7 +36,7 @@ function matches(filter: Filter, job: JobRecord): boolean {
 
 interface BoardViewProps {
   jobs: JobRecord[];
-  stats: EscrowDeskStats;
+  stats: PayholdStats;
   selected: JobRecord | null;
   height: number | null;
   wallet: string;

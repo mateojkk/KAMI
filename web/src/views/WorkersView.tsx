@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { formatGnot, shortenAddress } from "../lib/format";
-import type { JobRecord } from "../types/escrowdesk";
+import type { JobRecord } from "../types/payhold";
 import type { View } from "../types/ui";
 
 interface WorkersViewProps {

@@ -1,16 +1,16 @@
-# EscrowDesk — money held until work is done
+# Payhold — money held until work is done
 
 ## Short description
 
-EscrowDesk is an escrow board for jobs and bounties on Gno.land. Posters lock GNOT in the realm before work starts; workers deliver proof of work; approval releases the funds — and silence past the review deadline auto-releases them, so neither side can ghost the other out of the money. Undelivered work refunds at the deadline, disputes settle by arbiter split, and every job is readable JSON for humans and AI agents alike.
+Payhold is an escrow board for jobs and bounties on Gno.land. Posters lock GNOT in the realm before work starts; workers deliver proof of work; approval releases the funds — and silence past the review deadline auto-releases them, so neither side can ghost the other out of the money. Undelivered work refunds at the deadline, disputes settle by arbiter split, and every job is readable JSON for humans and AI agents alike.
 
 ## Links
 
-- Live realm (gnoweb): https://onyx.testnets.gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/escrowdesk
+- Live realm (gnoweb): https://onyx.testnets.gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/payhold/v1
 - Hosted studio (Vercel): _add URL after deploy_
 - Repository: https://github.com/mateojkk/KAMI
 - Demo video: _add link after recording_
-- Realm: `gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/escrowdesk`
+- Realm: `gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/payhold/v1`
 
 ## What it does
 
@@ -33,4 +33,4 @@ Three bounties were escrowed on Onyx at deployment (10 GNOT). Job #1 was then cl
 
 ## Why it is different
 
-Most escrow demos stop at "deposit and withdraw." EscrowDesk models the whole disagreement surface: review deadlines that auto-release, expiry refunds anyone can trigger, concessions, and percentage-split arbitration — with the state machine, the money, and the audit trail all in one readable realm.
+Most escrow demos stop at "deposit and withdraw." Payhold models the whole disagreement surface: review deadlines that auto-release, expiry refunds anyone can trigger, concessions, and percentage-split arbitration — with the state machine, the money, and the audit trail all in one readable realm.
