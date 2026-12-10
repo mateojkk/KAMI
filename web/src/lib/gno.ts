@@ -1,6 +1,6 @@
-import type { PatternRecord, Patch, StudioStats } from "../types/pattern";
+import type { JobRecord, EscrowDeskStats } from "../types/escrowdesk";
 
-export const DEFAULT_REALM_PATH = "gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/loopwave";
+export const DEFAULT_REALM_PATH = "gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/escrowdesk";
 
 export type NetworkId = "local" | "onyx" | "preview";
 
@@ -40,7 +40,7 @@ export const NETWORK_PRESETS: NetworkPreset[] = [
     rpcUrl: "",
     gnowebUrl: "",
     chainId: "preview",
-    hint: "Three bundled sample Patterns",
+    hint: "Three bundled sample bounties",
   },
 ];
 
@@ -177,49 +177,52 @@ export async function queryEval(rpcUrl: string, expression: string): Promise<str
   return parseGnoStringResult(fromBase64(encoded));
 }
 
-function normalizeRecord(raw: PatternRecord): PatternRecord {
-  return {
-    ...raw,
-    patch: {
-      ...raw.patch,
-      seed: String(raw.patch.seed),
-    },
-  };
-}
-
-/** Fetches every page of `ListPatternsJSON`, newest first. */
-export async function fetchRealmGallery(
+/** Fetches every page of `ListJobsJSON`, newest first. */
+export async function fetchRealmJobs(
   rpcUrl: string,
   realmPath: string,
-): Promise<{ records: PatternRecord[]; stats: StudioStats }> {
-  const stats = JSON.parse(await queryEval(rpcUrl, `${realmPath}.GetStatsJSON()`)) as StudioStats;
-  const pages = Math.ceil(stats.totalPatterns / 50);
-
+): Promise<{ jobs: JobRecord[]; stats: EscrowDeskStats }> {
+  const stats = JSON.parse(await queryEval(rpcUrl, `${realmPath}.GetStatsJSON()`)) as EscrowDeskStats;
+  const pages = Math.ceil(stats.totalJobs / 50);
   if (pages <= 0) {
-    return { records: [], stats };
+    return { jobs: [], stats };
   }
-
   const pageResults = await Promise.all(
     Array.from({ length: pages }, (_, page) =>
-      queryEval(rpcUrl, `${realmPath}.ListPatternsJSON(${page * 50},50)`),
+      queryEval(rpcUrl, `${realmPath}.ListJobsJSON(${page * 50},50)`),
     ),
   );
-
-  const records = pageResults
-    .flatMap((page) => JSON.parse(page) as PatternRecord[])
-    .map(normalizeRecord)
+  const jobs = pageResults
+    .flatMap((page) => JSON.parse(page) as JobRecord[])
     .sort((left, right) => right.id - left.id);
-
-  return { records, stats };
+  return { jobs, stats };
 }
 
-export async function fetchPatternRecord(
+export async function fetchJobRecord(
   rpcUrl: string,
   realmPath: string,
   id: number,
-): Promise<PatternRecord> {
-  const raw = await queryEval(rpcUrl, `${realmPath}.GetPatternJSON(${id})`);
-  return normalizeRecord(JSON.parse(raw) as PatternRecord);
+): Promise<JobRecord> {
+  const raw = await queryEval(rpcUrl, `${realmPath}.GetJobJSON(${id})`);
+  return JSON.parse(raw) as JobRecord;
+}
+
+/** Latest chain height for deadline countdowns (ABCI status). */
+export async function fetchChainHeight(rpcUrl: string): Promise<number | null> {
+  try {
+    const response = await fetch(rpcUrl, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "status", params: [] }),
+    });
+    const payload = (await response.json()) as {
+      result?: { sync_info?: { latest_block_height?: string } };
+    };
+    const height = Number(payload.result?.sync_info?.latest_block_height ?? "0");
+    return Number.isFinite(height) && height > 0 ? height : null;
+  } catch {
+    return null;
+  }
 }
 
 export function hasAdena(): boolean {
@@ -232,7 +235,7 @@ export async function connectAdena(): Promise<string> {
     throw new Error("Adena Wallet not detected. Install the Adena extension to sign transactions.");
   }
 
-  const establishment = await adena.AddEstablish("Loopwave Studio");
+  const establishment = await adena.AddEstablish("EscrowDesk");
   if (establishment.code !== 0 && !/already|exist/i.test(establishment.message ?? "")) {
     throw new Error(establishment.message || "Adena rejected the connection request.");
   }
@@ -256,7 +259,7 @@ export async function restoreAdena(): Promise<string> {
   }
 }
 
-const WALLET_STORAGE_KEY = "loopwave.wallet.address";
+const WALLET_STORAGE_KEY = "escrowdesk.wallet.address";
 
 export function readStoredWallet(): string {
   try {
@@ -311,7 +314,7 @@ export async function callRealmTx(params: {
     ],
     gasFee: 1_000_000,
     gasWanted: 10_000_000,
-    memo: params.memo ?? "Loopwave Studio",
+    memo: params.memo ?? "EscrowDesk",
   });
 
   if (result.code !== 0) {
@@ -320,19 +323,19 @@ export async function callRealmTx(params: {
   return result.data?.hash ?? "submitted";
 }
 
-export function buildMintArgs(title: string, patch: Patch): string[] {
+export function buildCreateJobArgs(params: {
+  title: string;
+  description: string;
+  worker: string;
+  submitBlocks: number;
+  reviewBlocks: number;
+}): string[] {
   return [
-    title,
-    String(patch.symmetry),
-    String(patch.palette),
-    String(patch.scale),
-    String(patch.wave),
-    String(patch.bpm),
-    String(patch.layers),
-    String(patch.twist),
-    String(patch.leadMask),
-    String(patch.bassMask),
-    patch.seed,
+    params.title,
+    params.description,
+    params.worker,
+    String(params.submitBlocks),
+    String(params.reviewBlocks),
   ];
 }
 
@@ -358,10 +361,10 @@ export function gnowebRealmUrl(gnowebUrl: string): string {
   return `${gnowebUrl.replace(/\/$/, "")}/r/${realmRoute()}`;
 }
 
-export function gnowebPatternUrl(gnowebUrl: string, id: number): string {
-  return `${gnowebRealmUrl(gnowebUrl)}:k/${id}`;
+export function gnowebJobUrl(gnowebUrl: string, id: number): string {
+  return `${gnowebRealmUrl(gnowebUrl)}:j/${id}`;
 }
 
-export function gnowebLeaderboardUrl(gnowebUrl: string): string {
-  return `${gnowebRealmUrl(gnowebUrl)}:leaderboard`;
+export function gnowebWorkersUrl(gnowebUrl: string): string {
+  return `${gnowebRealmUrl(gnowebUrl)}:workers`;
 }

@@ -17,10 +17,10 @@ interface HeaderProps {
 
 const NAV_ITEMS: Array<{ id: View; label: string }> = [
   { id: "landing", label: "Home" },
-  { id: "gallery", label: "Library" },
-  { id: "studio", label: "Studio" },
-  { id: "remix", label: "Remix" },
-  { id: "hall", label: "Hall" },
+  { id: "board", label: "Board" },
+  { id: "create", label: "New job" },
+  { id: "agent", label: "For agents" },
+  { id: "workers", label: "Top workers" },
 ];
 
 export function Header({
@@ -42,14 +42,14 @@ export function Header({
           type="button"
           className="brand"
           onClick={() => onNavigate("landing")}
-          aria-label="Pattern home"
+          aria-label="EscrowDesk home"
         >
           <span className="brand__mark" aria-hidden="true">
             ◆
           </span>
           <span className="brand__text">
-            <strong>LOOPWAVE</strong>
-            <small>A SEED BECOMES A SONG</small>
+            <strong>ESCROWDESK</strong>
+            <small>MONEY HELD UNTIL WORK IS DONE</small>
           </span>
         </button>
 

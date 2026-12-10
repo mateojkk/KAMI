@@ -79,3 +79,31 @@ export function pattern(mask: number): string {
   }
   return out;
 }
+
+/** Job description/proof text: 1..240 bytes, no markup (mirrors the realm). */
+export function validateJobText(raw: string, label: string, maxBytes = 240): string | null {
+  const text = raw.trim();
+  if (text.length === 0) return `${label} cannot be empty.`;
+  if (bytesLength(text) > maxBytes) return `${label} must be ${maxBytes} bytes or fewer.`;
+  if (/[<>"\\|[\]]/.test(text)) {
+    return `${label} cannot contain < > " \\ | [ or ].`;
+  }
+  if (/[\u0000-\u001f]/.test(text)) {
+    return `${label} cannot contain control characters.`;
+  }
+  return null;
+}
+
+/** Human countdown from a block deadline. */
+export function blocksRemaining(deadline: number, height: number | null): string {
+  if (deadline <= 0) return "—";
+  if (height === null) return `block ${formatInteger(deadline)}`;
+  const diff = deadline - height;
+  if (diff < 0) return `${formatInteger(-diff)} blocks overdue`;
+  if (diff === 0) return "due now";
+  return `${formatInteger(diff)} blocks left`;
+}
+
+export function isOpenJobState(state: string): boolean {
+  return state === "OPEN" || state === "FUNDED" || state === "SUBMITTED" || state === "DISPUTED";
+}

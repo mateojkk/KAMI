@@ -1,30 +1,29 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Header } from "./components/Header";
-import { usePatternData } from "./hooks/usePatternData";
-import { usePlayer } from "./hooks/usePlayer";
+import { useEscrowDeskData } from "./hooks/useEscrowDeskData";
 import { errorMessage, formatGnot, formatInteger, shortenAddress, shortenHash, sleep } from "./lib/format";
 import {
   DEFAULT_REALM_PATH,
-  buildMintArgs,
+  buildCreateJobArgs,
   callRealmTx,
   clearStoredWallet,
   connectAdena,
   getNetwork,
-  gnowebLeaderboardUrl,
   gnowebRealmUrl,
+  gnowebWorkersUrl,
   restoreAdena,
   storeWallet,
   type NetworkId,
 } from "./lib/gno";
-import { GalleryView } from "./views/GalleryView";
+import { BoardView } from "./views/BoardView";
+import { AgentView } from "./views/AgentView";
+import { CreateView } from "./views/CreateView";
 import { LandingView } from "./views/LandingView";
-import { StudioView } from "./views/StudioView";
-import { RemixView } from "./views/RemixView";
-import { HallView } from "./views/HallView";
-import type { PatternRecord, Patch } from "./types/pattern";
+import { WorkersView } from "./views/WorkersView";
+import type { JobRecord } from "./types/escrowdesk";
 import type { Theme, View } from "./types/ui";
 
-const THEME_STORAGE_KEY = "loopwave.theme";
+const THEME_STORAGE_KEY = "escrowdesk.theme";
 
 function initialTheme(): Theme {
   try {
@@ -36,32 +35,27 @@ function initialTheme(): Theme {
   return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
 }
 
-function newestId(records: PatternRecord[]): number | null {
-  if (records.length === 0) return null;
-  return records.reduce((highest, record) => (record.id > highest ? record.id : highest), records[0]!.id);
-}
-
-/** The landing page lives at `/`; the studio app lives under `/app`. */
+/** Landing at `/`; the app lives under `/app`. */
 function pathForView(view: View): string {
   switch (view) {
     case "landing":
       return "/";
-    case "gallery":
+    case "board":
       return "/app";
-    case "studio":
-      return "/app/studio";
-    case "remix":
-      return "/app/remix";
-    case "hall":
-      return "/app/hall";
+    case "create":
+      return "/app/create";
+    case "agent":
+      return "/app/agent";
+    case "workers":
+      return "/app/workers";
   }
 }
 
 function viewFromPath(pathname: string): View {
-  if (pathname.startsWith("/app/studio")) return "studio";
-  if (pathname.startsWith("/app/remix")) return "remix";
-  if (pathname.startsWith("/app/hall")) return "hall";
-  if (pathname.startsWith("/app")) return "gallery";
+  if (pathname.startsWith("/app/create")) return "create";
+  if (pathname.startsWith("/app/agent")) return "agent";
+  if (pathname.startsWith("/app/workers")) return "workers";
+  if (pathname.startsWith("/app")) return "board";
   return "landing";
 }
 
@@ -74,33 +68,13 @@ export default function App() {
   const [busy, setBusy] = useState(false);
   const [selectedId, setSelectedId] = useState<number | null>(null);
 
-  const data = usePatternData(networkId);
-  const player = usePlayer();
-  const { stop } = player;
+  const data = useEscrowDeskData(networkId);
+  const { jobs, stats, network } = data;
 
   const selected = useMemo(
-    () => data.records.find((record) => record.id === selectedId) ?? data.records[0] ?? null,
-    [data.records, selectedId],
+    () => jobs.find((job) => job.id === selectedId) ?? jobs[0] ?? null,
+    [jobs, selectedId],
   );
-
-  useEffect(() => {
-    if (data.records.length === 0) {
-      if (selectedId !== null) setSelectedId(null);
-      return;
-    }
-    if (selectedId === null || !data.records.some((record) => record.id === selectedId)) {
-      setSelectedId(data.records[0]!.id);
-    }
-  }, [data.records, selectedId]);
-
-  useEffect(() => {
-    document.documentElement.dataset.theme = theme;
-    try {
-      window.localStorage.setItem(THEME_STORAGE_KEY, theme);
-    } catch {
-      // Private mode: theme still applies for this session.
-    }
-  }, [theme]);
 
   const navigate = useCallback((next: View) => {
     const path = pathForView(next);
@@ -117,8 +91,20 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    stop();
-  }, [view, networkId, stop]);
+    document.documentElement.dataset.theme = theme;
+    try {
+      window.localStorage.setItem(THEME_STORAGE_KEY, theme);
+    } catch {
+      // Private mode: theme still applies for this session.
+    }
+  }, [theme]);
+
+  useEffect(() => {
+    if (jobs.length === 0) return;
+    if (selectedId === null || !jobs.some((job) => job.id === selectedId)) {
+      setSelectedId(jobs[0]!.id);
+    }
+  }, [jobs, selectedId]);
 
   useEffect(() => {
     let active = true;
@@ -139,25 +125,16 @@ export default function App() {
   }, [notice]);
 
   const transact = useCallback(
-    async (
-      label: string,
-      func: string,
-      args: string[],
-      options: { sendUgnot?: number; expectNewRecord?: boolean } = {},
-    ): Promise<PatternRecord[] | null> => {
-      if (data.network.id === "preview") {
-        setNotice("Offline Preview is read-only. Switch to Onyx Testnet to sign transactions.");
+    async (label: string, func: string, args: string[], sendUgnot = 0): Promise<JobRecord[] | null> => {
+      if (network.id === "preview") {
+        setNotice("Offline preview is read-only. Switch to Onyx to sign transactions.");
         return null;
       }
       if (!wallet) {
         setNotice("Connect Adena to sign this transaction.");
         return null;
       }
-
-      const expectNew = options.expectNewRecord ?? true;
-      const beforeCount = data.records.length;
-      const beforeNewest = newestId(data.records);
-
+      const beforeCount = jobs.length;
       setBusy(true);
       setNotice(`${label} · waiting for Adena…`);
       try {
@@ -166,31 +143,16 @@ export default function App() {
           realmPath: DEFAULT_REALM_PATH,
           func,
           args,
-          sendUgnot: options.sendUgnot,
+          sendUgnot,
         });
         setNotice(`${label} submitted · ${shortenHash(hash)}. Confirming…`);
-
-        // Onyx blocks land in a couple of seconds. Poll rather than guess so a
-        // slow block cannot leave the new Pattern missing from the gallery.
-        let records = data.records;
-        const attempts = expectNew ? 9 : 3;
-        for (let attempt = 0; attempt < attempts; attempt += 1) {
+        let records = jobs;
+        for (let attempt = 0; attempt < 6; attempt += 1) {
           await sleep(attempt === 0 ? 2200 : 1400);
           records = await data.refresh();
-          const newest = newestId(records) ?? 0;
-          if (!expectNew || records.length > beforeCount || newest > (beforeNewest ?? 0)) {
-            break;
-          }
+          if (records.length !== beforeCount || attempt >= 2) break;
         }
-
-        const confirmed = expectNew
-          ? records.length > beforeCount || (newestId(records) ?? 0) > (beforeNewest ?? 0)
-          : true;
-        setNotice(
-          confirmed
-            ? `${label} confirmed · ${records.length} Patterns on-chain.`
-            : `${label} submitted · not indexed yet, refresh in a moment.`,
-        );
+        setNotice(`${label} confirmed.`);
         return records;
       } catch (cause) {
         setNotice(`${label} failed: ${errorMessage(cause)}`);
@@ -199,50 +161,35 @@ export default function App() {
         setBusy(false);
       }
     },
-    [data.network.id, data.records, data.refresh, wallet],
+    [data, jobs, network.id, wallet],
   );
 
-  const handleMint = useCallback(
-    async (title: string, patch: Patch): Promise<PatternRecord[] | null> => {
-      const records = await transact("Mint", "MintPatch", buildMintArgs(title, patch), {
-        expectNewRecord: true,
-      });
+  const handleCreate = useCallback(
+    async (params: {
+      title: string;
+      description: string;
+      worker: string;
+      submitBlocks: number;
+      reviewBlocks: number;
+      amountUgnot: number;
+    }): Promise<JobRecord[] | null> => {
+      const records = await transact(
+        "Post job",
+        "CreateJob",
+        buildCreateJobArgs(params),
+        params.amountUgnot,
+      );
       if (records && records.length > 0) {
-        const id = newestId(records);
-        if (id !== null) setSelectedId(id);
-        navigate("gallery");
-      }
-      return records;
-    },
-    [navigate, transact],
-  );
-
-  const handleRemix = useCallback(
-    async (
-      idA: number,
-      idB: number,
-      title: string,
-      salt: string,
-    ): Promise<PatternRecord[] | null> => {
-      const records = await transact("Remix", "RemixPatterns", [String(idA), String(idB), title, salt], {
-        expectNewRecord: true,
-      });
-      if (records && records.length > 0) {
-        const id = newestId(records);
-        if (id !== null) setSelectedId(id);
+        setSelectedId(records[0]!.id);
       }
       return records;
     },
     [transact],
   );
 
-  const handleTip = useCallback(
-    async (id: number, ugnot: number): Promise<boolean> => {
-      const records = await transact(`Tip #${id}`, "TipPattern", [String(id)], {
-        sendUgnot: ugnot,
-        expectNewRecord: false,
-      });
-      return records !== null;
+  const act = useCallback(
+    (label: string, func: string, args: string[]) => () => {
+      void transact(label, func, args);
     },
     [transact],
   );
@@ -269,19 +216,17 @@ export default function App() {
     setSelectedId(null);
     setNotice(
       next === "preview"
-        ? "Offline Preview · read-only sample collection."
+        ? "Offline preview · the three real open bounties, read-only."
         : `Switching to ${getNetwork(next).label}…`,
     );
   }, []);
 
   const chainStatus =
     data.status === "loading"
-      ? `Reading ${data.network.label}…`
+      ? `Reading ${network.label}…`
       : data.status === "error"
         ? `Chain read failed: ${data.error}`
-        : `${formatInteger(data.stats.totalPatterns)} Patterns · ${formatInteger(
-            data.stats.totalRemixes,
-          )} remixes · ${formatGnot(data.stats.totalTipsUgnot)} tipped`;
+        : `${formatInteger(stats.totalJobs)} jobs · ${formatGnot(stats.heldUgnot)} held · ${formatGnot(stats.totalReleasedUgnot)} released`;
 
   const statusText = notice || chainStatus;
   const statusClass =
@@ -289,14 +234,22 @@ export default function App() {
       ? "is-error"
       : data.status === "loading"
         ? "is-loading"
-        : data.network.id === "preview"
+        : network.id === "preview"
           ? "is-preview"
           : "is-live";
 
-  const gnowebUrl = data.network.gnowebUrl || getNetwork("onyx").gnowebUrl;
+  const gnowebUrl = network.gnowebUrl || getNetwork("onyx").gnowebUrl;
   const refreshedAt = data.updatedAt
     ? new Date(data.updatedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
     : "—";
+
+  const openJob = useCallback(
+    (id: number) => {
+      setSelectedId(id);
+      navigate("board");
+    },
+    [navigate],
+  );
 
   return (
     <div className="app">
@@ -307,7 +260,7 @@ export default function App() {
         wallet={wallet}
         busy={busy}
         onNavigate={navigate}
-        onToggleTheme={() => setTheme((current) => (current === "dark" ? "light" : "dark"))}
+        onToggleTheme={() => setTheme((cur) => (cur === "dark" ? "light" : "dark"))}
         onNetworkChange={handleNetworkChange}
         onConnect={() => void handleConnect()}
         onDisconnect={handleDisconnect}
@@ -318,7 +271,8 @@ export default function App() {
           <span className="status-bar__dot" aria-hidden="true" />
           <span className="status-bar__text">{statusText}</span>
           <span className="status-bar__meta">
-            {data.network.shortLabel} · {refreshedAt}
+            {network.shortLabel}
+            {data.height !== null ? ` · block ${data.height.toLocaleString()}` : ""} · {refreshedAt}
           </span>
           <button
             type="button"
@@ -332,98 +286,76 @@ export default function App() {
 
         {view === "landing" ? (
           <LandingView
-            records={data.records}
-            stats={data.stats}
-            status={data.status}
-            network={data.network}
-            player={player}
+            jobs={jobs}
+            stats={stats}
+            height={data.height}
+            network={network}
+            wallet={wallet}
             onNavigate={navigate}
-            onOpenPattern={(id) => {
-              setSelectedId(id);
-              navigate("gallery");
-            }}
+            onOpenJob={openJob}
+            onConnect={() => void handleConnect()}
           />
         ) : null}
 
-        {view === "gallery" ? (
-          <GalleryView
-            records={data.records}
-            stats={data.stats}
-            status={data.status}
-            error={data.error}
+        {view === "board" ? (
+          <BoardView
+            jobs={jobs}
+            stats={stats}
             selected={selected}
-            network={data.network}
-            player={player}
+            height={data.height}
             wallet={wallet}
             busy={busy}
-            onSelect={(id) => setSelectedId(id)}
-            onTip={handleTip}
+            readOnly={network.id === "preview"}
+            network={network}
+            gnowebUrl={network.gnowebUrl}
+            onSelect={setSelectedId}
+            onNavigate={navigate}
+            onClaim={(id) => act("Claim bounty", "ClaimJob", [String(id)])()}
+            onSubmit={(id, proof) => act("Submit work", "SubmitWork", [String(id), proof])()}
+            onApprove={(id) => act("Release escrow", "ApproveRelease", [String(id)])()}
+            onReject={(id) => act("Dispute job", "RejectWork", [String(id)])()}
+            onAcceptRefund={(id) => act("Concede refund", "AcceptRefund", [String(id)])()}
+            onResolve={(id, bps) => act("Resolve dispute", "ResolveDispute", [String(id), String(bps)])()}
+            onSettle={(id) => act("Settle expired job", "SettleExpired", [String(id)])()}
+            onCancel={(id) => act("Cancel bounty", "CancelJob", [String(id)])()}
+            onNotice={setNotice}
             onRefresh={data.refresh}
-            onNavigate={navigate}
-            onUsePreview={() => handleNetworkChange("preview")}
           />
         ) : null}
 
-        {view === "studio" ? (
-          <StudioView
-            player={player}
+        {view === "create" ? (
+          <CreateView
             wallet={wallet}
             busy={busy}
-            network={data.network}
-            onMint={handleMint}
+            network={network}
+            onCreate={handleCreate}
             onNavigate={navigate}
             onNotice={setNotice}
             onConnect={() => void handleConnect()}
           />
         ) : null}
 
-        {view === "remix" ? (
-          <RemixView
-            records={data.records}
-            player={player}
-            wallet={wallet}
-            busy={busy}
-            network={data.network}
-            onRemix={handleRemix}
-            onNavigate={navigate}
-            onNotice={setNotice}
-            onConnect={() => void handleConnect()}
-          />
+        {view === "agent" ? (
+          <AgentView jobs={jobs} stats={stats} network={network} wallet={wallet} onNotice={setNotice} />
         ) : null}
 
-        {view === "hall" ? (
-          <HallView
-            records={data.records}
-            onSelect={(id) => setSelectedId(id)}
-            onNavigate={navigate}
-          />
-        ) : null}
+        {view === "workers" ? <WorkersView jobs={jobs} onNavigate={navigate} /> : null}
       </main>
 
       <footer className="site-footer">
         <div className="site-footer__brand">
-          <span className="brand__mark" aria-hidden="true">
-            ◆
-          </span>
+          <span className="brand__mark" aria-hidden="true">◆</span>
           <div>
-            <strong>LOOPWAVE</strong>
-            <small>A seed becomes a song</small>
+            <strong>ESCROWDESK</strong>
+            <small>Money held until work is done</small>
           </div>
         </div>
-
         <nav className="site-footer__links" aria-label="Project links">
-          <a href="https://github.com/mateojkk/KAMI" target="_blank" rel="noreferrer">
-            Repository
-          </a>
-          <a href={gnowebRealmUrl(gnowebUrl)} target="_blank" rel="noreferrer">
-            Realm
-          </a>
-          <a href={gnowebLeaderboardUrl(gnowebUrl)} target="_blank" rel="noreferrer">
-            Leaderboard
-          </a>
+          <a href="https://github.com/mateojkk/KAMI" target="_blank" rel="noreferrer">Repository</a>
+          <a href={gnowebRealmUrl(gnowebUrl)} target="_blank" rel="noreferrer">Realm board</a>
+          <a href={gnowebWorkersUrl(gnowebUrl)} target="_blank" rel="noreferrer">Top workers</a>
         </nav>
-
-        <span className="site-footer__meta">Gno · SVG · WebAudio</span>
+        <span className="site-footer__meta">Escrow · Deadlines · Disputes — on Gno.land</span>
       </footer>
     </div>
   );

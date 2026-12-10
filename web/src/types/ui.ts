@@ -1,3 +1,3 @@
-export type View = "landing" | "gallery" | "studio" | "remix" | "hall";
+export type View = "landing" | "board" | "create" | "agent" | "workers";
 
 export type Theme = "light" | "dark";
