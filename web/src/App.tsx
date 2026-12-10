@@ -41,8 +41,32 @@ function newestId(records: KamiRecord[]): number | null {
   return records.reduce((highest, record) => (record.id > highest ? record.id : highest), records[0]!.id);
 }
 
+/** The landing page lives at `/`; the studio app lives under `/app`. */
+function pathForView(view: View): string {
+  switch (view) {
+    case "landing":
+      return "/";
+    case "gallery":
+      return "/app";
+    case "studio":
+      return "/app/studio";
+    case "fold":
+      return "/app/fold";
+    case "hall":
+      return "/app/hall";
+  }
+}
+
+function viewFromPath(pathname: string): View {
+  if (pathname.startsWith("/app/studio")) return "studio";
+  if (pathname.startsWith("/app/fold")) return "fold";
+  if (pathname.startsWith("/app/hall")) return "hall";
+  if (pathname.startsWith("/app")) return "gallery";
+  return "landing";
+}
+
 export default function App() {
-  const [view, setView] = useState<View>("landing");
+  const [view, setView] = useState<View>(() => viewFromPath(window.location.pathname));
   const [theme, setTheme] = useState<Theme>(initialTheme);
   const [networkId, setNetworkId] = useState<NetworkId>("onyx");
   const [wallet, setWallet] = useState("");
@@ -77,6 +101,20 @@ export default function App() {
       // Private mode: theme still applies for this session.
     }
   }, [theme]);
+
+  const navigate = useCallback((next: View) => {
+    const path = pathForView(next);
+    if (window.location.pathname !== path) {
+      window.history.pushState({}, "", path);
+    }
+    setView(next);
+  }, []);
+
+  useEffect(() => {
+    const onPopState = () => setView(viewFromPath(window.location.pathname));
+    window.addEventListener("popstate", onPopState);
+    return () => window.removeEventListener("popstate", onPopState);
+  }, []);
 
   useEffect(() => {
     stop();
@@ -172,11 +210,11 @@ export default function App() {
       if (records && records.length > 0) {
         const id = newestId(records);
         if (id !== null) setSelectedId(id);
-        setView("gallery");
+        navigate("gallery");
       }
       return records;
     },
-    [transact],
+    [navigate, transact],
   );
 
   const handleFold = useCallback(
@@ -268,7 +306,7 @@ export default function App() {
         networkId={networkId}
         wallet={wallet}
         busy={busy}
-        onNavigate={setView}
+        onNavigate={navigate}
         onToggleTheme={() => setTheme((current) => (current === "dark" ? "light" : "dark"))}
         onNetworkChange={handleNetworkChange}
         onConnect={() => void handleConnect()}
@@ -299,10 +337,10 @@ export default function App() {
             status={data.status}
             network={data.network}
             player={player}
-            onNavigate={setView}
+            onNavigate={navigate}
             onOpenKami={(id) => {
               setSelectedId(id);
-              setView("gallery");
+              navigate("gallery");
             }}
           />
         ) : null}
@@ -321,7 +359,7 @@ export default function App() {
             onSelect={(id) => setSelectedId(id)}
             onTip={handleTip}
             onRefresh={data.refresh}
-            onNavigate={setView}
+            onNavigate={navigate}
             onUsePreview={() => handleNetworkChange("preview")}
           />
         ) : null}
@@ -333,7 +371,7 @@ export default function App() {
             busy={busy}
             network={data.network}
             onMint={handleMint}
-            onNavigate={setView}
+            onNavigate={navigate}
             onNotice={setNotice}
             onConnect={() => void handleConnect()}
           />
@@ -347,7 +385,7 @@ export default function App() {
             busy={busy}
             network={data.network}
             onFold={handleFold}
-            onNavigate={setView}
+            onNavigate={navigate}
             onNotice={setNotice}
             onConnect={() => void handleConnect()}
           />
@@ -357,7 +395,7 @@ export default function App() {
           <HallView
             records={data.records}
             onSelect={(id) => setSelectedId(id)}
-            onNavigate={setView}
+            onNavigate={navigate}
           />
         ) : null}
       </main>

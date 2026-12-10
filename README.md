@@ -6,7 +6,7 @@ Kami joins deterministic origami SVG and a 16-step WebAudio synthesizer in one i
 
 - `gno/p/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/kami`: pure genome, fold, integer SVG renderer, and tests.
 - `gno/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/kami`: stateful realm, JSON query helpers, native `Render` gallery, and tests.
-- `web`: React + TypeScript studio with a separate landing page plus gallery, studio, fold lab, and hall views, WebAudio, Adena transaction calls, and offline preview.
+- `web`: React + TypeScript studio — a full landing page at `/` and the app itself under `/app` (Gallery, Studio, Fold, Hall), with WebAudio, Adena transaction calls, light/dark themes, and offline preview.
 
 Kami deploys under an address namespace, which needs no username registration: the package lives at `gno.land/p/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/kami` and the realm at `gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/kami`. Only that address can publish there. If you deploy from a different account, update both `gnomod.toml` files, the realm import and render links, the test package address, and `DEFAULT_REALM_PATH` in `web/src/lib/gno.ts`. The three starter Kamis are seeded by the realm at initialization.
 
