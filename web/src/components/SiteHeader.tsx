@@ -14,7 +14,7 @@ const SECTIONS = [
   { id: "faq", label: "FAQ" },
 ];
 
-/** Marketing chrome. Never shows app navigation — this is the public site. */
+/** Marketing chrome. Never shows app navigation: this is the public site. */
 export function SiteHeader({ signedIn, onOpenApp, onSignIn, onAnchor }: SiteHeaderProps) {
   return (
     <header className="site-header">
@@ -25,7 +25,6 @@ export function SiteHeader({ signedIn, onOpenApp, onSignIn, onAnchor }: SiteHead
           </span>
           <span className="brand__text">
             <strong>Payhold</strong>
-            <small>Escrow on Gno.land</small>
           </span>
         </button>
 

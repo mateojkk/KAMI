@@ -217,7 +217,7 @@ export function JobDetail({
 
         {job.state === "DISPUTED" && isWorker ? (
           <button type="button" className="btn btn--outline btn--full" disabled={!canAct} onClick={() => onAcceptRefund(job.id)}>
-            Concede — refund poster
+            Concede and refund the poster
           </button>
         ) : null}
 
@@ -262,7 +262,7 @@ export function JobDetail({
         ) : null}
         {job.state === "RELEASED" ? (
           <p className="job-detail__note">
-            Settled — worker received {(job.workerShareBps / 100).toFixed(0)}% of the escrow.
+            Settled. The worker received {(job.workerShareBps / 100).toFixed(0)}% of the escrow.
           </p>
         ) : null}
       </div>

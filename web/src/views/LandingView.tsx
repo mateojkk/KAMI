@@ -1,7 +1,6 @@
 import { useRef } from "react";
 import { JobRow } from "../components/JobRow";
 import { formatGnot, formatInteger } from "../lib/format";
-import type { NetworkPreset } from "../lib/gno";
 import type { JobRecord, PayholdStats } from "../types/payhold";
 import type { View } from "../types/ui";
 
@@ -9,7 +8,6 @@ interface LandingViewProps {
   jobs: JobRecord[];
   stats: PayholdStats;
   height: number | null;
-  network: NetworkPreset;
   wallet: string;
   onNavigate: (view: View) => void;
   onOpenJob: (id: number) => void;
@@ -20,13 +18,13 @@ const ROLES = [
   {
     kind: "The poster",
     name: "Locks the money",
-    text: "Describes the work and escrows the full amount before anyone starts. Approves on delivery — and cannot quietly walk away from a finished job.",
+    text: "Describes the work and escrows the full amount before anyone starts. Approves on delivery, and cannot quietly walk away from a finished job.",
     art: "/img/role-poster.svg",
   },
   {
     kind: "The worker",
     name: "Delivers the proof",
-    text: "Claims an open bounty or takes an assignment, submits proof on chain, and gets paid on approval — or automatically when the poster goes silent.",
+    text: "Claims an open bounty or takes an assignment, submits proof on chain, and gets paid on approval, or automatically when the poster goes silent.",
     art: "/img/role-worker.svg",
   },
   {
@@ -53,7 +51,7 @@ const PHASES = [
   {
     phase: "Phase 02",
     title: "Deliver the proof",
-    text: "SubmitWork records the proof on chain and starts the review clock. No proof, no payout — and no argument about what was agreed.",
+    text: "SubmitWork records the proof on chain and starts the review clock. No proof, no payout, and no argument about what was agreed.",
     art: "/img/phase-deliver.svg",
   },
   {
@@ -67,11 +65,11 @@ const PHASES = [
 const FAQS = [
   {
     q: "How does escrow protect both sides?",
-    a: "The poster locks the full amount in the realm before work starts. The worker gets paid by delivering proof and getting approval — but if the poster goes silent past the review deadline, anyone can trigger auto-release to the worker. Neither side can ghost the other out of the money.",
+    a: "The poster locks the full amount in the realm before work starts. The worker gets paid by delivering proof and getting approval. But if the poster goes silent past the review deadline, anyone can trigger auto-release to the worker. Neither side can ghost the other out of the money.",
   },
   {
     q: "What if the work is bad?",
-    a: "The poster rejects and the job enters dispute. The worker can concede a full refund, or the arbiter resolves it with a percentage split — so partial delivery still gets partial pay.",
+    a: "The poster rejects and the job enters dispute. The worker can concede a full refund, or the arbiter resolves it with a percentage split, so partial delivery still gets partial pay.",
   },
   {
     q: "What if nobody delivers?",
@@ -83,7 +81,7 @@ const FAQS = [
   },
 ] as const;
 
-export function LandingView({ jobs, stats, height, network, wallet, onNavigate, onOpenJob, onConnect }: LandingViewProps) {
+export function LandingView({ jobs, stats, height, wallet, onNavigate, onOpenJob, onConnect }: LandingViewProps) {
   const open = jobs.filter((job) => job.state === "OPEN").slice(0, 3);
   const preview = open.length > 0 ? open : jobs.slice(0, 3);
   const track = useRef<HTMLDivElement>(null);
@@ -99,16 +97,6 @@ export function LandingView({ jobs, stats, height, network, wallet, onNavigate, 
   return (
     <>
       <section className="lp-hero">
-        <button
-          type="button"
-          className="lp-pill"
-          onClick={() => onNavigate("board")}
-          aria-label="Live on Onyx — open the board"
-        >
-          <span className="lp-pill__dot" aria-hidden="true" />
-          Live on {network.chainId} · {formatGnot(stats.heldUgnot)} held in escrow
-        </button>
-
         <aside className="lp-annot" aria-hidden="true">
           <span>no trust required</span>
           <svg viewBox="0 0 60 80">
@@ -132,7 +120,7 @@ export function LandingView({ jobs, stats, height, network, wallet, onNavigate, 
 
         <p className="lp-hero__sub">
           Payhold locks the money in escrow before work starts. Deliver proof, get approved,
-          get paid — or let the deadline release it automatically.
+          get paid, or let the deadline release it automatically.
         </p>
 
         <div className="lp-hero__actions">
@@ -148,15 +136,11 @@ export function LandingView({ jobs, stats, height, network, wallet, onNavigate, 
           </button>
         </div>
 
-        <p className="lp-hero__micro">Escrow on chain · Auto-release on deadline · Arbiter splits disputes</p>
       </section>
 
       <section className="lp-plate" aria-label="Payhold, in one plate">
-        <img src="/img/hero.svg" alt="An engraved still life: stacked paper, a sealed envelope and an olive branch beside a sage disc." />
+        <img src="/img/hero.svg" alt="An engraved still life: stacked paper, a sealed envelope and a branch beside a grey disc." />
         <div className="lp-plate__overlay">
-          <span className="lp-plate__label">
-            {network.chainId} · {formatGnot(stats.heldUgnot)} held right now
-          </span>
           <p className="lp-plate__title">Real money, held by the realm.</p>
         </div>
       </section>
@@ -221,25 +205,13 @@ export function LandingView({ jobs, stats, height, network, wallet, onNavigate, 
               Live on the board
             </h2>
           </div>
-          <span className="lp-board__hint">
-            {formatInteger(stats.totalJobs)} jobs · {formatGnot(stats.totalReleasedUgnot)} released to workers
-          </span>
         </div>
         <div className="lp-mock">
-          <div className="lp-mock__bar">
-            <span className="lp-mock__dots" aria-hidden="true">
-              <i />
-              <i />
-              <i />
-            </span>
-            <span className="lp-mock__url">payhold / app</span>
-            <span className="lp-mock__live">{formatGnot(stats.heldUgnot)} held</span>
-          </div>
           <div className="lp-mock__rows">
             {preview.map((job) => (
               <JobRow key={job.id} job={job} height={height} onSelect={onOpenJob} />
             ))}
-            {preview.length === 0 ? <p className="lp-mock__empty">No jobs yet — post the first one.</p> : null}
+            {preview.length === 0 ? <p className="lp-mock__empty">No jobs yet. Post the first one.</p> : null}
           </div>
         </div>
       </section>
@@ -306,7 +278,7 @@ export function LandingView({ jobs, stats, height, network, wallet, onNavigate, 
         <h2 id="lp-cta-title">
           Ready to <em>settle</em> honestly?
         </h2>
-        <p>First job takes a minute: describe the work, lock the amount, pick a worker — or bounty it to anyone on the board.</p>
+        <p>First job takes a minute: describe the work, lock the amount, pick a worker, or bounty it to anyone on the board.</p>
         <div className="landing-cta__actions">
           <button type="button" className="btn btn--primary" onClick={() => onNavigate("create")}>
             Post a job

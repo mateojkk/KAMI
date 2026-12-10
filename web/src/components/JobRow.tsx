@@ -45,7 +45,7 @@ export function JobRow({ job, selected = false, height, onSelect }: JobRowProps)
           <small>#{job.id}</small>
         </span>
         <span className="job-row__meta">
-          {job.poster ? shortenAddress(job.poster) : "—"} →{" "}
+          {job.poster ? shortenAddress(job.poster) : "unknown"} →{" "}
           {job.worker ? shortenAddress(job.worker) : "anyone"}
         </span>
       </span>

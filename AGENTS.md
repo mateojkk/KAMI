@@ -5,8 +5,8 @@ Funds are locked in the realm at `CreateJob`, released on poster approval or
 review-deadline auto-release, refunded on submit-deadline expiry, and split by an
 arbiter on dispute. Deadlines are block heights. It ships as two parts:
 
-- `gno/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/payhold/v1` — stateful realm: escrow lifecycle, JSON queries, native gnoweb board, tests.
-- `web` — React + TypeScript app: public site at `/`, authenticated console under `/app` (Board, New job, For agents, Top workers), Adena sessions, light/dark themes, offline preview.
+- `gno/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/payhold/v1`: stateful realm with escrow lifecycle, JSON queries, native gnoweb board, tests.
+- `web`: React + TypeScript app. Public site at `/`, authenticated console under `/app` (Board, New job, For agents, Top workers), Adena sessions, light/dark themes, offline preview.
 
 Deployer namespace is the address above (Onyx rejects `lowki`). Changing it touches
 the `gnomod.toml`, render links, test package address, `scripts/deploy-payhold.sh`,
@@ -27,7 +27,7 @@ cd "$GNOROOT/examples" && GNOROOT="$GNOROOT" gno test ./gno.land/r/g1l4u9g3rvu9r
 
 Deploy: `./scripts/deploy-payhold.sh <key-name>` with `GNOKEY_PASSWORD_FILE` set
 for non-interactive signing. Onyx rejects re-adding an existing package path
-("package already exists") — immutable paths; a code fix means a fresh path.
+("package already exists"), because paths are immutable; a code fix means a fresh path.
 `.../payhold` (no version) is a dead v0 deployment whose payouts used
 `BankerTypeOriginSend` and therefore panic; the live realm is `.../payhold/v1`.
 Bump the version segment for any realm code change that has to go on-chain.
@@ -42,7 +42,7 @@ Bump the version segment for any realm code change that has to go on-chain.
   the caller address before consuming OriginSend.
 - In realm tests, switch users inline (`testing.SetRealm` + `SetOriginCaller` in the
   test body). Doing it inside helper functions loses the frame. One funded
-  `CreateJob` per test — the harness OriginSend pool is cumulative per test.
+  `CreateJob` per test; the harness OriginSend pool is cumulative per test.
 - Fake test addresses don't survive `address.String()` round-trips; pass the literal
   string for worker params.
 - Job JSON is hand-written (`recordToJSON`); `ListJobsJSON` pages of 50, newest first;
@@ -65,7 +65,7 @@ Bump the version segment for any realm code change that has to go on-chain.
 - `queryEval` reads `result.response.ResponseBase.Data` (legacy `Value` fallback kept).
 - Chain height comes from ABCI `status` (`fetchChainHeight`), polled for countdowns.
 - Transactions go through Adena `/vm.m_call`; `buildGnokeyCallCmd` mirrors them for CLI/agents.
-- Offline preview (`PREVIEW_JOBS`) mirrors real seeded on-chain jobs — keep in sync manually.
+- Offline preview (`PREVIEW_JOBS`) mirrors real seeded on-chain jobs, so keep it in sync manually.
 - Style: Gno 1-tab indent, `panic("payhold: …")` for user errors.
   TS strict mode, no unused locals.
 - Design law lives in `RULES.md` (monochrome, Helvetica only, borderless/ringless,

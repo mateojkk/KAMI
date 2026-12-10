@@ -100,7 +100,7 @@ export function CreateView({ wallet, busy, network, onCreate, onNavigate, onNoti
   });
 
   const blockers = [
-    readOnly ? "Offline preview is read-only — switch to Onyx to post." : null,
+    readOnly ? "Offline preview is read-only. Switch to Onyx to post." : null,
     !readOnly && wallet === "" ? "Connect Adena to escrow the amount." : null,
     title.trim() === "" ? "Give the job a title." : titleError,
     descError,
@@ -170,7 +170,7 @@ export function CreateView({ wallet, busy, network, onCreate, onNavigate, onNoti
                   </button>
                 ))}
               </div>
-              <span className="field__hint">Blocks are chain height — no work by then refunds you.</span>
+              <span className="field__hint">Blocks are chain height: no work by then refunds you.</span>
             </div>
             <label className="field">
               <span className="field__label">REVIEW WINDOW <small>BLOCKS</small></span>
@@ -201,7 +201,7 @@ export function CreateView({ wallet, busy, network, onCreate, onNavigate, onNoti
         <aside className="panel create-summary" aria-label="Escrow summary">
           <span className="section-heading__index">HOW THE MONEY MOVES</span>
           <ol className="create-summary__steps">
-            <li><b>Now:</b> {amountUgnot !== null ? formatGnot(amountUgnot) : "—"} leaves your wallet into the realm escrow.</li>
+            <li><b>Now:</b> {amountUgnot !== null ? formatGnot(amountUgnot) : "the amount"} leaves your wallet into the realm escrow.</li>
             <li><b>On proof:</b> the worker submits. Your review clock starts ({reviewBlocks.toLocaleString()} blocks).</li>
             <li><b>On approval:</b> full amount to the worker. <b>On silence:</b> auto-release. <b>On no delivery:</b> full refund after {submitBlocks.toLocaleString()} blocks.</li>
           </ol>

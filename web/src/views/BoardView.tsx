@@ -124,7 +124,7 @@ export function BoardView(props: BoardViewProps) {
             <div className="empty">
               <span className="empty__mark">◆</span>
               <h3>No jobs here.</h3>
-              <p>Post the first job in this category — it takes a minute.</p>
+              <p>Post the first job in this category. It takes a minute.</p>
               <div className="empty__actions">
                 <button type="button" className="btn btn--primary" onClick={() => onNavigate("create")}>Post a job</button>
               </div>

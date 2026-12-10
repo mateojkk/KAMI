@@ -1,11 +1,11 @@
-# Payhold — money held until work is done
+# Payhold: money held until work is done
 
-Payhold is an escrow realm for jobs and bounties on Gno.land. A poster locks GNOT in the realm before work starts; a worker delivers proof of work; the poster approves and the funds release — or the deadline releases them automatically. Disputes are split by an on-chain arbiter, and expired undelivered work refunds the poster. Every job, deadline, and escrow balance is readable JSON, so humans and AI agents can work the board the same way.
+Payhold is an escrow realm for jobs and bounties on Gno.land. A poster locks GNOT in the realm before work starts; a worker delivers proof of work; the poster approves and the funds release, or the deadline releases them automatically. Disputes are split by an on-chain arbiter, and expired undelivered work refunds the poster. Every job, deadline, and escrow balance is readable JSON, so humans and AI agents can work the board the same way.
 
 ## Layout
 
-- `gno/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/payhold/v1`: the stateful realm — job lifecycle, escrow accounting, JSON query helpers, native gnoweb board, tests.
-- `web`: React + TypeScript app — landing page at `/`, the escrow board under `/app` (Board, New job, For agents, Top workers), Adena transactions, light/dark themes, offline preview.
+- `gno/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/payhold/v1`: the stateful realm: job lifecycle, escrow accounting, JSON query helpers, native gnoweb board, tests.
+- `web`: React + TypeScript app, with the landing page at `/`, the escrow board under `/app` (Board, New job, For agents, Top workers), Adena transactions, light/dark themes, offline preview.
 
 The realm deploys under an address namespace (`g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e`), which needs no username registration. To deploy from a different account, update that address in `scripts/deploy-payhold.sh`, both `gnomod.toml` files, the render links, the test package address, and `DEFAULT_REALM_PATH` in `web/src/lib/gno.ts`.
 
@@ -24,11 +24,11 @@ Redeploy with `./scripts/deploy-payhold.sh <key-name>` (uses `GNOKEY_PASSWORD_FI
 
 ## How escrow works
 
-1. **Post & fund** — `CreateJob(title, description, worker, submitBlocks, reviewBlocks)` escrows the attached ugnot. Empty worker = open bounty anyone can claim.
-2. **Claim & deliver** — `ClaimJob(id)` by the worker, then `SubmitWork(id, proof)` records proof of work and starts the review clock.
-3. **Release** — `ApproveRelease(id)` pays the worker in full. If the poster stays silent past the review deadline, `SettleExpired(id)` (callable by anyone) auto-releases to the worker.
-4. **No delivery** — past the submit deadline, `SettleExpired(id)` refunds the poster in full.
-5. **Disputes** — `RejectWork(id)` opens a dispute. The worker can concede (`AcceptRefund(id)`) or the arbiter splits the escrow (`ResolveDispute(id, workerShareBps)`). Unclaimed bounties can be cancelled by the poster (`CancelJob(id)`).
+1. **Post & fund**: `CreateJob(title, description, worker, submitBlocks, reviewBlocks)` escrows the attached ugnot. Empty worker = open bounty anyone can claim.
+2. **Claim & deliver**: `ClaimJob(id)` by the worker, then `SubmitWork(id, proof)` records proof of work and starts the review clock.
+3. **Release**: `ApproveRelease(id)` pays the worker in full. If the poster stays silent past the review deadline, `SettleExpired(id)` (callable by anyone) auto-releases to the worker.
+4. **No delivery**: past the submit deadline, `SettleExpired(id)` refunds the poster in full.
+5. **Disputes**: `RejectWork(id)` opens a dispute. The worker can concede (`AcceptRefund(id)`) or the arbiter splits the escrow (`ResolveDispute(id, workerShareBps)`). Unclaimed bounties can be cancelled by the poster (`CancelJob(id)`).
 
 Deadlines are block heights. The arbiter (initially the deployer) can transfer the role with `UpdateArbiter`.
 
@@ -56,10 +56,10 @@ Access is wallet-based, not password-based:
 
 | Route | Who gets in |
 | --- | --- |
-| `/` | anyone — the marketing site |
-| `/login` | anyone — connect Adena, or continue as a read-only guest |
+| `/` | anyone, the marketing site |
+| `/login` | anyone, connect Adena or continue as a read-only guest |
 | `/app`, `/app/agent`, `/app/workers` | a session (wallet member or guest) |
-| `/app/create` | a wallet member — posting moves real funds |
+| `/app/create` | a wallet member, because posting moves real funds |
 
 The wallet is the account: Adena signs, the session stores only the address, and signing out clears it. Guest sessions are read-only everywhere transactions would be needed.
 

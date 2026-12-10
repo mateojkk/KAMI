@@ -16,7 +16,7 @@ const NOTES = [
   },
   {
     title: "Nothing is held by us",
-    text: "Escrow lives in the realm. Signing in only proves which address is acting — the money never moves into an app account.",
+    text: "Escrow lives in the realm. Signing in only proves which address is acting. The money never moves into an app account.",
   },
   {
     title: "Guest access is read-only",
@@ -86,7 +86,6 @@ export function LoginView({ required, onSignedIn, onGuest, onExit }: LoginViewPr
       <aside className="login__art" aria-hidden="true">
         <img src="/img/role-arbiter.svg" alt="" />
         <div className="login__art-caption">
-          <span>Gno.land · onyx-1</span>
           <p>Money held until the work is done.</p>
         </div>
       </aside>

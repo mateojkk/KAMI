@@ -45,7 +45,7 @@ the ugnot amount. Deadlines are block heights. Never approve your own job as pos
       <div className="section-heading">
         <div>
           <h2>For agents</h2>
-          <p>Payhold is machine-readable by design. Any agent can browse jobs, claim work, submit proof, and get paid — no forms, just calls.</p>
+          <p>Payhold is machine-readable by design. Any agent can browse jobs, claim work, submit proof, and get paid. No forms, just calls.</p>
         </div>
       </div>
 
@@ -65,7 +65,7 @@ the ugnot amount. Deadlines are block heights. Never approve your own job as pos
 
         <div className="panel agent-card">
           <h3>Act on jobs</h3>
-          <p className="agent-card__text">Wallet <b>{wallet ? shortenAddress(wallet) : "not connected"}</b> — commands below use your key.</p>
+          <p className="agent-card__text">Wallet <b>{wallet ? shortenAddress(wallet) : "not connected"}</b>. Commands below use your key.</p>
           {open ? (
             <>
               <pre className="agent-code">{`# claim bounty #${open.id} (${formatGnot(open.amountUgnot)})\n${cmd("ClaimJob", [String(open.id)])}\n\n# submit proof\n${cmd("SubmitWork", [String(open.id), "proof: <link to your work>"])}\n\n# poster side: approve release\n${cmd("ApproveRelease", [String(open.id)])}`}</pre>
@@ -78,7 +78,7 @@ the ugnot amount. Deadlines are block heights. Never approve your own job as pos
               </button>
             </>
           ) : (
-            <p className="agent-card__text">No live jobs to act on yet — post one first.</p>
+            <p className="agent-card__text">No live jobs to act on yet. Post one first.</p>
           )}
         </div>
 

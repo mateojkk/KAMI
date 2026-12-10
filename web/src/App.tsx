@@ -254,7 +254,7 @@ function Shell() {
   const gnowebUrl = network.gnowebUrl || getNetwork("onyx").gnowebUrl;
   const refreshedAt = data.updatedAt
     ? new Date(data.updatedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
-    : "—";
+    : "not synced";
 
   if (!auth.ready) {
     return (
@@ -349,7 +349,6 @@ function Shell() {
               jobs={jobs}
               stats={stats}
               height={data.height}
-              network={network}
               wallet={wallet}
               onNavigate={navigate}
               onOpenJob={openJob}
@@ -411,7 +410,6 @@ function Shell() {
             </span>
             <div>
               <strong>Payhold</strong>
-              <small>Money held until work is done</small>
             </div>
           </div>
           <nav className="site-footer__links" aria-label="Project links">
@@ -428,7 +426,7 @@ function Shell() {
               Sign in
             </button>
           </nav>
-          <span className="site-footer__meta">Escrow · Deadlines · Disputes — on Gno.land</span>
+          <span className="site-footer__meta">Escrow · Deadlines · Disputes · Gno.land</span>
         </footer>
       ) : null}
     </div>
