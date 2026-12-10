@@ -68,3 +68,6 @@ Bump the version segment for any realm code change that has to go on-chain.
 - Offline preview (`PREVIEW_JOBS`) mirrors real seeded on-chain jobs — keep in sync manually.
 - Style: Gno 1-tab indent, `panic("payhold: …")` for user errors.
   TS strict mode, no unused locals.
+- Design law lives in `RULES.md` (monochrome, Helvetica only, borderless/ringless,
+  greyscale plates). Check light + dark + mobile by screenshot before calling a
+  UI change done.
