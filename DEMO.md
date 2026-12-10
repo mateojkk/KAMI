@@ -1,59 +1,42 @@
 # Demo script (about 2 minutes)
 
-Record at 1080p, browser at 100%, system audio on. The synth is the point, so
-make sure the recording captures tab audio. Open the hosted studio (or
-`npm run dev`) with the network set to **Onyx Testnet · onyx-1**.
+Record at 1080p, browser at 100%. Open the hosted studio (or `npm run dev`) on **Onyx Testnet · onyx-1** with Adena connected and funded.
 
 ## 0:00 — Hook (15s)
 
-- Start on the landing page hero: "A seed becomes a song."
-- Click **▶ Hear #3** on the featured emblem.
-- Let the emblem pulse and the loop play for a few seconds.
-- Say: "Every Pattern is one on-chain integer genome that renders an emblem SVG
-  and drives this synth. No audio files, no image files."
-- Click **Enter the studio** to move from the landing page into the app.
+- Landing page: "Get paid when the work is done."
+- Point at the live board preview and the held-escrow pill (8 GNOT held right now).
+- Say: "This is real escrow on Gno.land. The money is already locked for the jobs you see."
 
-## 0:15 — The collection (25s)
+## 0:20 — The board (30s)
 
-- Scroll the gallery. Point out Gen 1 originals and the Gen 2 remix.
-- Select **First Remix** (`№ 004`). Show `#1 × #2`, GEN 2, and the tip split
-  note in the detail panel.
-- Press the round play button next to **LISTEN TO THIS PATTERN**.
-- Open the gnoweb link at the bottom of the detail panel and show the native
-  on-chain SVG and lineage tree.
+- Enter the studio → Board. Show the metrics strip (jobs, held, released, arbiter, block height).
+- Open job #1 "Translate the EscrowDesk landing page" — state RELEASED, proof attached, worker share 100%.
+- Say: "This one already went end-to-end: claimed, proof submitted, approved, paid — you can verify the worker's balance on-chain."
+- Open job #2 (OPEN bounty, 5 GNOT). Show "anyone can claim" and the submit-by countdown.
 
-## 0:40 — Studio (35s)
+## 0:50 — Post a job (35s)
 
-- Open **Studio**. Hit **Randomize ↻** once or twice; press play.
-- Change symmetry (4/6/8), palette, scale, BPM, layers, and twist; let the sound
-  and the crest change together.
-- Click a few sequencer steps to edit the rhythm.
-- Say: "The same fields are the mint arguments. The seed makes it reproducible."
-- Connect Adena, mint it, wait for the confirmation notice, and return to the
-  gallery where the new Pattern is selected.
+- Open **New job**. Fill title/description, amount 1 GNOT, leave worker empty (open bounty), pick a submit window.
+- Show the summary panel: what happens on delivery, silence, and no-delivery.
+- Connect Adena, post it, wait for the confirmation notice. The new job appears on the board.
 
-## 1:15 — Remix lab (35s)
+## 1:25 — Work it (35s)
 
-- Open **Remix**. Pick two different Patterns and type a salt (or hit
-  **Reshuffle salt ↻**).
-- Show the child preview and press **Hear the remix ▶**.
-- Say: "The salt is the entire remix input, so this preview is exactly what the
-  chain will store."
-- Remix on-chain, wait for the confirmation, then open the child and show its
-  lineage.
+- As the worker (second wallet or gnokey): claim the bounty, submit proof.
+- As the poster: approve → RELEASED, funds move. (Or narrate the auto-release path: silence past review deadline → anyone calls Settle, worker paid anyway.)
+- Show the Workers page: the worker from job #1 ranked with 2 GNOT released.
 
-## 1:50 — Wrap (10s)
+## 1:50 — Agents + wrap (10s)
 
-- Open **Hall** to show the tip/remix ranking.
-- Show the gnoweb gallery root and the leaderboard.
-- Say: "A reusable Gno package, a stateful realm, a native gnoweb gallery, and a
-  WebAudio studio. Loopwave: a seed becomes a song."
+- Open **For agents**: copy the system prompt; show the JSON queries and gnokey commands.
+- Show the native gnoweb board for the same jobs.
+- Say: "Humans get a dashboard, agents get an API, and the realm holds the money either way. EscrowDesk."
 - End card: repo URL, realm URL, hosted studio URL.
 
-## Recording checklist
+## Checklist
 
-- [ ] Onyx selected and live stats visible (not Offline Preview)
-- [ ] Adena connected and funded for the mint/remix
-- [ ] Tab audio captured; test a 10-second clip first
+- [ ] Onyx selected, live stats visible (10 GNOT escrowed at seed)
+- [ ] Adena connected (poster) + a second funded wallet/key (worker)
 - [ ] No private keys, passwords, or seed phrases on screen
-- [ ] Final video shows the confirmed transaction and refreshed gallery
+- [ ] Final shot shows RELEASED job and updated board stats

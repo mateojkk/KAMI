@@ -1,76 +1,63 @@
-# Loopwave — A seed becomes a song
+# EscrowDesk — money held until work is done
 
-Loopwave turns one integer seed into a playable 16-step loop and its emblem artwork. The Gno package is reusable by other realms; the realm mints, remixes, and tips patterns, renders a native gnoweb gallery, and tracks parent lineage; the React studio edits, previews, and plays each genome.
+EscrowDesk is an escrow realm for jobs and bounties on Gno.land. A poster locks GNOT in the realm before work starts; a worker delivers proof of work; the poster approves and the funds release — or the deadline releases them automatically. Disputes are split by an on-chain arbiter, and expired undelivered work refunds the poster. Every job, deadline, and escrow balance is readable JSON, so humans and AI agents can work the board the same way.
 
 ## Layout
 
-- `gno/p/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/loopwave`: pure genome, remix math, integer emblem renderer, and tests.
-- `gno/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/loopwave`: stateful realm, JSON query helpers, native `Render` gallery, and tests.
-- `web`: React + TypeScript studio — a full landing page at `/` and the app itself under `/app` (Gallery, Studio, Remix, Hall), with WebAudio, Adena transaction calls, light/dark themes, and offline preview.
+- `gno/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/escrowdesk`: the stateful realm — job lifecycle, escrow accounting, JSON query helpers, native gnoweb board, tests.
+- `web`: React + TypeScript app — landing page at `/`, the escrow board under `/app` (Board, New job, For agents, Top workers), Adena transactions, light/dark themes, offline preview.
 
-Loopwave deploys under an address namespace, which needs no username registration: the package lives at `gno.land/p/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/loopwave` and the realm at `gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/loopwave`. Only that address can publish there. If you deploy from a different account, update both `gnomod.toml` files, the realm import and render links, the test package address, and `DEFAULT_REALM_PATH` in `web/src/lib/gno.ts`. The three starter patterns are seeded by the realm at initialization.
+The realm deploys under an address namespace (`g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e`), which needs no username registration. To deploy from a different account, update that address in `scripts/deploy-escrowdesk.sh`, both `gnomod.toml` files, the render links, the test package address, and `DEFAULT_REALM_PATH` in `web/src/lib/gno.ts`.
 
 ## Live on Onyx
 
-Loopwave is deployed on the Gno.land Onyx testnet:
+- Native board (gnoweb): https://onyx.testnets.gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/escrowdesk
+- Realm: `gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/escrowdesk`
 
-- Gallery (gnoweb): https://onyx.testnets.gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/loopwave
-- Realm: `gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/loopwave`
-- Package: `gno.land/p/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/loopwave`
+At deployment, three bounties were escrowed with real funds (10 GNOT total). Job #1 was then claimed, submitted, and released end-to-end by a fresh worker key, so the board shows the full lifecycle live: one RELEASED job and two OPEN bounties anyone can claim.
 
-The gallery renders the latest patterns, generation seals, lineage, and the leaderboard directly on-chain. The studio connects to the same realm by default and falls back to Offline Preview when selected.
+Redeploy with `./scripts/deploy-escrowdesk.sh <key-name>` (uses `GNOKEY_PASSWORD_FILE` for non-interactive signing when set).
 
-The browser is an exact mirror of the chain, checked against live `onyx-1` state:
+## How escrow works
 
-- `remixPatches(#1, #2, 4701)` reproduces pattern #4 (`First Remix`) field for field, including the 64-bit child seed.
-- `buildEmblemGeometry` reproduces the on-chain waveform SVG of pattern #1 bar for bar (48 bars, 16 step dots).
-- The three Offline Preview records match on-chain genesis records #1–#3.
+1. **Post & fund** — `CreateJob(title, description, worker, submitBlocks, reviewBlocks)` escrows the attached ugnot. Empty worker = open bounty anyone can claim.
+2. **Claim & deliver** — `ClaimJob(id)` by the worker, then `SubmitWork(id, proof)` records proof of work and starts the review clock.
+3. **Release** — `ApproveRelease(id)` pays the worker in full. If the poster stays silent past the review deadline, `SettleExpired(id)` (callable by anyone) auto-releases to the worker.
+4. **No delivery** — past the submit deadline, `SettleExpired(id)` refunds the poster in full.
+5. **Disputes** — `RejectWork(id)` opens a dispute. The worker can concede (`AcceptRefund(id)`) or the arbiter splits the escrow (`ResolveDispute(id, workerShareBps)`). Unclaimed bounties can be cancelled by the poster (`CancelJob(id)`).
 
-To redeploy from a different account, run `./scripts/deploy-onyx.sh <key-name>` after updating the address in the script and in the files listed above.
+Deadlines are block heights. The arbiter (initially the deployer) can transfer the role with `UpdateArbiter`.
 
-## Host the studio
+## Contract calls
 
-The repo ships `vercel.json` both at the repo root and in `web/`, so the import
-works with either project layout:
+- `CreateJob`, `ClaimJob`, `SubmitWork`, `ApproveRelease`, `RejectWork`, `AcceptRefund`, `ResolveDispute`, `SettleExpired`, `CancelJob`, `UpdateArbiter`
+- Queries: `Count()`, `GetArbiter()`, `GetJobJSON(id)`, `ListJobsJSON(offset, limit)` (newest first, max 50/page), `GetStatsJSON()`
+- Native gnoweb routes: board (`""`), job detail (`j/<id>`), top workers (`workers`)
+- Events: `JobCreated`, `JobClaimed`, `JobSubmitted`, `JobReleased`, `JobDisputed`, `JobRefunded`, `JobResolved`, `JobExpired`, `JobAutoReleased`, `JobCancelled`
 
-- **Root Directory = `web`** (simplest): install `npm ci`, build `npm run build`,
-  output `dist`.
-- **Root Directory = repo root**: the root config installs and builds `web/`,
-  then publishes `dist`.
-
-No environment variables are required. After import, every push to `main`
-redeploys automatically.
+Titles are trimmed, 1–48 bytes; descriptions and proof up to 240 bytes; markup/control characters are rejected.
 
 ## Run the studio
 
 ```sh
 cd web
 npm ci
-npm run dev
+npm run dev   # http://127.0.0.1:5173
+npm run build
 ```
 
-Open the Vite URL. The studio loads the live Onyx realm by default. Select Offline Preview for the three bundled sample patterns without a node or wallet, or Local gnodev after starting a local realm. Adena is needed for mint, remix, and tip transactions. Audio starts after pressing Play, as browsers require a user gesture.
+The app loads the live Onyx realm by default (landing `/`, app `/app`). Switch the network picker to Offline Preview for a read-only snapshot of the seeded jobs. Adena is required for transactions; audio-free, wallet-optional browsing works everywhere else.
 
 ## Run Gno tests
 
-Use a Gno v1.8.1 source checkout as `GNOROOT`. The Gno CLI resolves standard packages from that checkout's examples workspace. With the checkout at `/path/to/gno`:
+Use a Gno v1.8.1 source checkout as `GNOROOT` and copy the realm into its examples workspace (see `AGENTS.md`), then:
 
 ```sh
-mkdir -p /path/to/gno/examples/gno.land/p/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/loopwave /path/to/gno/examples/gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/loopwave
-cp gno/p/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/loopwave/* /path/to/gno/examples/gno.land/p/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/loopwave/
-cp gno/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/loopwave/* /path/to/gno/examples/gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/loopwave/
-cd /path/to/gno/examples
-GNOROOT=/path/to/gno gno test ./gno.land/p/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/loopwave ./gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/loopwave
+GNOROOT="$GNOROOT" gno test ./gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/escrowdesk
 ```
 
-For local development, run `GNOROOT=/path/to/gno gnodev local -root /path/to/gno` from this repository's `gno` directory. Local RPC defaults to `127.0.0.1:26657` and gnoweb to `127.0.0.1:8888`.
+Tests cover the full lifecycle with real coin movements: approve-release, arbiter split (40/60), review-deadline auto-release, submit-deadline expiry refund, and open-bounty claiming.
 
-## Contract calls
+## Host the studio
 
-- `MintPatch(title, symmetry, palette, scale, wave, bpm, layers, twist, leadMask, bassMask, seed)` mints an original.
-- `MintRandom(title, salt)` derives an original from a salt and current chain state.
-- `RemixPatterns(idA, idB, title, salt)` creates a child. The `salt` alone drives deterministic blending, so the studio preview matches the resulting genome. Optional attached `ugnot` is divided between the two parent creators.
-- `TipPattern(id)` sends attached `ugnot` to the creator. A remixed pattern splits tips 70% to its creator and 15% to each parent creator.
-- `GetPatternJSON`, `ListPatternsJSON`, and `GetStatsJSON` support the web studio. Native gnoweb routes are the realm root, `k/<id>`, and `leaderboard`.
-
-The web app queries up to all current records in 50-item pages. Mint and remix titles are limited to 48 UTF-8 bytes.
+`vercel.json` (root and `web/`) configures the Vite build for either project root layout, with an SPA rewrite so `/app` deep links work. No environment variables required.
