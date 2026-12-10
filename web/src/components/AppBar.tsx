@@ -47,7 +47,6 @@ export function AppBar({
             <Mark size={12} />
           </span>
           <span className="appbar__name">Payhold</span>
-          <span className="appbar__badge">App</span>
         </button>
 
         <nav className="appbar__nav" aria-label="Application">

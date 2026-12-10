@@ -204,8 +204,8 @@ export function LandingView({ jobs, stats, height, network, wallet, onNavigate, 
             <article className="lp-card" key={phase.phase}>
               <div className="lp-card__frame">
                 <img src={phase.art} alt="" loading="lazy" />
-                <span className="lp-card__tag">{phase.phase}</span>
               </div>
+              <p className="lp-card__step">{phase.phase}</p>
               <h3>{phase.title}</h3>
               <p>{phase.text}</p>
             </article>
