@@ -1,19 +1,19 @@
 # AGENTS.md
 
-Seedbeat is a generative music studio: one integer seed (`Patch`) drives both an
+Loopwave is a generative music studio: one integer seed (`Patch`) drives both an
 emblem SVG and a 16-step WebAudio synth. It ships as three parts:
 
-- `gno/p/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/seedbeat` — pure Gno package: genome, remix math, integer emblem renderer, tests.
-- `gno/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/seedbeat` — stateful Gno realm: mint/remix/tip, JSON queries, native gnoweb
+- `gno/p/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/loopwave` — pure Gno package: genome, remix math, integer emblem renderer, tests.
+- `gno/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/loopwave` — stateful Gno realm: mint/remix/tip, JSON queries, native gnoweb
   gallery, tests.
 - `web` — React + TypeScript studio (Vite), WebAudio playback, Adena transactions,
   offline preview.
 
-Seedbeat deploys under the address namespace `g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e`;
+Loopwave deploys under the address namespace `g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e`;
 Onyx does not allow registering `lowki` (named namespaces must match
 `nym-[a-z]{5,13}\d{3}`). Changing the deployer touches both `gnomod.toml` files,
-the realm's import of `gno.land/p/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/seedbeat`,
-all `/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/seedbeat` links in `render.gno`, the
+the realm's import of `gno.land/p/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/loopwave`,
+all `/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/loopwave` links in `render.gno`, the
 `chain.PackageAddress` in the realm tests, and `DEFAULT_REALM_PATH` in
 `web/src/lib/gno.ts`.
 
@@ -33,11 +33,11 @@ packages from that checkout's `examples` workspace. There is no `gno` binary in 
 environment, so verify Gno changes this way:
 
 ```sh
-mkdir -p "$GNOROOT/examples/gno.land/p/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/seedbeat" "$GNOROOT/examples/gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/seedbeat"
-cp gno/p/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/seedbeat/* "$GNOROOT/examples/gno.land/p/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/seedbeat/"
-cp gno/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/seedbeat/* "$GNOROOT/examples/gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/seedbeat/"
+mkdir -p "$GNOROOT/examples/gno.land/p/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/loopwave" "$GNOROOT/examples/gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/loopwave"
+cp gno/p/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/loopwave/* "$GNOROOT/examples/gno.land/p/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/loopwave/"
+cp gno/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/loopwave/* "$GNOROOT/examples/gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/loopwave/"
 cd "$GNOROOT/examples"
-GNOROOT="$GNOROOT" gno test ./gno.land/p/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/seedbeat ./gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/seedbeat
+GNOROOT="$GNOROOT" gno test ./gno.land/p/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/loopwave ./gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/loopwave
 ```
 
 Local chain: from `gno/`, run
@@ -63,7 +63,7 @@ must equal the committed on-chain artifact, so **change both sides together**:
 | `RenderCanvas` geometry (`emblem.gno`) | `buildEmblemGeometry` (`engine/emblem.ts`) |
 | `palettes` (`emblem.gno`) | `PALETTES` (`types/pattern.ts`) |
 | `ScaleName` / `WaveName` (`genome.gno`) | `SCALES[].name` / `WAVES` (`types/pattern.ts`) |
-| `seedGenesis` (`r/.../seedbeat.gno`) | `GENESIS_PREVIEW_RECORDS` (`types/pattern.ts`) |
+| `seedGenesis` (`r/.../loopwave.gno`) | `GENESIS_PREVIEW_RECORDS` (`types/pattern.ts`) |
 | JSON field names (`recordToJSON`) | `PatternRecord` / `StudioStats` (`types/pattern.ts`) |
 
 Details that are easy to break:
@@ -81,7 +81,7 @@ Details that are easy to break:
 - `Seed` crosses boundaries as a **decimal string** in JSON and `Patch.seed`; masks
   cross as decimal numbers.
 - Update the mirror tests when changing genome behavior:
-  `gno/p/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/seedbeat/seedbeat_test.gno` covers encode/decode, validation, remix determinism,
+  `gno/p/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/loopwave/loopwave_test.gno` covers encode/decode, validation, remix determinism,
   and SVG; the web app has no test runner, so `npm run build` is the check.
 
 ## Genome bounds
@@ -114,7 +114,7 @@ oversized fields before narrowing and re-runs `Validate`.
   the web parser depends on it. `ListPatternsJSON` pages are concatenated by the web app;
   `fetchRealmGallery` issues one query per 50-record page.
 - Native `Render` routes: root (`""`), `leaderboard`, and `k/<id>`; unknown paths
-  return a Markdown fallback. Links use `/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/seedbeat:k/<id>`. Keep output
+  return a Markdown fallback. Links use `/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/loopwave:k/<id>`. Keep output
   gas-light: home shows 3 featured SVGs + 30 table rows, board 25 rows, lineage depth 8.
 - Native rendering imports `gno.land/p/nt/svg/v0`; rendering is integer-only and
   emitted as a base64 data URI through `RenderMarkdown`.

@@ -1,22 +1,22 @@
-# Seedbeat — A seed becomes a song
+# Loopwave — A seed becomes a song
 
-Seedbeat turns one integer seed into a playable 16-step loop and its emblem artwork. The Gno package is reusable by other realms; the realm mints, remixes, and tips patterns, renders a native gnoweb gallery, and tracks parent lineage; the React studio edits, previews, and plays each genome.
+Loopwave turns one integer seed into a playable 16-step loop and its emblem artwork. The Gno package is reusable by other realms; the realm mints, remixes, and tips patterns, renders a native gnoweb gallery, and tracks parent lineage; the React studio edits, previews, and plays each genome.
 
 ## Layout
 
-- `gno/p/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/seedbeat`: pure genome, remix math, integer emblem renderer, and tests.
-- `gno/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/seedbeat`: stateful realm, JSON query helpers, native `Render` gallery, and tests.
+- `gno/p/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/loopwave`: pure genome, remix math, integer emblem renderer, and tests.
+- `gno/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/loopwave`: stateful realm, JSON query helpers, native `Render` gallery, and tests.
 - `web`: React + TypeScript studio — a full landing page at `/` and the app itself under `/app` (Gallery, Studio, Remix, Hall), with WebAudio, Adena transaction calls, light/dark themes, and offline preview.
 
-Seedbeat deploys under an address namespace, which needs no username registration: the package lives at `gno.land/p/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/seedbeat` and the realm at `gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/seedbeat`. Only that address can publish there. If you deploy from a different account, update both `gnomod.toml` files, the realm import and render links, the test package address, and `DEFAULT_REALM_PATH` in `web/src/lib/gno.ts`. The three starter patterns are seeded by the realm at initialization.
+Loopwave deploys under an address namespace, which needs no username registration: the package lives at `gno.land/p/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/loopwave` and the realm at `gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/loopwave`. Only that address can publish there. If you deploy from a different account, update both `gnomod.toml` files, the realm import and render links, the test package address, and `DEFAULT_REALM_PATH` in `web/src/lib/gno.ts`. The three starter patterns are seeded by the realm at initialization.
 
 ## Live on Onyx
 
-Seedbeat is deployed on the Gno.land Onyx testnet:
+Loopwave is deployed on the Gno.land Onyx testnet:
 
-- Gallery (gnoweb): https://onyx.testnets.gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/seedbeat
-- Realm: `gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/seedbeat`
-- Package: `gno.land/p/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/seedbeat`
+- Gallery (gnoweb): https://onyx.testnets.gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/loopwave
+- Realm: `gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/loopwave`
+- Package: `gno.land/p/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/loopwave`
 
 The gallery renders the latest patterns, generation seals, lineage, and the leaderboard directly on-chain. The studio connects to the same realm by default and falls back to Offline Preview when selected.
 
@@ -56,11 +56,11 @@ Open the Vite URL. The studio loads the live Onyx realm by default. Select Offli
 Use a Gno v1.8.1 source checkout as `GNOROOT`. The Gno CLI resolves standard packages from that checkout's examples workspace. With the checkout at `/path/to/gno`:
 
 ```sh
-mkdir -p /path/to/gno/examples/gno.land/p/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/seedbeat /path/to/gno/examples/gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/seedbeat
-cp gno/p/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/seedbeat/* /path/to/gno/examples/gno.land/p/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/seedbeat/
-cp gno/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/seedbeat/* /path/to/gno/examples/gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/seedbeat/
+mkdir -p /path/to/gno/examples/gno.land/p/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/loopwave /path/to/gno/examples/gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/loopwave
+cp gno/p/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/loopwave/* /path/to/gno/examples/gno.land/p/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/loopwave/
+cp gno/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/loopwave/* /path/to/gno/examples/gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/loopwave/
 cd /path/to/gno/examples
-GNOROOT=/path/to/gno gno test ./gno.land/p/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/seedbeat ./gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/seedbeat
+GNOROOT=/path/to/gno gno test ./gno.land/p/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/loopwave ./gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/loopwave
 ```
 
 For local development, run `GNOROOT=/path/to/gno gnodev local -root /path/to/gno` from this repository's `gno` directory. Local RPC defaults to `127.0.0.1:26657` and gnoweb to `127.0.0.1:8888`.

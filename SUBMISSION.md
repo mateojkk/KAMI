@@ -1,8 +1,8 @@
-# Seedbeat — A seed becomes a song
+# Loopwave — A seed becomes a song
 
 ## Short description
 
-Seedbeat is an on-chain generative music studio. Each pattern is a single integer seed
+Loopwave is an on-chain generative music studio. Each pattern is a single integer seed
 that deterministically renders an emblem in Gno and drives a polyphonic WebAudio synth
 in the browser. Mint a pattern, play it, then remix two patterns into a child whose
 geometry, rhythm, and voice inherit traits from both parents — with full lineage and
@@ -10,12 +10,12 @@ tips routed back to the creators.
 
 ## Links
 
-- Live realm (gnoweb): https://onyx.testnets.gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/seedbeat
+- Live realm (gnoweb): https://onyx.testnets.gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/loopwave
 - Hosted studio (Vercel): _add URL after deploy_
 - Repository: https://github.com/mateojkk/KAMI
 - Demo video: _add link after recording_
-- Package: `gno.land/p/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/seedbeat`
-- Realm: `gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/seedbeat`
+- Package: `gno.land/p/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/loopwave`
+- Realm: `gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/loopwave`
 
 ## What it does
 

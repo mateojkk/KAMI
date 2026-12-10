@@ -2,7 +2,7 @@ import type { Patch } from "../types/pattern";
 import { MASK_64, splitMix64 } from "./rng";
 
 /**
- * Exact 1:1 TypeScript mirror of `seedbeat.Remix(a, b, salt)` in remix.gno.
+ * Exact 1:1 TypeScript mirror of `loopwave.Remix(a, b, salt)` in remix.gno.
  *
  * The salt is the *entire* remix input; chain height is deliberately not mixed
  * in. That is what lets the Remix preview equal the committed child.

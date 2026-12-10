@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Deploy the Seedbeat package and realm to the Gno.land Onyx testnet.
+# Deploy the Loopwave package and realm to the Gno.land Onyx testnet.
 #
 # Usage:
 #   ./scripts/deploy-onyx.sh [key-name]
@@ -18,10 +18,10 @@ GNOWEB="https://onyx.testnets.gno.land"
 KEY_NAME="${1:-kami}"
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-PKG_PATH="gno.land/p/$ADDR/seedbeat"
-REALM_PATH="gno.land/r/$ADDR/seedbeat"
-PKG_DIR="$REPO_ROOT/gno/p/$ADDR/seedbeat"
-REALM_DIR="$REPO_ROOT/gno/r/$ADDR/seedbeat"
+PKG_PATH="gno.land/p/$ADDR/loopwave"
+REALM_PATH="gno.land/r/$ADDR/loopwave"
+PKG_DIR="$REPO_ROOT/gno/p/$ADDR/loopwave"
+REALM_DIR="$REPO_ROOT/gno/r/$ADDR/loopwave"
 
 if ! command -v gnokey >/dev/null 2>&1; then
   export PATH="$HOME/.gno/bin:$PATH"
@@ -111,7 +111,7 @@ deploy "$PKG_PATH" "$PKG_DIR" 30000000
 deploy "$REALM_PATH" "$REALM_DIR" 60000000
 
 echo
-echo "Seedbeat is deployed:"
+echo "Loopwave is deployed:"
 echo "  package: $PKG_PATH"
 echo "  realm:   $REALM_PATH"
-echo "  gallery: $GNOWEB/r/$ADDR/seedbeat"
+echo "  gallery: $GNOWEB/r/$ADDR/loopwave"

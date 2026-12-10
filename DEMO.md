@@ -47,7 +47,7 @@ make sure the recording captures tab audio. Open the hosted studio (or
 - Open **Hall** to show the tip/remix ranking.
 - Show the gnoweb gallery root and the leaderboard.
 - Say: "A reusable Gno package, a stateful realm, a native gnoweb gallery, and a
-  WebAudio studio. Seedbeat: a seed becomes a song."
+  WebAudio studio. Loopwave: a seed becomes a song."
 - End card: repo URL, realm URL, hosted studio URL.
 
 ## Recording checklist

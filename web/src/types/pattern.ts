@@ -3,8 +3,8 @@ export type Symmetry = 4 | 6 | 8;
 export const SYMMETRIES: Symmetry[] = [4, 6, 8];
 
 /**
- * The complete Pattern genome. This is the TypeScript mirror of `seedbeat.Patch` in
- * gno/p/<deployer>/seedbeat/genome.gno. Keep field order and ranges identical.
+ * The complete Pattern genome. This is the TypeScript mirror of `loopwave.Patch` in
+ * gno/p/<deployer>/loopwave/genome.gno. Keep field order and ranges identical.
  */
 export interface Patch {
   symmetry: Symmetry;
@@ -55,7 +55,7 @@ export interface PaletteInfo {
   ink: string;
 }
 
-/** Exact mirror of `palettes` in gno/p/<deployer>/seedbeat/svg.gno. */
+/** Exact mirror of `palettes` in gno/p/<deployer>/loopwave/svg.gno. */
 export const PALETTES: PaletteInfo[] = [
   {
     name: "Ivory",

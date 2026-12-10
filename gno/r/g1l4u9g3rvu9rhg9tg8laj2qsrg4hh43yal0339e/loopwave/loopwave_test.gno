@@ -1,4 +1,4 @@
-package seedbeat
+package loopwave
 
 import (
 	"chain"
@@ -59,7 +59,7 @@ func TestMintAndFoldWithRoyaltySplit(cur realm, t *testing.T) {
 	}
 
 	// Carol folds #1 (alice) and #4 (bob) into #5, attaching 1001 ugnot tribute.
-	realmAddr := chain.PackageAddress("gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/seedbeat")
+	realmAddr := chain.PackageAddress("gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/loopwave")
 	foldCoins := chain.NewCoins(chain.NewCoin("ugnot", 1001))
 	testing.SetRealm(testing.NewUserRealm(carol))
 	testing.SetOriginCaller(carol)
@@ -99,7 +99,7 @@ func TestTipPatternSplitsRoyalties(cur realm, t *testing.T) {
 	idChild := RemixPatterns(cross(cur), 1, idB, "Twilight Fold", 777)
 
 	// Tipping the folded child (#5, created by carol) splits 70% carol, 15% alice, 15% bob.
-	realmAddr := chain.PackageAddress("gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/seedbeat")
+	realmAddr := chain.PackageAddress("gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/loopwave")
 	tipCoins := chain.NewCoins(chain.NewCoin("ugnot", 1000))
 	testing.SetRealm(testing.NewUserRealm(alice))
 	testing.SetOriginCaller(alice)
@@ -136,7 +136,7 @@ func TestMintRandomAndRenderRoutes(cur realm, t *testing.T) {
 	}
 
 	home := Render("")
-	if !strings.Contains(home, "Seedbeat Studio") || !strings.Contains(home, "data:image/svg+xml;base64,") {
+	if !strings.Contains(home, "Loopwave Studio") || !strings.Contains(home, "data:image/svg+xml;base64,") {
 		t.Fatalf("home render missing expected content")
 	}
 	detail := Render("k/4")

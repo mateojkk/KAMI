@@ -1,7 +1,7 @@
-// Package pattern implements the stateful Seedbeat Studio realm on Gno.land:
+// Package pattern implements the stateful Loopwave Studio realm on Gno.land:
 // minting deterministic emblem SVG + synth patches, folding parent pairs
 // into child lineages, and routing GNOT tips across parent creators.
-package seedbeat
+package loopwave
 
 import (
 	"chain"
@@ -11,7 +11,7 @@ import (
 	"strconv"
 	"strings"
 
-	"gno.land/p/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/seedbeat"
+	"gno.land/p/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/loopwave"
 	"gno.land/p/nt/avl/v0"
 	"gno.land/p/nt/ufmt/v0"
 )
@@ -32,7 +32,7 @@ type Record struct {
 	CreatedAt  int64
 	TipsUgnot  int64
 	RemixCount  uint32
-	Patch      seedbeat.Patch
+	Patch      loopwave.Patch
 }
 
 var (
@@ -54,11 +54,11 @@ func init(cur realm) {
 func seedGenesis(creator address) {
 	starters := []struct {
 		title string
-		patch seedbeat.Patch
+		patch loopwave.Patch
 	}{
 		{
 			title: "First Light",
-			patch: seedbeat.Patch{
+			patch: loopwave.Patch{
 				Symmetry:    6,
 				Palette:     0, // Ivory
 				Scale:       0, // Minor
@@ -73,7 +73,7 @@ func seedGenesis(creator address) {
 		},
 		{
 			title: "Night Pulse",
-			patch: seedbeat.Patch{
+			patch: loopwave.Patch{
 				Symmetry:    8,
 				Palette:     1, // Charcoal
 				Scale:       1, // Phrygian
@@ -88,7 +88,7 @@ func seedGenesis(creator address) {
 		},
 		{
 			title: "Golden Hour",
-			patch: seedbeat.Patch{
+			patch: loopwave.Patch{
 				Symmetry:    4,
 				Palette:     4, // Ochre
 				Scale:       2, // Yo
@@ -125,7 +125,7 @@ func MintPatch(
 ) uint64 {
 	cleanTitle := sanitizeTitle(title)
 	creator := callerAddress(cur)
-	patch := seedbeat.Patch{
+	patch := loopwave.Patch{
 		Symmetry:    symmetry,
 		Palette:     palette,
 		Scale:       scale,
@@ -155,7 +155,7 @@ func MintRandom(cur realm, title string, salt uint64) uint64 {
 	cleanTitle := sanitizeTitle(title)
 	creator := callerAddress(cur)
 	entropy := salt ^ (uint64(runtime.ChainHeight()) << 16) ^ (nextID + 1)
-	patch := seedbeat.FromSeed(entropy)
+	patch := loopwave.FromSeed(entropy)
 	rec := insertRecord(cleanTitle, creator, 0, 0, 1, patch)
 	chain.Emit("PatternMinted",
 		"id", strconv.FormatUint(rec.ID, 10),
@@ -169,7 +169,7 @@ func MintRandom(cur realm, title string, salt uint64) uint64 {
 // Any ugnot sent with the call is split 50/50 between the two parent creators.
 func RemixPatterns(cur realm, idA, idB uint64, title string, salt uint64) uint64 {
 	if idA == idB {
-		panic("seedbeat: cannot fold a Pattern with itself")
+		panic("loopwave: cannot fold a Pattern with itself")
 	}
 	parentA := mustGetRecord(idA)
 	parentB := mustGetRecord(idB)
@@ -184,7 +184,7 @@ func RemixPatterns(cur realm, idA, idB uint64, title string, salt uint64) uint64
 
 	// The caller's salt is the complete remix input, so browser previews match
 	// the committed child even when chain height changes before submission.
-	childPatch := seedbeat.Remix(parentA.Patch, parentB.Patch, salt)
+	childPatch := loopwave.Remix(parentA.Patch, parentB.Patch, salt)
 
 	parentA.RemixCount++
 	parentB.RemixCount++
@@ -225,12 +225,12 @@ func RemixPatterns(cur realm, idA, idB uint64, title string, salt uint64) uint64
 // For folded Patterns (Gen > 1), 70% goes to the creator and 15% each to ParentA and ParentB creators.
 func TipPattern(cur realm, id uint64) {
 	if !cur.Previous().IsUserCall() {
-		panic("seedbeat: TipPattern must be a direct user call")
+		panic("loopwave: TipPattern must be a direct user call")
 	}
 	rec := mustGetRecord(id)
 	sent := unsafe.OriginSend().AmountOf("ugnot")
 	if sent <= 0 {
-		panic("seedbeat: attach positive ugnot amount to tip")
+		panic("loopwave: attach positive ugnot amount to tip")
 	}
 
 	b := banker.NewBanker(banker.BankerTypeOriginSend, cur)
@@ -307,7 +307,7 @@ func GetStatsJSON() string {
 	)
 }
 
-func insertRecord(title string, creator address, parentA, parentB uint64, gen uint32, patch seedbeat.Patch) *Record {
+func insertRecord(title string, creator address, parentA, parentB uint64, gen uint32, patch loopwave.Patch) *Record {
 	nextID++
 	rec := &Record{
 		ID:         nextID,
@@ -337,7 +337,7 @@ func getRecord(id uint64) (*Record, bool) {
 func mustGetRecord(id uint64) *Record {
 	rec, ok := getRecord(id)
 	if !ok {
-		panic("seedbeat: record not found: " + strconv.FormatUint(id, 10))
+		panic("loopwave: record not found: " + strconv.FormatUint(id, 10))
 	}
 	return rec
 }
@@ -345,7 +345,7 @@ func mustGetRecord(id uint64) *Record {
 func callerAddress(cur realm) address {
 	addr := cur.Previous().Address()
 	if addr == "" {
-		panic("seedbeat: missing caller address")
+		panic("loopwave: missing caller address")
 	}
 	return addr
 }
@@ -353,15 +353,15 @@ func callerAddress(cur realm) address {
 func sanitizeTitle(raw string) string {
 	trimmed := strings.TrimSpace(raw)
 	if len(trimmed) == 0 {
-		panic("seedbeat: title cannot be empty")
+		panic("loopwave: title cannot be empty")
 	}
 	if len(trimmed) > MaxTitleLen {
-		panic("seedbeat: title exceeds 48 bytes")
+		panic("loopwave: title exceeds 48 bytes")
 	}
 	for i := 0; i < len(trimmed); i++ {
 		c := trimmed[i]
 		if c < 32 || c == '<' || c == '>' || c == '"' || c == '\\' || c == '|' || c == '[' || c == ']' {
-			panic("seedbeat: title contains disallowed characters")
+			panic("loopwave: title contains disallowed characters")
 		}
 	}
 	return trimmed

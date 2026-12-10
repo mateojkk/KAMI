@@ -1,4 +1,4 @@
-package seedbeat
+package loopwave
 
 // Fold deterministically combines two parent Patches into a child Patch.
 // Geometry, scale, tempo, and sequencer masks blend traits from both parents

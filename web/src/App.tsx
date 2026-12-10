@@ -24,7 +24,7 @@ import { HallView } from "./views/HallView";
 import type { PatternRecord, Patch } from "./types/pattern";
 import type { Theme, View } from "./types/ui";
 
-const THEME_STORAGE_KEY = "seedbeat.theme";
+const THEME_STORAGE_KEY = "loopwave.theme";
 
 function initialTheme(): Theme {
   try {
@@ -406,7 +406,7 @@ export default function App() {
             ◆
           </span>
           <div>
-            <strong>SEEDBEAT</strong>
+            <strong>LOOPWAVE</strong>
             <small>A seed becomes a song</small>
           </div>
         </div>

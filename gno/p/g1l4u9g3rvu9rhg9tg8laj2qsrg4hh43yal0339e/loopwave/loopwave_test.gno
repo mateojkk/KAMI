@@ -1,4 +1,4 @@
-package seedbeat
+package loopwave
 
 import (
 	"strings"

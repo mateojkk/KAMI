@@ -48,7 +48,7 @@ export function Header({
             ◆
           </span>
           <span className="brand__text">
-            <strong>SEEDBEAT</strong>
+            <strong>LOOPWAVE</strong>
             <small>A SEED BECOMES A SONG</small>
           </span>
         </button>

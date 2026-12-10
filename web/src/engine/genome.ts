@@ -10,7 +10,7 @@ export const MAX_TWIST = 45;
 export const MAX_TITLE_BYTES = 48;
 
 /**
- * Deterministic TypeScript mirror of `seedbeat.FromSeed` (genome.gno).
+ * Deterministic TypeScript mirror of `loopwave.FromSeed` (genome.gno).
  * The seed is masked to uint64 before the first splitMix64 call.
  */
 export function patchFromSeed(seedInput: bigint): Patch {
@@ -79,7 +79,7 @@ export function encodePatch(patch: Patch): string {
 export function decodePatch(raw: string): Patch {
   const parts = raw.trim().split(":");
   if (parts.length !== 10) {
-    throw new Error("seedbeat: expected 10 encoded patch fields");
+    throw new Error("loopwave: expected 10 encoded patch fields");
   }
 
   const [symRaw, palRaw, scaleRaw, waveRaw, bpmRaw, depthRaw, twistRaw, leadRaw, bassRaw, seedRaw] =
@@ -99,7 +99,7 @@ export function decodePatch(raw: string): Patch {
   if (
     [sym, pal, scale, wave, bpm, depth, twist, lead, bass].some((n) => !Number.isFinite(n))
   ) {
-    throw new Error("seedbeat: malformed encoded patch");
+    throw new Error("loopwave: malformed encoded patch");
   }
 
   const patch: Patch = {

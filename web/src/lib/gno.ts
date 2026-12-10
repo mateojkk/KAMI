@@ -1,6 +1,6 @@
 import type { PatternRecord, Patch, StudioStats } from "../types/pattern";
 
-export const DEFAULT_REALM_PATH = "gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/seedbeat";
+export const DEFAULT_REALM_PATH = "gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/loopwave";
 
 export type NetworkId = "local" | "onyx" | "preview";
 
@@ -232,7 +232,7 @@ export async function connectAdena(): Promise<string> {
     throw new Error("Adena Wallet not detected. Install the Adena extension to sign transactions.");
   }
 
-  const establishment = await adena.AddEstablish("Seedbeat Studio");
+  const establishment = await adena.AddEstablish("Loopwave Studio");
   if (establishment.code !== 0 && !/already|exist/i.test(establishment.message ?? "")) {
     throw new Error(establishment.message || "Adena rejected the connection request.");
   }
@@ -256,7 +256,7 @@ export async function restoreAdena(): Promise<string> {
   }
 }
 
-const WALLET_STORAGE_KEY = "seedbeat.wallet.address";
+const WALLET_STORAGE_KEY = "loopwave.wallet.address";
 
 export function readStoredWallet(): string {
   try {
@@ -311,7 +311,7 @@ export async function callRealmTx(params: {
     ],
     gasFee: 1_000_000,
     gasWanted: 10_000_000,
-    memo: params.memo ?? "Seedbeat Studio",
+    memo: params.memo ?? "Loopwave Studio",
   });
 
   if (result.code !== 0) {

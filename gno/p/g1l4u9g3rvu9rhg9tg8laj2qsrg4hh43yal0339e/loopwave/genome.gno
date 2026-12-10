@@ -1,6 +1,6 @@
 // Package pattern provides deterministic emblem SVG geometry, generative synth
 // genomes, and parent-child folding mechanics for Gno.land realms.
-package seedbeat
+package loopwave
 
 import (
 	"errors"
@@ -41,28 +41,28 @@ type Patch struct {
 // Validate checks that every Patch field is within canonical bounds.
 func (p Patch) Validate() error {
 	if p.Symmetry != 4 && p.Symmetry != 6 && p.Symmetry != 8 {
-		return errors.New("seedbeat: symmetry must be 4, 6, or 8")
+		return errors.New("loopwave: symmetry must be 4, 6, or 8")
 	}
 	if p.Palette >= PaletteCount {
-		return errors.New("seedbeat: palette out of range")
+		return errors.New("loopwave: palette out of range")
 	}
 	if p.Scale >= ScaleCount {
-		return errors.New("seedbeat: scale out of range")
+		return errors.New("loopwave: scale out of range")
 	}
 	if p.Wave >= WaveCount {
-		return errors.New("seedbeat: wave out of range")
+		return errors.New("loopwave: wave out of range")
 	}
 	if p.BPM < MinBPM || p.BPM > MaxBPM {
-		return errors.New("seedbeat: bpm out of range")
+		return errors.New("loopwave: bpm out of range")
 	}
 	if p.Layers < MinLayers || p.Layers > MaxLayers {
-		return errors.New("seedbeat: layers out of range")
+		return errors.New("loopwave: layers out of range")
 	}
 	if p.Twist < MinTwist || p.Twist > MaxTwist {
-		return errors.New("seedbeat: fold twist out of range")
+		return errors.New("loopwave: fold twist out of range")
 	}
 	if p.LeadMask == 0 && p.BassMask == 0 {
-		return errors.New("seedbeat: at least one sequencer step must be active")
+		return errors.New("loopwave: at least one sequencer step must be active")
 	}
 	return nil
 }
@@ -124,7 +124,7 @@ func (p Patch) Encode() string {
 func Decode(raw string) (Patch, error) {
 	parts := strings.Split(raw, ":")
 	if len(parts) != 10 {
-		return Patch{}, errors.New("seedbeat: expected 10 encoded patch fields")
+		return Patch{}, errors.New("loopwave: expected 10 encoded patch fields")
 	}
 	sym, err := strconv.Atoi(parts[0])
 	if err != nil {
@@ -168,7 +168,7 @@ func Decode(raw string) (Patch, error) {
 	}
 	// Reject oversized decimal fields before narrowing them into integer types.
 	if sym < 0 || sym > 255 || pal < 0 || pal > 255 || scale < 0 || scale > 255 || wave < 0 || wave > 255 || bpm < 0 || bpm > 65535 || depth < 0 || depth > 255 || twist < -32768 || twist > 32767 {
-		return Patch{}, errors.New("seedbeat: encoded patch field out of range")
+		return Patch{}, errors.New("loopwave: encoded patch field out of range")
 	}
 
 	p := Patch{
