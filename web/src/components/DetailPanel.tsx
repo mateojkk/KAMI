@@ -180,12 +180,12 @@ export function DetailPanel({
         </label>
         <p className="detail__note">
           {readOnly
-            ? "Offline Preview is read-only. Switch to Onyx to tip."
+            ? "Preview mode is read-only."
             : wallet === ""
               ? "Connect Adena to tip."
               : folded
-                ? "Folded Kamis pay 70% to the creator and 15% to each parent creator."
-                : "Originals pay 100% to the creator."}
+                ? "70% creator · 15% each parent."
+                : "100% to creator."}
         </p>
       </div>
 

@@ -21,9 +21,7 @@ export function HallView({ records, onSelect, onNavigate }: HallViewProps) {
     <section className="section">
       <div className="section-heading">
         <div>
-          <span className="section-heading__index">04 / COMMUNITY</span>
-          <h2>Hall of Folds</h2>
-          <p>Art gathers meaning when someone listens, folds, and passes it on.</p>
+          <h2>Hall</h2>
         </div>
         <div className="section-heading__actions">
           <button type="button" className="btn btn--outline" onClick={() => onNavigate("gallery")}>

@@ -19,12 +19,7 @@ export function StatStrip({ stats, networkLabel }: StatStripProps) {
       </div>
       <div className="stat-strip__item">
         <b>{formatGnot(stats.totalTipsUgnot)}</b>
-        <span>TIPPED TO CREATORS</span>
-      </div>
-      <div className="stat-strip__note">
-        A seed becomes a shape.
-        <br />
-        A shape becomes a song.
+        <span>TIPS</span>
       </div>
     </section>
   );

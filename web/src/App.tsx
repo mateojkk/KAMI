@@ -22,7 +22,19 @@ import { StudioView } from "./views/StudioView";
 import { FoldLabView } from "./views/FoldLabView";
 import { HallView } from "./views/HallView";
 import type { KamiRecord, Patch } from "./types/kami";
-import type { View } from "./types/ui";
+import type { Theme, View } from "./types/ui";
+
+const THEME_STORAGE_KEY = "kami.theme";
+
+function initialTheme(): Theme {
+  try {
+    const saved = window.localStorage.getItem(THEME_STORAGE_KEY);
+    if (saved === "dark" || saved === "light") return saved;
+  } catch {
+    // Storage unavailable; fall through to the OS preference.
+  }
+  return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+}
 
 function newestId(records: KamiRecord[]): number | null {
   if (records.length === 0) return null;
@@ -31,6 +43,7 @@ function newestId(records: KamiRecord[]): number | null {
 
 export default function App() {
   const [view, setView] = useState<View>("landing");
+  const [theme, setTheme] = useState<Theme>(initialTheme);
   const [networkId, setNetworkId] = useState<NetworkId>("onyx");
   const [wallet, setWallet] = useState("");
   const [notice, setNotice] = useState("");
@@ -55,6 +68,15 @@ export default function App() {
       setSelectedId(data.records[0]!.id);
     }
   }, [data.records, selectedId]);
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    try {
+      window.localStorage.setItem(THEME_STORAGE_KEY, theme);
+    } catch {
+      // Private mode: theme still applies for this session.
+    }
+  }, [theme]);
 
   useEffect(() => {
     stop();
@@ -242,10 +264,12 @@ export default function App() {
     <div className="app">
       <Header
         view={view}
+        theme={theme}
         networkId={networkId}
         wallet={wallet}
         busy={busy}
         onNavigate={setView}
+        onToggleTheme={() => setTheme((current) => (current === "dark" ? "light" : "dark"))}
         onNetworkChange={handleNetworkChange}
         onConnect={() => void handleConnect()}
         onDisconnect={handleDisconnect}
@@ -345,7 +369,7 @@ export default function App() {
           </span>
           <div>
             <strong>KAMI</strong>
-            <small>Folded sound &amp; art · an on-chain instrument for curious hands.</small>
+            <small>Folded sound &amp; art</small>
           </div>
         </div>
 

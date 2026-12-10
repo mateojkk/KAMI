@@ -1,13 +1,15 @@
 import { NETWORK_PRESETS, type NetworkId } from "../lib/gno";
 import { shortenAddress } from "../lib/format";
-import type { View } from "../types/ui";
+import type { Theme, View } from "../types/ui";
 
 interface HeaderProps {
   view: View;
+  theme: Theme;
   networkId: NetworkId;
   wallet: string;
   busy: boolean;
   onNavigate: (view: View) => void;
+  onToggleTheme: () => void;
   onNetworkChange: (network: NetworkId) => void;
   onConnect: () => void;
   onDisconnect: () => void;
@@ -17,16 +19,18 @@ const NAV_ITEMS: Array<{ id: View; label: string }> = [
   { id: "landing", label: "Home" },
   { id: "gallery", label: "Gallery" },
   { id: "studio", label: "Studio" },
-  { id: "fold", label: "Fold Lab" },
-  { id: "hall", label: "Hall of Folds" },
+  { id: "fold", label: "Fold" },
+  { id: "hall", label: "Hall" },
 ];
 
 export function Header({
   view,
+  theme,
   networkId,
   wallet,
   busy,
   onNavigate,
+  onToggleTheme,
   onNetworkChange,
   onConnect,
   onDisconnect,
@@ -78,6 +82,16 @@ export function Header({
               ))}
             </select>
           </label>
+
+          <button
+            type="button"
+            className="theme-toggle"
+            onClick={onToggleTheme}
+            aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+            title={theme === "dark" ? "Light mode" : "Dark mode"}
+          >
+            {theme === "dark" ? "☀ Light" : "☾ Dark"}
+          </button>
 
           <button
             type="button"

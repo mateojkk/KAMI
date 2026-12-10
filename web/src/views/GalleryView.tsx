@@ -62,9 +62,7 @@ export function GalleryView({
       <section className="section gallery-section">
         <div className="section-heading">
           <div>
-            <span className="section-heading__index">01 / COLLECTION</span>
             <h2>The gallery</h2>
-            <p>Every piece is playable. Select a crest to hear its pattern and trace its lineage.</p>
           </div>
           <div className="section-heading__actions">
             <button type="button" className="btn btn--outline" onClick={() => void onRefresh()}>

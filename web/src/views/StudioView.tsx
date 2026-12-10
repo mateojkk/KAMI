@@ -156,9 +156,7 @@ export function StudioView({
     <section className="section">
       <div className="section-heading">
         <div>
-          <span className="section-heading__index">02 / CREATE</span>
           <h2>The studio</h2>
-          <p>Set the paper, tempo, and voice. Every adjustment changes one on-chain genome.</p>
         </div>
         <div className="section-heading__actions">
           <button type="button" className="btn btn--outline" onClick={handleRandomize}>
@@ -212,10 +210,6 @@ export function StudioView({
             <span className="chip">{draft.foldTwist}° twist</span>
           </div>
 
-          <p className="studio-art__note">
-            This preview is generated from the same integer geometry as the on-chain SVG. The
-            seed, masks, and every control below are the mint arguments.
-          </p>
         </div>
 
         <div className="panel studio-controls">
@@ -410,13 +404,9 @@ export function StudioView({
             disabled={!canMint}
             onClick={() => void handleMint()}
           >
-            {busy ? "Waiting for wallet…" : "Mint this Kami on-chain ↗"}
+            {busy ? "Waiting for wallet…" : "Mint ↗"}
           </button>
 
-          <p className="tiny">
-            Minting is free apart from chain gas. The studio sends `MintPatch` with every field
-            above; the chain validates the same bounds the preview does.
-          </p>
         </div>
       </div>
     </section>

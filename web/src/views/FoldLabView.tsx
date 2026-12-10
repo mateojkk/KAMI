@@ -122,11 +122,7 @@ export function FoldLabView({
     <section className="section">
       <div className="section-heading">
         <div>
-          <span className="section-heading__index">03 / COMBINE</span>
-          <h2>Fold lab</h2>
-          <p>
-            Choose two Kamis. Their geometry, rhythm, and voice become a new, repeatable form.
-          </p>
+          <h2>Fold</h2>
         </div>
         <div className="section-heading__actions">
           <button type="button" className="btn btn--outline" onClick={handleShuffle}>
@@ -159,7 +155,7 @@ export function FoldLabView({
         />
 
         <div className="fold-child panel">
-          <span className="section-heading__index">THE NEXT GENERATION</span>
+          <span className="section-heading__index">CHILD</span>
 
           {child && palette && scale && voice ? (
             <>
@@ -290,15 +286,10 @@ export function FoldLabView({
             disabled={!canFold}
             onClick={() => void handleFold()}
           >
-            {busy ? "Waiting for wallet…" : "Fold on-chain ↗"}
+            {busy ? "Waiting for wallet…" : "Fold ↗"}
           </button>
         </div>
 
-        <p className="tiny">
-          The salt is the entire fold input, so this preview is exactly what the chain stores.
-          Optional parent tribute is supported by the realm; this studio submits a zero-tribute
-          fold. Folding records both parents and increments the generation.
-        </p>
       </div>
     </section>
   );
