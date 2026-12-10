@@ -22,6 +22,7 @@ The gallery renders the latest patterns, generation seals, lineage, and the lead
 
 The browser is an exact mirror of the chain, checked against live `onyx-1` state:
 
+- `remixPatches(#1, #2, 4701)` reproduces pattern #4 (`First Remix`) field for field, including the 64-bit child seed.
 - `buildEmblemGeometry` reproduces the on-chain SVG of pattern #1: all 48 facets, all 16 sequencer dots, palette fills, and the core.
 - The three Offline Preview records match on-chain genesis records #1–#3.
 
@@ -72,4 +73,4 @@ For local development, run `GNOROOT=/path/to/gno gnodev local -root /path/to/gno
 - `TipPattern(id)` sends attached `ugnot` to the creator. A remixed pattern splits tips 70% to its creator and 15% to each parent creator.
 - `GetPatternJSON`, `ListPatternsJSON`, and `GetStatsJSON` support the web studio. Native gnoweb routes are the realm root, `k/<id>`, and `leaderboard`.
 
-The web app queries up to all current records in 50-item pages. Mint and fold titles are limited to 48 UTF-8 bytes.
+The web app queries up to all current records in 50-item pages. Mint and remix titles are limited to 48 UTF-8 bytes.

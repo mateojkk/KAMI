@@ -76,7 +76,7 @@ export function LandingView({
         </button>
 
         <h1 className="lp-hero__title">
-          Paper has a <em>pulse.</em>
+          A seed becomes<br />a <em>song.</em>
         </h1>
         <p className="lp-hero__sub">
           Pattern mints playable emblem on Gno.land. One on-chain genome renders the artwork and
