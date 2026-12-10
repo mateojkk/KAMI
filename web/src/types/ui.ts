@@ -1,1 +1,1 @@
-export type View = "gallery" | "studio" | "fold" | "hall";
+export type View = "landing" | "gallery" | "studio" | "fold" | "hall";

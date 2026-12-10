@@ -6,11 +6,12 @@ make sure the recording captures tab audio. Open the hosted studio (or
 
 ## 0:00 — Hook (15s)
 
-- Start on the gallery hero: "Paper has a pulse."
+- Start on the landing page hero: "Paper has a pulse."
 - Click **▶ Hear #3** on the featured origami.
 - Let the origami pulse and the loop play for a few seconds.
 - Say: "Every Kami is one on-chain integer genome that renders an origami SVG
   and drives this synth. No audio files, no image files."
+- Click **Enter the studio** to move from the landing page into the app.
 
 ## 0:15 — The collection (25s)
 

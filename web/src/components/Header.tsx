@@ -14,6 +14,7 @@ interface HeaderProps {
 }
 
 const NAV_ITEMS: Array<{ id: View; label: string }> = [
+  { id: "landing", label: "Home" },
   { id: "gallery", label: "Gallery" },
   { id: "studio", label: "Studio" },
   { id: "fold", label: "Fold Lab" },
@@ -36,7 +37,7 @@ export function Header({
         <button
           type="button"
           className="brand"
-          onClick={() => onNavigate("gallery")}
+          onClick={() => onNavigate("landing")}
           aria-label="Kami home"
         >
           <span className="brand__mark" aria-hidden="true">

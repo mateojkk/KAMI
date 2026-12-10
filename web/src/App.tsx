@@ -17,6 +17,7 @@ import {
   type NetworkId,
 } from "./lib/gno";
 import { GalleryView } from "./views/GalleryView";
+import { LandingView } from "./views/LandingView";
 import { StudioView } from "./views/StudioView";
 import { FoldLabView } from "./views/FoldLabView";
 import { HallView } from "./views/HallView";
@@ -29,7 +30,7 @@ function newestId(records: KamiRecord[]): number | null {
 }
 
 export default function App() {
-  const [view, setView] = useState<View>("gallery");
+  const [view, setView] = useState<View>("landing");
   const [networkId, setNetworkId] = useState<NetworkId>("onyx");
   const [wallet, setWallet] = useState("");
   const [notice, setNotice] = useState("");
@@ -266,6 +267,21 @@ export default function App() {
             ↻
           </button>
         </div>
+
+        {view === "landing" ? (
+          <LandingView
+            records={data.records}
+            stats={data.stats}
+            status={data.status}
+            network={data.network}
+            player={player}
+            onNavigate={setView}
+            onOpenKami={(id) => {
+              setSelectedId(id);
+              setView("gallery");
+            }}
+          />
+        ) : null}
 
         {view === "gallery" ? (
           <GalleryView

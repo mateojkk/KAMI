@@ -1,17 +1,11 @@
 import { useEffect, useRef } from "react";
 import { DetailPanel } from "../components/DetailPanel";
 import { KamiCard } from "../components/KamiCard";
-import { OrigamiSvg } from "../components/OrigamiSvg";
 import { StatStrip } from "../components/StatStrip";
 import type { PlayerApi } from "../hooks/usePlayer";
 import type { DataStatus } from "../hooks/useKamiData";
-import { formatGnot, formatInteger } from "../lib/format";
 import type { NetworkPreset } from "../lib/gno";
-import {
-  GENESIS_PREVIEW_RECORDS,
-  type KamiRecord,
-  type StudioStats,
-} from "../types/kami";
+import type { KamiRecord, StudioStats } from "../types/kami";
 import type { View } from "../types/ui";
 
 interface GalleryViewProps {
@@ -47,13 +41,9 @@ export function GalleryView({
   onNavigate,
   onUsePreview,
 }: GalleryViewProps) {
-  const hero = records.find((record) => record.id === 3) ?? records[0] ?? GENESIS_PREVIEW_RECORDS[0]!;
-  const heroKey = `kami-${hero.id}`;
-  const heroPlaying = player.isPlaying(heroKey);
   const { stop } = player;
 
-  // Stop playback only when the selection actually moves to another Kamis.
-  // Watching targetKey here would also kill the hero play button.
+  // Stop playback only when the selection actually moves to another Kami.
   const previousSelectedId = useRef<number | null>(null);
   useEffect(() => {
     if (previousSelectedId.current !== null && previousSelectedId.current !== selected?.id) {
@@ -67,62 +57,9 @@ export function GalleryView({
 
   return (
     <>
-      <section className="hero">
-        <span className="hero__watermark" aria-hidden="true">
-          紙
-        </span>
-        <div className="hero__copy">
-          <p className="hero__kicker">An instrument you can fold.</p>
-          <h1 className="hero__title">
-            Paper has a <em>pulse.</em>
-          </h1>
-          <p className="hero__lede">
-            Each Kami is an origami crest and a living synth pattern, written into one integer
-            genome on Gno.land. Shape the sound. Blend two forms. Let the next fold surprise you.
-          </p>
-          <div className="hero__actions">
-            <button type="button" className="btn btn--primary" onClick={() => onNavigate("studio")}>
-              Create a Kami <span aria-hidden="true">↗</span>
-            </button>
-            <button type="button" className="btn btn--ghost" onClick={() => onNavigate("fold")}>
-              Explore the Fold Lab <span aria-hidden="true">→</span>
-            </button>
-          </div>
-          <div className="hero__meta">
-            <span>{formatInteger(stats.totalKamis)} on-chain Kamis</span>
-            <span>{formatGnot(stats.totalTipsUgnot)} tipped</span>
-            <span>{network.chainId}</span>
-          </div>
-        </div>
-
-        <div className="hero__art">
-          <OrigamiSvg
-            patch={hero.patch}
-            generation={hero.generation}
-            activeStep={heroPlaying ? player.activeStep : -1}
-            pulse={heroPlaying && player.pulse === 1}
-            size={430}
-            title={hero.title}
-          />
-          <span className="hero__stamp">
-            一折一音
-            <br />
-            ONE FOLD · ONE SOUND
-          </span>
-          <button
-            type="button"
-            className="hero__play"
-            onClick={() => player.toggle(heroKey, hero.patch)}
-            aria-label={heroPlaying ? "Stop the featured Kami" : "Play the featured Kami"}
-          >
-            {heroPlaying ? "■ Stop" : "▶ Hear #" + hero.id}
-          </button>
-        </div>
-      </section>
-
       <StatStrip stats={stats} networkLabel={network.label} />
 
-      <section className="section">
+      <section className="section gallery-section">
         <div className="section-heading">
           <div>
             <span className="section-heading__index">01 / COLLECTION</span>
