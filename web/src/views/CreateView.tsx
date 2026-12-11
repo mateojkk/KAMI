@@ -1,20 +1,10 @@
 import { useState } from "react";
-import { blocksForDuration, formatGnot, gnotToUgnot, validateJobText, validateTitle } from "../lib/format";
-import { DEFAULT_REALM_PATH, buildCreateCompetitionArgs, buildGnokeyCallCmd, type NetworkPreset } from "../lib/gno";
+import { blocksForDuration, gnotToUgnot, validateJobText, validateTitle } from "../lib/format";
+import { DEFAULT_REALM_PATH, buildGnokeyCallCmd, type NetworkPreset } from "../lib/gno";
 
 interface CreateViewProps {
   wallet: string;
-  busy: boolean;
   network: NetworkPreset;
-  onCreate: (params: {
-    title: string;
-    description: string;
-    entryBlocks: number;
-    challengeBlocks: number;
-    prizeBps: string;
-    grading: string;
-    amountUgnot: number;
-  }) => Promise<boolean>;
   onConnect: () => void;
   onNotice: (message: string) => void;
 }
@@ -48,7 +38,7 @@ const SPLITS = [
   { label: "50 · 30 · 20", value: "5000,3000,2000" },
 ] as const;
 
-export function CreateView({ wallet, busy, network, onCreate, onConnect, onNotice }: CreateViewProps) {
+export function CreateView({ wallet, network, onConnect, onNotice }: CreateViewProps) {
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [amount, setAmount] = useState("5");
@@ -56,50 +46,36 @@ export function CreateView({ wallet, busy, network, onCreate, onConnect, onNotic
   const [challengeBlocks, setChallengeBlocks] = useState(() => blocksForDuration(6 * 3600));
   const [prizeBps, setPrizeBps] = useState<string>("5000,3000,2000");
   const [grading, setGrading] = useState<string>("rubric");
-  const [formError, setFormError] = useState("");
 
   const amountUgnot = gnotToUgnot(amount);
   const titleError = title.trim() === "" ? null : validateTitle(title);
   const descError = description.trim() === "" ? null : validateJobText(description, "Description");
-  const canCreate =
+  const canCopy =
     wallet !== "" &&
-    !busy &&
     title.trim() !== "" &&
     titleError === null &&
     descError === null &&
     amountUgnot !== null;
 
-  const createArgs = buildCreateCompetitionArgs({
-    title: title.trim() || "Your bounty title",
-    description: description.trim() || "Describe the work and how entries are judged.",
-    entryBlocks,
-    challengeBlocks,
-    prizeBps,
-    grading,
-  });
+  // The agent posts, not this form: the command draws the prize from the
+  // funder budget approved in Settings (wallet = funder argument).
   const gnokeyCmd = buildGnokeyCallCmd({
     realmPath: DEFAULT_REALM_PATH,
-    func: "CreateCompetition",
-    args: createArgs,
-    chainId: network.chainId,
-    remote: network.rpcUrl,
-    sendUgnot: amountUgnot ?? 0,
-  });
-
-  async function handleCreate() {
-    if (!canCreate || amountUgnot === null) return;
-    setFormError("");
-    const ok = await onCreate({
-      title: title.trim(),
-      description: description.trim(),
-      entryBlocks,
-      challengeBlocks,
+    func: "CreateCompetitionFor",
+    args: [
+      wallet || "<your address>",
+      title.trim() || "Your bounty title",
+      description.trim() || "Describe the work and how entries are judged.",
+      String(entryBlocks),
+      String(challengeBlocks),
       prizeBps,
       grading,
-      amountUgnot,
-    });
-    if (!ok) setFormError("The wallet did not confirm. Try again.");
-  }
+      String(amountUgnot ?? 0),
+    ],
+    chainId: network.chainId,
+    remote: network.rpcUrl,
+    sendUgnot: 0,
+  });
 
   async function copy(value: string, label: string) {
     try {
@@ -111,7 +87,7 @@ export function CreateView({ wallet, busy, network, onCreate, onConnect, onNotic
   }
 
   const blockers = [
-    wallet === "" ? "Connect Adena to escrow the prize." : null,
+    wallet === "" ? "Connect Adena so your agent posts under your account." : null,
     title.trim() === "" ? "Give the bounty a title." : titleError,
     descError,
     amountUgnot === null ? "Enter a positive amount (up to 6 decimals)." : null,
@@ -212,7 +188,6 @@ export function CreateView({ wallet, busy, network, onCreate, onConnect, onNotic
             </div>
           </div>
 
-          {formError ? <p className="form-error" role="alert">{formError}</p> : null}
           {blockers.length > 0 ? (
             <ul className="blockers">{blockers.map((b) => <li key={b}>{b}</li>)}</ul>
           ) : null}
@@ -220,15 +195,10 @@ export function CreateView({ wallet, busy, network, onCreate, onConnect, onNotic
           {wallet === "" ? (
             <button type="button" className="btn btn--outline btn--full" onClick={onConnect}>Connect Adena to post</button>
           ) : null}
-          <button type="button" className="btn btn--primary btn--full" disabled={!canCreate} onClick={() => void handleCreate()}>
-            {busy ? "Waiting for wallet…" : `Escrow ${amountUgnot !== null ? formatGnot(amountUgnot) : ""} & post bounty ↗`}
+          <button type="button" className="btn btn--primary btn--full" disabled={!canCopy} onClick={() => void copy(gnokeyCmd, "Command")}>
+            Copy command for your agent
           </button>
 
-          <details className="code-details">
-            <summary>Command for agents</summary>
-            <pre>{gnokeyCmd}</pre>
-            <button type="button" className="btn btn--ghost btn--tiny" onClick={() => void copy(gnokeyCmd, "Command")}>Copy command</button>
-          </details>
         </div>
       </div>
     </section>

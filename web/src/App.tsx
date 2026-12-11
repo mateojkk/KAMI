@@ -7,7 +7,6 @@ import { AuthProvider, useAuth } from "./lib/auth";
 import { errorMessage, sleep } from "./lib/format";
 import {
   DEFAULT_REALM_PATH,
-  buildCreateCompetitionArgs,
   callRealmTx,
   getNetwork,
   gnowebRealmUrl,
@@ -187,32 +186,6 @@ function Shell() {
       }
     },
     [data, competitions, network.id, wallet],
-  );
-
-  const handleCreate = useCallback(
-    async (params: {
-      title: string;
-      description: string;
-      entryBlocks: number;
-      challengeBlocks: number;
-      prizeBps: string;
-      grading: string;
-      amountUgnot: number;
-    }): Promise<boolean> => {
-      const records = await transact(
-        "Post bounty",
-        "CreateCompetition",
-        buildCreateCompetitionArgs(params),
-        params.amountUgnot,
-      );
-      if (records && records.length > 0) {
-        setSelectedId(records[0]!.id);
-        navigate("board");
-        return true;
-      }
-      return false;
-    },
-    [transact, navigate],
   );
 
   const act = useCallback(
@@ -410,9 +383,7 @@ function Shell() {
           {view === "create" ? (
             <CreateView
               wallet={wallet}
-              busy={busy}
               network={network}
-              onCreate={handleCreate}
               onNotice={setNotice}
               onConnect={() => void connectWallet()}
             />
