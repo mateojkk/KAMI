@@ -110,6 +110,36 @@ export function blocksRemaining(deadline: number, height: number | null): string
   return `${formatInteger(diff)} blocks left`;
 }
 
+/** Estimated seconds per block on Onyx (measured 3.4-5.3s). Human display only. */
+export const SECONDS_PER_BLOCK = 4;
+
+/** Blocks needed for an approximate duration in seconds. */
+export function blocksForDuration(seconds: number): number {
+  return Math.max(1, Math.round(seconds / SECONDS_PER_BLOCK));
+}
+
+/** Familiar duration: "~11 hours", "~2 days". */
+export function formatDurationSeconds(totalSeconds: number): string {
+  const sec = Math.max(0, Math.round(totalSeconds));
+  if (sec < 90) return "1 min";
+  const minutes = Math.round(sec / 60);
+  if (minutes < 60) return `~${minutes} min`;
+  const hours = Math.round(sec / 3600);
+  if (hours < 24) return hours === 1 ? "~1 hour" : `~${hours} hours`;
+  const days = Math.round(sec / 86400);
+  return days === 1 ? "~1 day" : `~${days} days`;
+}
+
+/** Remaining-time wording for a block deadline, for human screens. */
+export function timeRemaining(deadline: number, height: number | null): string {
+  if (deadline <= 0) return "no deadline";
+  if (height === null) return "";
+  const diff = deadline - height;
+  if (diff < 0) return `${formatDurationSeconds(-diff * SECONDS_PER_BLOCK)} overdue`;
+  if (diff === 0) return "due now";
+  return `${formatDurationSeconds(diff * SECONDS_PER_BLOCK)} left`;
+}
+
 export function isOpenJobState(state: string): boolean {
   return state === "OPEN" || state === "FUNDED" || state === "SUBMITTED" || state === "DISPUTED";
 }

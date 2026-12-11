@@ -8,7 +8,7 @@ import {
   systemPrompt,
   type AgentLinkInfo,
 } from "../lib/agent";
-import { formatGnot } from "../lib/format";
+import { formatGnot, timeRemaining } from "../lib/format";
 import {
   DEFAULT_REALM_PATH,
   gnowebRealmUrl,
@@ -92,9 +92,9 @@ export function AgentView({
       : link === null
         ? "Checking link status…"
         : link.status === "active"
-          ? `Active. Expires block ${link.expiresAt?.toLocaleString()}.`
+          ? `Active · expires ${link.expiresAt ? timeRemaining(link.expiresAt, height) : "soon"}.`
           : link.status === "pending"
-            ? `Pending. Waiting for the agent to accept. Expires block ${link.expiresAt?.toLocaleString()}.`
+            ? `Pending · expires ${link.expiresAt ? timeRemaining(link.expiresAt, height) : "soon"}.`
             : link.status === "revoked"
               ? "Revoked. Link again to re-offer."
               : link.status === "expired"
@@ -200,7 +200,7 @@ export function AgentView({
                   <span className="agent-jobs__body">
                     <b>{job.title}</b>
                     <span>
-                      {formatGnot(job.amountUgnot)} · submit block {job.submitDeadline.toLocaleString()}
+                      {formatGnot(job.amountUgnot)} · submit {timeRemaining(job.submitDeadline, height) || "soon"}
                     </span>
                   </span>
                   <span className="agent-jobs__actions">

@@ -90,7 +90,6 @@ export function BoardView(props: BoardViewProps) {
         {stats.arbiter ? (
           <span>arbiter <b title={stats.arbiter}>{shortenAddress(stats.arbiter)}</b></span>
         ) : null}
-        {height !== null ? <span>block <b>{height.toLocaleString()}</b></span> : null}
       </div>
 
       <div className="board-toolbar">

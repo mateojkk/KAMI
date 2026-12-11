@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { formatGnot, gnotToUgnot, validateJobText, validateTitle } from "../lib/format";
+import { blocksForDuration, formatGnot, gnotToUgnot, validateJobText, validateTitle } from "../lib/format";
 import { DEFAULT_REALM_PATH, buildCreateJobArgs, buildGnokeyCallCmd, type NetworkPreset } from "../lib/gno";
 import type { JobRecord } from "../types/payhold";
 import type { View } from "../types/ui";
@@ -21,13 +21,21 @@ interface CreateViewProps {
   onConnect: () => void;
 }
 
-// The realm enforces deadlines in block heights (deterministic, ungameable);
-// durations are estimates at ~4s/block (measured 3.4-5.3s on Onyx).
+// People pick durations; the realm stores block heights. Values convert at
+// ~4s/block (measured 3.4-5.3s on Onyx), so the enforced window varies a
+// little with chain speed. Block counts stay in agent briefs, not the form.
 const SUBMIT_PRESETS = [
-  { label: "1,000 blocks · ~1 hr", value: 1000 },
-  { label: "10,000 blocks · ~11 hrs", value: 10000 },
-  { label: "50,000 blocks · ~2 days", value: 50000 },
-  { label: "200,000 blocks · ~9 days", value: 200000 },
+  { label: "~1 hour", value: blocksForDuration(3600) },
+  { label: "~11 hours", value: blocksForDuration(11 * 3600) },
+  { label: "~2 days", value: blocksForDuration(2 * 86400) },
+  { label: "~9 days", value: blocksForDuration(9 * 86400) },
+] as const;
+
+const REVIEW_PRESETS = [
+  { label: "2 hours", value: blocksForDuration(2 * 3600) },
+  { label: "6 hours", value: blocksForDuration(6 * 3600) },
+  { label: "1 day", value: blocksForDuration(86400) },
+  { label: "3 days", value: blocksForDuration(3 * 86400) },
 ] as const;
 
 export function CreateView({ wallet, busy, network, onCreate, onNavigate, onNotice, onConnect }: CreateViewProps) {
@@ -35,8 +43,8 @@ export function CreateView({ wallet, busy, network, onCreate, onNavigate, onNoti
   const [description, setDescription] = useState("");
   const [amount, setAmount] = useState("5");
   const [worker, setWorker] = useState("");
-  const [submitBlocks, setSubmitBlocks] = useState(10000);
-  const [reviewBlocks, setReviewBlocks] = useState(2000);
+  const [submitBlocks, setSubmitBlocks] = useState(() => blocksForDuration(11 * 3600));
+  const [reviewBlocks, setReviewBlocks] = useState(() => blocksForDuration(2 * 3600));
   const [formError, setFormError] = useState("");
 
   const amountUgnot = gnotToUgnot(amount);
@@ -167,10 +175,21 @@ export function CreateView({ wallet, busy, network, onCreate, onNavigate, onNoti
                 ))}
               </div>
             </div>
-            <label className="field">
-              <span className="field__label">REVIEW WINDOW <small>BLOCKS</small></span>
-              <input type="number" min={1} value={reviewBlocks} onChange={(e) => setReviewBlocks(Math.max(1, Number(e.target.value) || 1))} />
-            </label>
+            <div className="field">
+              <span className="field__label">REVIEW WINDOW</span>
+              <div className="chip-row">
+                {REVIEW_PRESETS.map((p) => (
+                  <button
+                    key={p.value}
+                    type="button"
+                    className={`chip chip--btn ${reviewBlocks === p.value ? "is-active" : ""}`}
+                    onClick={() => setReviewBlocks(p.value)}
+                  >
+                    {p.label}
+                  </button>
+                ))}
+              </div>
+            </div>
           </div>
 
           {formError ? <p className="form-error" role="alert">{formError}</p> : null}

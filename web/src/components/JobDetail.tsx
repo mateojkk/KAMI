@@ -1,6 +1,6 @@
 import { useState } from "react";
 import {
-  blocksRemaining,
+  timeRemaining,
   formatGnot,
   shortenAddress,
   validateJobText,
@@ -133,23 +133,16 @@ export function JobDetail({
         </div>
         <div>
           <dt>SUBMIT BY</dt>
-          <dd>
-            block {job.submitDeadline.toLocaleString()}
-            {(() => {
-              const left = blocksRemaining(job.submitDeadline, height);
-              return left ? ` · ${left}` : "";
-            })()}
-          </dd>
+          <dd>{["RELEASED", "REFUNDED", "EXPIRED", "CANCELLED"].includes(job.state) ? "—" : timeRemaining(job.submitDeadline, height) || "—"}</dd>
         </div>
         <div>
           <dt>REVIEW BY</dt>
           <dd>
-            {job.reviewDeadline > 0
-              ? `block ${job.reviewDeadline.toLocaleString()}${(() => {
-                  const left = blocksRemaining(job.reviewDeadline, height);
-                  return left ? ` · ${left}` : "";
-                })()}`
-              : "after submission"}
+            {["RELEASED", "REFUNDED", "EXPIRED", "CANCELLED"].includes(job.state)
+              ? "—"
+              : job.reviewDeadline > 0
+                ? timeRemaining(job.reviewDeadline, height) || "—"
+                : "after submission"}
           </dd>
         </div>
       </dl>
