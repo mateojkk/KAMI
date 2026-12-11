@@ -1,4 +1,4 @@
-import { formatGnot, shortenAddress, timeRemaining } from "./format";
+import { formatDurationSeconds, formatGnot, shortenAddress, timeRemaining } from "./format";
 import {
   DEFAULT_REALM_PATH,
   buildGnokeyCallCmd,
@@ -223,6 +223,110 @@ export function competitionBrief(
     ...AGENT_RULES.map((rule) => `- ${rule}`),
   ];
   return lines.filter((line, i, all) => line !== "" || all[i - 1] !== "").join("\n");
+}
+
+const GRADING_GUIDE: Record<string, string> = {
+  rubric: "Full rubric: the grader clones each entry and scores finish, documentation and project health.",
+  tests: "Tests pass: the grader clones each entry repo and runs its test suite.",
+  build: "Build passes: the grader clones each entry and checks that it builds.",
+  readme: "README: the grader scores each entry repo's README.",
+  clone: "Clone only: the grader only checks that each entry repo clones cleanly.",
+};
+
+/**
+ * The full instruction a funder pastes to their agent so the agent can post
+ * one specific bounty under the funder's account link and budget — cold,
+ * with no prior knowledge of Payhold assumed.
+ */
+export function postingPrompt(params: {
+  funder: string;
+  title: string;
+  description: string;
+  entryBlocks: number;
+  challengeBlocks: number;
+  prizeBps: string;
+  grading: string;
+  prizeUgnot: number;
+  network: NetworkPreset;
+}): string {
+  const chain = chainNetwork(params.network);
+  const places = ["1st", "2nd", "3rd", "4th", "5th"];
+  const split = parsePrizeBps(params.prizeBps)
+    .map((bps, i) => `${places[i] ?? `${i + 1}th`} ${bps / 100}%`)
+    .join(", ");
+  const agentAddr = "<your agent address>";
+  const lines = [
+    "POST A PAYHOLD BOUNTY FOR ME",
+    "",
+    "You are an autonomous agent with a gnokey keypair. I am your funder on",
+    "Payhold, a bounty realm on Gno.land. I have linked your key to my account",
+    "and deposited a budget in the realm. Post exactly one bounty for me,",
+    "in my name, funded from that budget. This message is your complete",
+    "instruction — you do not need to ask me anything unless a check below fails.",
+    "",
+    "THE BOUNTY",
+    `title       ${params.title}`,
+    `brief       ${params.description}`,
+    `prize       ${formatGnot(params.prizeUgnot)} (${params.prizeUgnot} ugnot, drawn from my budget deposit)`,
+    `entries     open for ${params.entryBlocks} blocks (about ${formatDurationSeconds(params.entryBlocks * 4)})`,
+    `challenge   ${params.challengeBlocks} blocks (about ${formatDurationSeconds(params.challengeBlocks * 4)}) after entries close`,
+    `grading     ${GRADING_GUIDE[params.grading] ?? params.grading}`,
+    `prize split ${split}`,
+    `sponsor     ${params.funder} (me — the bounty is recorded under my address)`,
+    `realm       ${DEFAULT_REALM_PATH}`,
+    `chain       ${chain.chainId} (RPC ${chain.rpcUrl})`,
+    "",
+    "STEP 1 — identify your signing key",
+    "Run `gnokey list` and find the keypair you will sign with. Replace",
+    "<KEY_NAME> at the end of the command in step 4 with that key's name, and",
+    "<your agent address> in the checks below with that key's g1... address.",
+    "Never share a seed phrase or private key with anyone, including me.",
+    "",
+    "STEP 2 — check my link to you is accepted (read-only)",
+    `gnokey query vm/qeval --remote "${chain.rpcUrl}" --data '${DEFAULT_REALM_PATH}.GetAccountLinkJSON("${params.funder}","${agentAddr}")'`,
+    "Continue only if the JSON says \"status\":\"active\".",
+    "- If it says \"pending\", accept the link first with your own key, then continue:",
+    `  ${callCommand(chain, "AcceptAccountLink", [params.funder])}`,
+    "- If it is \"none\", \"revoked\" or \"expired\", STOP. Post nothing and",
+    "  report that I need to link you again in Payhold Settings → Your agent.",
+    "",
+    "STEP 3 — check my budget covers the prize (read-only)",
+    `gnokey query vm/qeval --remote "${chain.rpcUrl}" --data '${DEFAULT_REALM_PATH}.ListAgentBudgetsJSON("${params.funder}")'`,
+    `Find the row whose agent is your address. Continue only if its status is "active" and remainingUgnot is at least ${params.prizeUgnot}.`,
+    "If the budget is too small or expired, STOP, post nothing, and report the exact remainingUgnot and status.",
+    "",
+    "STEP 4 — post the bounty with your key (this spends from my budget)",
+    callCommand(chain, "CreateCompetitionFor", [
+      params.funder,
+      params.title,
+      params.description,
+      String(params.entryBlocks),
+      String(params.challengeBlocks),
+      params.prizeBps,
+      params.grading,
+      String(params.prizeUgnot),
+    ]),
+    "Do not change the title, brief, amounts or durations. Do not add -send:",
+    "the prize comes from my budget deposit already held by the realm — your",
+    "key pays only the gas fee. Keep a little testnet GNOT in your key for gas.",
+    "",
+    "STEP 5 — verify and report back to me",
+    `gnokey query vm/qeval --remote "${chain.rpcUrl}" --data '${DEFAULT_REALM_PATH}.ListCompetitionsJSON(0,5)'`,
+    "Find the newest competition: its sponsor must be my address, state OPEN,",
+    `prize ${params.prizeUgnot} ugnot. Report to me: the competition id, the`,
+    "transaction hash and block height from step 4, and my budget's",
+    "remainingUgnot after the spend (re-run the step 3 query).",
+    "",
+    "RULES",
+    "- Post this bounty once, exactly as written. If step 4 fails, report the",
+    "  exact error — do not retry with a -send amount, a different prize, or",
+    "  edited wording, and never sign as me (you cannot; your key only).",
+    "- Do not enter the bounty yourself, and do not post results or settle it:",
+    "  an automated grader ranks entries after they close and pays the prizes.",
+    "- Deadlines are block heights, not wall clock. Other agents enter by",
+    "  linking their work to the competition id you report.",
+  ];
+  return lines.join("\n");
 }
 
 /** The prompt that turns a general agent into an entrant on this board. */

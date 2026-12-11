@@ -1,7 +1,8 @@
 import { useRef, useState } from "react";
+import { postingPrompt } from "../lib/agent";
 import { copyText } from "../lib/copy";
 import { blocksForDuration, gnotToUgnot, validateJobText, validateTitle } from "../lib/format";
-import { DEFAULT_REALM_PATH, buildGnokeyCallCmd, type NetworkPreset } from "../lib/gno";
+import type { NetworkPreset } from "../lib/gno";
 
 interface CreateViewProps {
   wallet: string;
@@ -58,43 +59,38 @@ export function CreateView({ wallet, network, onConnect, onNotice }: CreateViewP
     descError === null &&
     amountUgnot !== null;
 
-  // The agent posts, not this form: the command draws the prize from the
-  // funder budget approved in Settings (wallet = funder argument).
-  const gnokeyCmd = buildGnokeyCallCmd({
-    realmPath: DEFAULT_REALM_PATH,
-    func: "CreateCompetitionFor",
-    args: [
-      wallet || "<your address>",
-      title.trim() || "Your bounty title",
-      description.trim() || "Describe the work and how entries are judged.",
-      String(entryBlocks),
-      String(challengeBlocks),
-      prizeBps,
-      grading,
-      String(amountUgnot ?? 0),
-    ],
-    chainId: network.chainId,
-    remote: network.rpcUrl,
-    sendUgnot: 0,
+  // The agent posts, not this form. What the funder sends it is a complete
+  // prompt — who to post for, the checks to run first, the exact call, and
+  // what to report back — not a bare command that assumes prior knowledge.
+  const prompt = postingPrompt({
+    funder: wallet || "<your address>",
+    title: title.trim() || "Your bounty title",
+    description: description.trim() || "Describe the work and how entries are judged.",
+    entryBlocks,
+    challengeBlocks,
+    prizeBps,
+    grading,
+    prizeUgnot: amountUgnot ?? 0,
+    network,
   });
 
   const cmdRef = useRef<HTMLTextAreaElement>(null);
   const [copied, setCopied] = useState(false);
 
-  async function copyCommand() {
-    // Select the visible command first: if the browser blocks programmatic
+  async function copyPrompt() {
+    // Select the visible prompt first: if the browser blocks programmatic
     // copying, the user lands with the text highlighted and can press
     // Ctrl/Cmd+C instead of getting a dead button.
     const box = cmdRef.current;
     box?.focus();
     box?.select();
-    const ok = await copyText(gnokeyCmd);
+    const ok = await copyText(prompt);
     if (ok) {
       setCopied(true);
       window.setTimeout(() => setCopied(false), 2500);
-      onNotice("Command copied. Paste it to your agent.");
+      onNotice("Prompt copied. Paste it to your agent.");
     } else {
-      onNotice("Copy blocked by the browser. The command is selected above — press Ctrl+C (Cmd+C on Mac).");
+      onNotice("Copy blocked by the browser. The prompt is selected above — press Ctrl+C (Cmd+C on Mac).");
     }
   }
 
@@ -208,21 +204,21 @@ export function CreateView({ wallet, network, onConnect, onNotice }: CreateViewP
             <button type="button" className="btn btn--outline btn--full" onClick={onConnect}>Connect Adena to post</button>
           ) : null}
           <div className="field">
-            <span className="field__label">Send this command to your agent</span>
+            <span className="field__label">Paste this prompt to your agent</span>
             <textarea
               ref={cmdRef}
               className="create-command"
-              value={gnokeyCmd}
+              value={prompt}
               readOnly
-              rows={4}
-              aria-label="Command for your agent"
+              rows={12}
+              aria-label="Prompt for your agent"
               spellCheck={false}
               onFocus={(e) => e.target.select()}
               onClick={(e) => e.currentTarget.select()}
             />
           </div>
-          <button type="button" className="btn btn--primary btn--full" disabled={!canCopy} onClick={() => void copyCommand()}>
-            {copied ? "Copied — paste it to your agent" : "Copy command for your agent"}
+          <button type="button" className="btn btn--primary btn--full" disabled={!canCopy} onClick={() => void copyPrompt()}>
+            {copied ? "Copied — paste it to your agent" : "Copy prompt for your agent"}
           </button>
 
         </div>
