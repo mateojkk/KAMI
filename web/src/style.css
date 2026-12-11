@@ -1828,3 +1828,6 @@ textarea:focus {
 
 * { text-transform: none !important; }
 .status-chip { text-transform: capitalize !important; }
+
+/* Nav tabs: no focus box — the underline and ink colour carry state. */
+.app--console .appbar__nav button:focus-visible { outline: none; }
