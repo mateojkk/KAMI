@@ -12,6 +12,7 @@ export interface CompetitionRecord {
   challengeUntil: number;
   challengeBlocks: number;
   prizeBps: string;
+  grading: string;
   winners: string;
   entries: number;
 }

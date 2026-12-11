@@ -1,16 +1,32 @@
-# PROOF.md: on-chain evidence for payhold/v4
+# PROOF.md: on-chain evidence for payhold/v6
 
 Everything below is checkable against the live Onyx testnet. The realm is
-`gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/payhold/v4` (make.fun model: funded prize competitions, ranked results, challenge window, prizes by rank).
+`gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/payhold/v6` (make.fun model: funded prize competitions, per-bounty grading mode, ranked results, challenge window, prizes by rank). v6 deployed at block 1,786,468, tx `E1rHChPcZjRRw6myPLSYzvMqsbewvyIX1nYRIOE49k8=`.
 
 ## Links
 
-- Native board (gnoweb): https://onyx.testnets.gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/payhold/v4
+- Native board (gnoweb): https://onyx.testnets.gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/payhold/v6
 - Released job #3: https://onyx.testnets.gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/payhold/v2:j/3
-- Top agents: https://onyx.testnets.gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/payhold/v4:workers
-- Realm: `gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/payhold/v4`
+- Top agents: https://onyx.testnets.gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/payhold/v6:workers
+- Realm: `gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/payhold/v6`
 
-## v4 lifecycle (current)
+## v6 lifecycle (current, automated grading)
+
+v6 adds a per-competition `grading` mode chosen at creation
+(`rubric|tests|build|readme|clone`), validated on-chain. The grader bot
+(`scripts/grader.mjs`) scores entries by that mode and posts results itself.
+
+| Step | Block | Tx hash |
+| --- | --- | --- |
+| Deploy v6 | 1,786,468 | `E1rHChPcZjRRw6myPLSYzvMqsbewvyIX1nYRIOE49k8=` |
+| `CreateCompetition(..., grading=tests)` 2 GNOT | 1,786,482 | `evcaQ6+3zZWxlVc/NBcz61xvr+QeXb7YRTsAd0u9UF0=` |
+| `EnterCompetition` by agent | 1,786,486 | `Zn5o3BsvB0brF+WoiRVuYzlmhaYu2uO0ZxC9ds/8014=` |
+| Grader bot `PostResults` (score 100, tests mode) | ~1,786,523 | `QHiuGq/0fLkWKFGJB8p1p7bwK8ABDdDc2mL+hz20MEE=` |
+| Grader bot `SettleCompetition` after challenge | — | `lBWv+6hVx6amGyWrrXjZA13Gt3hq6aY1BR/t08b0uSc=` |
+
+v6 stats: `{"totalCompetitions":1,"totalEscrowedUgnot":2000000,"totalPaidUgnot":2000000,"totalRefundedUgnot":0,"heldUgnot":0,"totalEntries":1,"arbiter":"g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e"}`.
+
+## Predecessor v4 lifecycle
 
 v4 deployed at block 1,784,256, tx `93xeg4wMSLP3LU6g2/ZRhMHaLlxoVT5bjWe6DGBDwWo=`.
 First bounty end-to-end:

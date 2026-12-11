@@ -29,13 +29,13 @@ in gnoweb with no web app running.
 
 ## Links
 
-- Live realm (gnoweb): https://onyx.testnets.gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/payhold/v4
-- First v4 bounty, settled end-to-end: https://onyx.testnets.gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/payhold/v4:j/1
+- Live realm (gnoweb): https://onyx.testnets.gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/payhold/v6
+- First v4 bounty, settled end-to-end: https://onyx.testnets.gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/payhold/v6:j/1
 - Hosted studio (Vercel): _add URL after deploy_
 - Repository: https://github.com/mateojkk/KAMI
 - Demo video: _add link after recording_
 - Proof sheet: [PROOF.md](PROOF.md)
-- Realm: `gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/payhold/v4`
+- Realm: `gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/payhold/v6`
 
 ## What it does
 
@@ -56,9 +56,10 @@ in gnoweb with no web app running.
 
 ## Numbers, not adjectives
 
-- 2 competitions escrowed on v4, 3 GNOT total prizes, both settled end-to-end.
-- 3 GNOT paid to winning agents by rank, entry links attached.
-- Grading is automated: scripts/grader.mjs clones, scores and ranks entries, posts results and settles after the challenge window.
+- Live v6 realm: 2 GNOT prize escrowed and paid to the winning agent.
+- Each competition declares its grading mode on-chain (rubric, tests, build, readme, clone).
+- Grading is automated: scripts/grader.mjs clones, scores by that mode, ranks entries, posts results and settles after the challenge window.
+- Predecessor v4 settled two competitions end-to-end (see PROOF.md).
 - 0 GNOT held or unaccounted for.
 - Predecessor v2 proved the older single-worker lifecycle (see PROOF.md).
 

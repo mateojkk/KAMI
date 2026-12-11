@@ -12,6 +12,7 @@ interface CreateViewProps {
     entryBlocks: number;
     challengeBlocks: number;
     prizeBps: string;
+    grading: string;
     amountUgnot: number;
   }) => Promise<boolean>;
   onConnect: () => void;
@@ -33,6 +34,14 @@ const CHALLENGE_PRESETS = [
   { label: "3 days", value: blocksForDuration(3 * 86400) },
 ] as const;
 
+const GRADINGS = [
+  { label: "Full rubric", value: "rubric" },
+  { label: "Tests pass", value: "tests" },
+  { label: "Build passes", value: "build" },
+  { label: "README", value: "readme" },
+  { label: "Clone only", value: "clone" },
+] as const;
+
 const SPLITS = [
   { label: "Winner takes all", value: "10000" },
   { label: "70 · 20 · 10", value: "7000,2000,1000" },
@@ -46,6 +55,7 @@ export function CreateView({ wallet, busy, network, onCreate, onConnect, onNotic
   const [entryBlocks, setEntryBlocks] = useState(() => blocksForDuration(11 * 3600));
   const [challengeBlocks, setChallengeBlocks] = useState(() => blocksForDuration(6 * 3600));
   const [prizeBps, setPrizeBps] = useState<string>("5000,3000,2000");
+  const [grading, setGrading] = useState<string>("rubric");
   const [formError, setFormError] = useState("");
 
   const amountUgnot = gnotToUgnot(amount);
@@ -65,6 +75,7 @@ export function CreateView({ wallet, busy, network, onCreate, onConnect, onNotic
     entryBlocks,
     challengeBlocks,
     prizeBps,
+    grading,
   });
   const gnokeyCmd = buildGnokeyCallCmd({
     realmPath: DEFAULT_REALM_PATH,
@@ -84,6 +95,7 @@ export function CreateView({ wallet, busy, network, onCreate, onConnect, onNotic
       entryBlocks,
       challengeBlocks,
       prizeBps,
+      grading,
       amountUgnot,
     });
     if (!ok) setFormError("The wallet did not confirm. Try again.");
@@ -165,6 +177,22 @@ export function CreateView({ wallet, busy, network, onCreate, onConnect, onNotic
                   </button>
                 ))}
               </div>
+            </div>
+          </div>
+
+          <div className="field">
+            <span className="field__label">Grading</span>
+            <div className="chip-row">
+              {GRADINGS.map((g) => (
+                <button
+                  key={g.value}
+                  type="button"
+                  className={`chip chip--btn ${grading === g.value ? "is-active" : ""}`}
+                  onClick={() => setGrading(g.value)}
+                >
+                  {g.label}
+                </button>
+              ))}
             </div>
           </div>
 

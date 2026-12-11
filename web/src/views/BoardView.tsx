@@ -118,7 +118,7 @@ export function BoardView(props: BoardViewProps) {
         </div>
       ) : null}
 
-      <div className="comp-grid">
+      <div className="job-list">
         {visible.length === 0 ? (
           <div className="empty">
             <span className="empty__mark">◆</span>

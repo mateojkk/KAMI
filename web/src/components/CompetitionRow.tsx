@@ -21,47 +21,35 @@ export function stateClass(state: string): string {
   }
 }
 
-const THUMBS = ["/img/phase-lock.svg", "/img/phase-deliver.svg", "/img/phase-release.svg"];
-
 export function CompetitionRow({ comp, selected = false, height, onSelect }: CompetitionRowProps) {
   const judging = comp.state === "JUDGING";
   const deadline = judging ? comp.challengeUntil : comp.entryDeadline;
+  const deadlineLabel = judging ? "settles in" : "entries close";
   const settled = comp.state === "SETTLED" || comp.state === "CANCELLED";
-  const total = Math.max(1, (judging ? comp.challengeBlocks : comp.entryDeadline - comp.createdAt) || 1);
-  const elapsed =
-    height === null || settled
-      ? 0
-      : Math.min(100, Math.max(0, ((height - comp.createdAt) / total) * 100));
-  const thumb = THUMBS[comp.id % THUMBS.length];
 
   return (
     <button
       type="button"
-      className={`comp-card ${selected ? "is-selected" : ""}`}
+      className={`job-row ${selected ? "is-selected" : ""}`}
       onClick={() => onSelect(comp.id)}
       aria-pressed={selected}
       aria-label={`Open competition #${comp.id}, ${comp.title}`}
     >
-      <span className="comp-card__thumb">
-        <img src={thumb} alt="" loading="eager" />
-        <span className={`status-chip ${stateClass(comp.state)}`}>{comp.state}</span>
-      </span>
-      <span className="comp-card__body">
-        <span className="comp-card__title">{comp.title}</span>
-        <span className="comp-card__meta">
+      <span className="job-row__amount">{formatGnot(comp.rewardUgnot)}</span>
+      <span className="job-row__body">
+        <span className="job-row__title">
+          <strong>{comp.title}</strong>
+          <small>#{comp.id}</small>
+        </span>
+        <span className="job-row__meta">
           {comp.sponsor ? shortenAddress(comp.sponsor) : "unknown"} · {comp.entries}{" "}
           {comp.entries === 1 ? "entry" : "entries"}
         </span>
-        <span className="comp-card__foot">
-          <span className="comp-card__prize">{formatGnot(comp.rewardUgnot)}</span>
-          <span className="comp-card__closes">
-            {settled ? "—" : `${judging ? "settles in" : "closes in"} ${timeRemaining(deadline, height) || "—"}`}
-          </span>
-        </span>
-        <span className="comp-card__track" aria-hidden="true">
-          <span className="comp-card__fill" style={{ width: `${elapsed}%` }} />
-        </span>
       </span>
+      <span className="job-row__deadline">
+        {settled ? "—" : `${deadlineLabel}: ${timeRemaining(deadline, height) || "—"}`}
+      </span>
+      <span className={`status-chip ${stateClass(comp.state)}`}>{comp.state}</span>
     </button>
   );
 }

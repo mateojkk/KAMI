@@ -21,11 +21,11 @@
 // prize split are posted.
 
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdtempSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-const REALM = "gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/payhold/v4";
+const REALM = "gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/payhold/v6";
 const RPC = process.env.PAYHOLD_RPC || "https://gno.rpc.testnet.cumulo.me";
 const FALLBACK = "https://rpc.onyx.testnets.gno.land:443";
 const KEY = process.env.PAYHOLD_GRADER_KEY || "kami";
@@ -120,7 +120,35 @@ function run(cmd, args, cwd, timeoutMs = 120000) {
   }
 }
 
-function scoreEntry(submission) {
+function projectChecks(dir) {
+  if (existsSync(join(dir, "package.json"))) {
+    return run("npm", ["test", "--silent"], dir);
+  }
+  if (existsSync(join(dir, "go.mod"))) {
+    return run("go", ["test", "./..."], dir, 300000);
+  }
+  if (existsSync(join(dir, "web", "package.json"))) {
+    const web = join(dir, "web");
+    return run("npm", ["ci", "--silent"], web, 300000) && run("npm", ["run", "build", "--silent"], web, 300000);
+  }
+  return false;
+}
+
+function projectBuild(dir) {
+  if (existsSync(join(dir, "go.mod"))) {
+    return run("go", ["build", "./..."], dir, 300000);
+  }
+  if (existsSync(join(dir, "package.json"))) {
+    return run("npm", ["run", "build", "--silent"], dir, 300000);
+  }
+  if (existsSync(join(dir, "web", "package.json"))) {
+    const web = join(dir, "web");
+    return run("npm", ["ci", "--silent"], web, 300000) && run("npm", ["run", "build", "--silent"], web, 300000);
+  }
+  return false;
+}
+
+function scoreEntry(submission, mode = "rubric") {
   const url = submission.match(/https?:\/\/[^\s"')]+/)?.[0];
   if (!url) return { score: 0, why: "no url in submission" };
   const repoUrl = url.replace(/\.git$/, "");
@@ -129,22 +157,40 @@ function scoreEntry(submission) {
     if (!run("git", ["clone", "--depth", "1", "-q", repoUrl, dir])) {
       return { score: 0, why: "clone failed" };
     }
+    if (mode === "clone") return { score: 100, why: "clone ok" };
+    if (mode === "tests") {
+      return projectChecks(dir)
+        ? { score: 100, why: "clone ok, checks pass" }
+        : { score: 0, why: "clone ok, checks fail" };
+    }
+    if (mode === "build") {
+      return projectBuild(dir)
+        ? { score: 100, why: "clone ok, build pass" }
+        : { score: 40, why: "clone ok, build fail" };
+    }
+    if (mode === "readme") {
+      let score = 40;
+      const why = ["clone ok"];
+      const readme = join(dir, "README.md");
+      if (existsSync(readme)) {
+        score += 20;
+        why.push("readme");
+        try {
+          const len = Buffer.byteLength(readFileSync(readme));
+          if (len > 800) { score += 20; why.push("readme>800b"); }
+          if (len > 3000) { score += 20; why.push("readme>3000b"); }
+        } catch {}
+      }
+      return { score: Math.min(100, score), why: why.join(", ") };
+    }
+    // rubric (default): clone 40 + readme 20 + project checks 40
     let score = 40;
     const why = ["clone ok"];
     if (existsSync(join(dir, "README.md"))) {
       score += 20;
       why.push("readme");
     }
-    let checks = false;
-    if (existsSync(join(dir, "package.json"))) {
-      checks = run("npm", ["test", "--silent"], dir);
-    } else if (existsSync(join(dir, "go.mod"))) {
-      checks = run("go", ["test", "./..."], dir, 300000);
-    } else if (existsSync(join(dir, "web", "package.json"))) {
-      const web = join(dir, "web");
-      checks = run("npm", ["ci", "--silent"], web, 300000) && run("npm", ["run", "build", "--silent"], web, 300000);
-    }
-    if (checks) {
+    if (projectChecks(dir)) {
       score += 40;
       why.push("checks pass");
     }
@@ -171,9 +217,9 @@ async function tick() {
     if (comp.state === "OPEN" && h > comp.entryDeadline && comp.entries > 0) {
       const entries = JSON.parse(await qeval(`${REALM}.ListEntriesJSON(${comp.id})`));
       const places = comp.prizeBps.split(",").filter(Boolean).length;
-      console.log(`comp #${comp.id}: grading ${entries.length} entries`);
+      console.log(`comp #${comp.id}: grading ${entries.length} entries (mode=${comp.grading || "rubric"})`);
       const scored = entries
-        .map((e) => ({ ...e, ...scoreEntry(e.submission) }))
+        .map((e) => ({ ...e, ...scoreEntry(e.submission, comp.grading || "rubric") }))
         .sort((a, b) => b.score - a.score || a.enteredAt - b.enteredAt || a.agent.localeCompare(b.agent));
       for (const s of scored) console.log(`  ${s.agent} score=${s.score} (${s.why})`);
       const winners = scored.slice(0, places).map((s) => s.agent).join(",");

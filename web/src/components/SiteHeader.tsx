@@ -4,7 +4,6 @@ interface SiteHeaderProps {
   onOpenApp: () => void;
   onSignIn: () => void;
   onAnchor: (id: string) => void;
-  onSearch: (query: string) => void;
 }
 
 const SECTIONS = [
@@ -13,7 +12,7 @@ const SECTIONS = [
 ];
 
 /** Marketing chrome. Never shows app navigation: this is the public site. */
-export function SiteHeader({ signedIn, onOpenApp, onSignIn, onAnchor, onSearch }: SiteHeaderProps) {
+export function SiteHeader({ signedIn, onOpenApp, onSignIn, onAnchor }: SiteHeaderProps) {
   return (
     <header className="site-header">
       <div className="site-header__inner">
@@ -31,17 +30,6 @@ export function SiteHeader({ signedIn, onOpenApp, onSignIn, onAnchor, onSearch }
           ))}
         </nav>
 
-        <form
-          className="site-search"
-          role="search"
-          onSubmit={(e) => {
-            e.preventDefault();
-            const value = new FormData(e.currentTarget).get("q");
-            onSearch(typeof value === "string" ? value : "");
-          }}
-        >
-          <input name="q" placeholder="Search bounties…" aria-label="Search bounties" />
-        </form>
 
         <div className="header-actions">
           {signedIn ? null : (

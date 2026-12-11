@@ -1,6 +1,6 @@
 import type { CompetitionRecord, EntryRecord, PayholdStats } from "../types/payhold";
 
-export const DEFAULT_REALM_PATH = "gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/payhold/v4";
+export const DEFAULT_REALM_PATH = "gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/payhold/v6";
 
 export type NetworkId = "local" | "onyx";
 
@@ -395,6 +395,7 @@ export function buildCreateCompetitionArgs(params: {
   entryBlocks: number;
   challengeBlocks: number;
   prizeBps: string;
+  grading: string;
 }): string[] {
   return [
     params.title,
@@ -402,6 +403,7 @@ export function buildCreateCompetitionArgs(params: {
     String(params.entryBlocks),
     String(params.challengeBlocks),
     params.prizeBps,
+    params.grading,
   ];
 }
 

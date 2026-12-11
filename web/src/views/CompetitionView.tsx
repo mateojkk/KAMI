@@ -114,6 +114,10 @@ export function CompetitionView(props: CompetitionViewProps) {
             <dd>{settled ? "—" : timeRemaining(comp.entryDeadline, height) || "—"}</dd>
           </div>
           <div>
+            <dt>Grading</dt>
+            <dd>{comp.grading || "rubric"}</dd>
+          </div>
+          <div>
             <dt>Prize split</dt>
             <dd>{shares.map((bps, i) => `${i + 1}: ${(bps / 100).toFixed(0)}%`).join(" · ")}</dd>
           </div>

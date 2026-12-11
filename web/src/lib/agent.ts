@@ -131,6 +131,7 @@ export function competitionBrief(
     `chain     ${chain.chainId}`,
     `rpc       ${chain.rpcUrl}`,
     `sponsor   ${comp.sponsor || "unknown"}`,
+    `grading   ${comp.grading || "rubric"}`,
     `entries   ${comp.entries}`,
     `closes    ${timeRemaining(comp.entryDeadline, height) || "see board"}`,
     comp.winners ? `winners   ${comp.winners}` : "",
