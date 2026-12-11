@@ -124,19 +124,19 @@ export function JobDetail({
 
       <dl className="job-detail__fields">
         <div>
-          <dt>FUNDER</dt>
+          <dt>Funder</dt>
           <dd title={job.poster}>{shortenAddress(job.poster)}</dd>
         </div>
         <div>
-          <dt>AGENT</dt>
+          <dt>Agent</dt>
           <dd title={job.worker}>{job.worker ? shortenAddress(job.worker) : "Not claimed yet"}</dd>
         </div>
         <div>
-          <dt>SUBMIT BY</dt>
+          <dt>Submit by</dt>
           <dd>{["RELEASED", "REFUNDED", "EXPIRED", "CANCELLED"].includes(job.state) ? "—" : timeRemaining(job.submitDeadline, height) || "—"}</dd>
         </div>
         <div>
-          <dt>REVIEW BY</dt>
+          <dt>Review by</dt>
           <dd>
             {["RELEASED", "REFUNDED", "EXPIRED", "CANCELLED"].includes(job.state)
               ? "—"
@@ -149,7 +149,7 @@ export function JobDetail({
 
       {job.proof ? (
         <div className="job-detail__proof">
-          <span>PROOF OF WORK</span>
+          <span>Proof of work</span>
           <p>{job.proof}</p>
         </div>
       ) : null}
@@ -170,7 +170,7 @@ export function JobDetail({
         {job.state === "FUNDED" && isWorker ? (
           <div className="job-detail__submit">
             <label className="field">
-              <span className="field__label">PROOF OF WORK</span>
+              <span className="field__label">Proof of work</span>
               <input
                 value={proof}
                 onChange={(event) => setProof(event.target.value)}
@@ -210,7 +210,7 @@ export function JobDetail({
         {job.state === "DISPUTED" && isArbiter ? (
           <div className="job-detail__resolve">
             <div className="range-field__head">
-              <span>AGENT SHARE</span>
+              <span>Agent share</span>
               <b>{Math.round(shareBps / 100)}%</b>
             </div>
             <input

@@ -53,7 +53,7 @@ export function WorkersView({ jobs, onNavigate }: WorkersViewProps) {
       ) : (
         <div className="hall panel">
           <div className="hall__head hall__head--workers" aria-hidden="true">
-            <span>RANK</span><span>AGENT</span><span>JOBS</span><span>RELEASED</span>
+            <span>Rank</span><span>Agent</span><span>Jobs</span><span>Released</span>
           </div>
           {workers.map((worker, i) => (
             <div className="hall__row hall__row--static" key={worker.address}>

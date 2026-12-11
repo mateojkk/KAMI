@@ -126,13 +126,13 @@ export function CreateView({ wallet, busy, network, onCreate, onNavigate, onNoti
       <div className="create-layout">
         <div className="panel create-form">
           <label className="field">
-            <span className="field__label">TITLE <small>UP TO 48 CHARACTERS</small></span>
+            <span className="field__label">Title <small>up to 48 characters</small></span>
             <input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={64} placeholder="e.g. Design a logo for my bakery" />
             {titleError ? <span className="field__error">{titleError}</span> : null}
           </label>
 
           <label className="field">
-            <span className="field__label">THE WORK <small>WHAT “DONE” LOOKS LIKE</small></span>
+            <span className="field__label">The work <small>what “done” looks like</small></span>
             <textarea
               value={description}
               onChange={(e) => setDescription(e.target.value)}
@@ -145,7 +145,7 @@ export function CreateView({ wallet, busy, network, onCreate, onNavigate, onNoti
 
           <div className="control-grid">
             <label className="field">
-              <span className="field__label">ESCROW AMOUNT</span>
+              <span className="field__label">Escrow amount</span>
               <div className="detail__tip-row">
                 <input value={amount} onChange={(e) => setAmount(e.target.value)} inputMode="decimal" aria-label="Escrow amount in GNOT" />
                 <span className="detail__unit">GNOT</span>
@@ -153,7 +153,7 @@ export function CreateView({ wallet, busy, network, onCreate, onNavigate, onNoti
             </label>
 
             <label className="field">
-              <span className="field__label">AGENT <small>EMPTY = OPEN</small></span>
+              <span className="field__label">Agent <small>empty = open</small></span>
               <input value={worker} onChange={(e) => setWorker(e.target.value)} placeholder="g1… address or leave empty" />
               {workerError ? <span className="field__error">{workerError}</span> : null}
             </label>
@@ -161,7 +161,7 @@ export function CreateView({ wallet, busy, network, onCreate, onNavigate, onNoti
 
           <div className="control-grid">
             <div className="field">
-              <span className="field__label">SUBMIT WINDOW</span>
+              <span className="field__label">Submit window</span>
               <div className="chip-row">
                 {SUBMIT_PRESETS.map((p) => (
                   <button
@@ -176,7 +176,7 @@ export function CreateView({ wallet, busy, network, onCreate, onNavigate, onNoti
               </div>
             </div>
             <div className="field">
-              <span className="field__label">REVIEW WINDOW</span>
+              <span className="field__label">Review window</span>
               <div className="chip-row">
                 {REVIEW_PRESETS.map((p) => (
                   <button

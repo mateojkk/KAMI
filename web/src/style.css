@@ -1823,3 +1823,8 @@ textarea:focus {
 @media (max-width: 600px) {
   .app--console .appbar__nav button.is-active::after { left: 12px; right: 12px; }
 }
+
+/* ---------- sentence case everywhere (no shouting caps) ---------- */
+
+* { text-transform: none !important; }
+.status-chip { text-transform: capitalize !important; }

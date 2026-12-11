@@ -303,7 +303,6 @@ function Shell() {
           {view === "board" ? (
             <BoardView
               jobs={jobs}
-              stats={stats}
               height={data.height}
               error={data.status === "error" ? data.error : ""}
               network={network}

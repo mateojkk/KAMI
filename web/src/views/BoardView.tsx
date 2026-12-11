@@ -1,14 +1,12 @@
 import { useMemo, useState } from "react";
 import { JobRow } from "../components/JobRow";
 import { queueBrief } from "../lib/agent";
-import { formatGnot, formatInteger, shortenAddress } from "../lib/format";
 import type { NetworkPreset } from "../lib/gno";
-import type { JobRecord, PayholdStats } from "../types/payhold";
+import type { JobRecord } from "../types/payhold";
 import type { View } from "../types/ui";
 
 interface BoardViewProps {
   jobs: JobRecord[];
-  stats: PayholdStats;
   height: number | null;
   error: string;
   network: NetworkPreset;
@@ -48,7 +46,7 @@ function matches(filter: Filter, job: JobRecord): boolean {
 }
 
 export function BoardView(props: BoardViewProps) {
-  const { jobs, stats, height, error, network, onOpen, onNavigate, onRefresh, onNotice } = props;
+  const { jobs, height, error, network, onOpen, onNavigate, onRefresh, onNotice } = props;
   const [filter, setFilter] = useState<Filter>("all");
   const [query, setQuery] = useState("");
 
@@ -81,16 +79,6 @@ export function BoardView(props: BoardViewProps) {
           <button type="button" className="btn btn--outline" onClick={() => void onRefresh()}>Refresh ↻</button>
           <button type="button" className="btn btn--primary btn--small" onClick={() => onNavigate("create")}>New job</button>
         </div>
-      </div>
-
-      <div className="board-metrics">
-        <span><b>{formatInteger(stats.totalJobs)}</b> jobs</span>
-        <span><b>{formatGnot(stats.heldUgnot)}</b> held</span>
-        <span><b>{formatGnot(stats.totalReleasedUgnot)}</b> released</span>
-        <span><b>{formatGnot(stats.totalRefundedUgnot)}</b> refunded</span>
-        {stats.arbiter ? (
-          <span>arbiter <b title={stats.arbiter}>{shortenAddress(stats.arbiter)}</b></span>
-        ) : null}
       </div>
 
       <div className="board-toolbar">
