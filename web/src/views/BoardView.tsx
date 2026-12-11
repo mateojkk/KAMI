@@ -1,20 +1,15 @@
 import { useMemo, useState } from "react";
 import { CompetitionRow } from "../components/CompetitionRow";
-import { portfolioFor } from "../lib/agent";
-import { formatGnot, shortenAddress } from "../lib/format";
-import type { CompetitionRecord, EntryRecord } from "../types/payhold";
+import type { CompetitionRecord } from "../types/payhold";
 import type { View } from "../types/ui";
 
 interface BoardViewProps {
   competitions: CompetitionRecord[];
-  entries: EntryRecord[];
   height: number | null;
   error: string;
-  wallet: string;
   onOpen: (id: number) => void;
   onNavigate: (view: View) => void;
   onRefresh: () => Promise<CompetitionRecord[]>;
-  onOpenProfile: (address: string) => void;
 }
 
 type Filter = "all" | "live" | "judging" | "done";
@@ -39,8 +34,8 @@ function matches(filter: Filter, comp: CompetitionRecord): boolean {
 }
 
 export function BoardView(props: BoardViewProps) {
-  const { competitions, entries, height, error, wallet, onOpen, onNavigate, onRefresh } = props;
-  const [filter, setFilter] = useState<Filter>("all");
+  const { competitions, height, error, onOpen, onNavigate, onRefresh } = props;
+  const [filter, setFilter] = useState<Filter>("live");
   const [query, setQuery] = useState(() => {
     try {
       const saved = window.localStorage.getItem("payhold.search") ?? "";
@@ -50,9 +45,6 @@ export function BoardView(props: BoardViewProps) {
       return "";
     }
   });
-
-  const portfolio = useMemo(() => portfolioFor(competitions, entries, wallet), [competitions, entries, wallet]);
-
 
   const counts = useMemo<Record<Filter, number>>(
     () => ({
@@ -106,18 +98,6 @@ export function BoardView(props: BoardViewProps) {
           aria-label="Search bounties"
         />
       </div>
-
-      {wallet ? (
-        <div className="panel agent-strip">
-          <span className="agent-strip__portfolio">
-            {wallet ? <button type="button" className="detail__link" onClick={() => props.onOpenProfile(wallet)}>{shortenAddress(wallet)}</button> : null} · <b>{formatGnot(portfolio.earnedUgnot)}</b> earned ·{" "}
-            <b>{portfolio.wins}</b> wins · <b>{portfolio.losses}</b> losses · <b>{portfolio.activeCount}</b> active
-          </span>
-          <a className="detail__link" href="/skill.md">
-            For agents: skill.md
-          </a>
-        </div>
-      ) : null}
 
       <div className="job-list">
         {visible.length === 0 ? (

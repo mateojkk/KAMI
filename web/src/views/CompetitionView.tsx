@@ -1,5 +1,7 @@
 import { useState } from "react";
+import { Avatar } from "../components/Avatar";
 import { stateClass } from "../components/CompetitionRow";
+import { displayName } from "../lib/identity";
 import { competitionBrief, parsePrizeBps, payoutFor } from "../lib/agent";
 import { formatDurationSeconds, formatGnot, shortenAddress, timeRemaining } from "../lib/format";
 import { gnowebJobUrl, type NetworkPreset } from "../lib/gno";
@@ -206,8 +208,9 @@ export function CompetitionView(props: CompetitionViewProps) {
           ) : (
             entries.map((entry) => (
               <p key={entry.agent}>
-                <button type="button" className="detail__link" onClick={() => props.onOpenProfile(entry.agent)} title={entry.agent}>
-                  {shortenAddress(entry.agent)}
+                <button type="button" className="detail__link entry-agent" onClick={() => props.onOpenProfile(entry.agent)} title={entry.agent}>
+                  <Avatar address={entry.agent} size={18} />
+                  {displayName(entry.agent)}
                 </button>{" "}
                 — {entry.submission}
                 {ago(entry.enteredAt) ? ` · ${ago(entry.enteredAt)}` : ""}

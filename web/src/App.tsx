@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { AppBar } from "./components/AppBar";
+import { Sidebar } from "./components/Sidebar";
 import { SiteHeader } from "./components/SiteHeader";
 import { usePayholdData } from "./hooks/usePayholdData";
 import { AuthProvider, useAuth } from "./lib/auth";
@@ -18,6 +18,8 @@ import { BoardView } from "./views/BoardView";
 import { CreateView } from "./views/CreateView";
 import { LandingView } from "./views/LandingView";
 import { notificationsFor } from "./lib/agent";
+import { getUsername } from "./lib/identity";
+import { UsernamePrompt } from "./components/UsernamePrompt";
 import { CompetitionView } from "./views/CompetitionView";
 import { ProfileView } from "./views/ProfileView";
 import { WorkersView } from "./views/WorkersView";
@@ -48,7 +50,7 @@ function Shell() {
   const auth = useAuth();
   const [view, setView] = useState<View>(() => viewFromPath(window.location.pathname));
   const [theme, setTheme] = useState<Theme>(initialTheme);
-  const [networkId, setNetworkId] = useState<NetworkId>("onyx");
+  const networkId: NetworkId = "onyx";
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
   const [selectedId, setSelectedId] = useState<number | null>(() => compIdFromPath(window.location.pathname));
@@ -64,6 +66,11 @@ function Shell() {
   const data = usePayholdData(networkId);
   const { competitions, entries, stats, network } = data;
   const wallet = auth.address;
+  const [usernameTick, setUsernameTick] = useState(0);
+  const [dismissedUsernames, setDismissedUsernames] = useState<string[]>([]);
+  const currentUsername = useMemo(() => getUsername(wallet), [wallet, usernameTick]);
+  const showOnboarding =
+    auth.role === "member" && wallet !== "" && currentUsername === "" && !dismissedUsernames.includes(wallet);
 
   const notifications = useMemo(
     () => notificationsFor(competitions, entries, wallet, data.height),
@@ -207,12 +214,6 @@ function Shell() {
     [transact],
   );
 
-  const handleNetworkChange = useCallback((next: NetworkId) => {
-    setNetworkId(next);
-    setSelectedId(null);
-    setNotice(`Switching to ${getNetwork(next).shortLabel}…`);
-  }, []);
-
   const handleSignOut = useCallback(() => {
     auth.signOut();
     navigate("landing");
@@ -298,15 +299,13 @@ function Shell() {
       ) : null}
 
       {!isSite ? (
-        <AppBar
+        <Sidebar
           view={view}
           theme={theme}
-          networkId={networkId}
           role={auth.role}
           address={auth.address}
           onNavigate={navigate}
           onToggleTheme={() => setTheme((cur) => (cur === "dark" ? "light" : "dark"))}
-          onNetworkChange={handleNetworkChange}
           onSignOut={handleSignOut}
           onExit={() => navigate("landing")}
           notifications={notifications}
@@ -318,6 +317,17 @@ function Shell() {
       ) : null}
 
       <main className={isSite ? "site-main" : "console-main"}>
+          {!isSite && showOnboarding ? (
+            <div className="panel username-banner">
+              <span>Pick a username for this wallet.</span>
+              <UsernamePrompt
+                address={wallet}
+                onSaved={() => setUsernameTick((t) => t + 1)}
+                onSkip={() => setDismissedUsernames((cur) => [...cur, wallet])}
+              />
+            </div>
+          ) : null}
+
           {isSite || auth.role === "member" ? null : (
             <div className="guest-banner">
               <span>
@@ -352,14 +362,11 @@ function Shell() {
           {view === "board" ? (
             <BoardView
               competitions={competitions}
-              entries={entries}
               height={data.height}
               error={data.status === "error" ? data.error : ""}
               onOpen={openComp}
               onNavigate={navigate}
               onRefresh={data.refresh}
-              wallet={wallet}
-              onOpenProfile={openProfile}
             />
           ) : null}
 
@@ -391,6 +398,7 @@ function Shell() {
           {view === "profile" ? (
             <ProfileView
               address={profileAddress}
+              wallet={wallet}
               competitions={competitions}
               entries={entries}
               height={data.height}

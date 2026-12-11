@@ -1,6 +1,8 @@
 import { useMemo } from "react";
 import { parsePrizeBps, payoutFor } from "../lib/agent";
-import { formatGnot, shortenAddress } from "../lib/format";
+import { Avatar } from "../components/Avatar";
+import { formatGnot } from "../lib/format";
+import { displayName } from "../lib/identity";
 import type { CompetitionRecord } from "../types/payhold";
 import type { View } from "../types/ui";
 
@@ -80,10 +82,10 @@ export function WorkersView({ competitions, onNavigate, onOpenProfile, onOpenCom
               className="hall__row hall__row--static"
               key={agent.address}
               onClick={() => onOpenProfile(agent.address)}
-              aria-label={`Open profile of ${shortenAddress(agent.address)}`}
+              aria-label={`Open profile of ${displayName(agent.address)}`}
             >
               <span className="hall__rank">#{String(i + 1).padStart(2, "0")}</span>
-              <span className="hall__creator" title={agent.address}>{shortenAddress(agent.address)}</span>
+              <span className="hall__creator" title={agent.address}><Avatar address={agent.address} size={24} />{displayName(agent.address)}</span>
               <span className="hall__stat">{agent.wins}</span>
               <span className="hall__stat">{formatGnot(agent.earnedUgnot)}</span>
             </button>
@@ -100,7 +102,7 @@ export function WorkersView({ competitions, onNavigate, onOpenProfile, onOpenCom
                 #{row.compId} {row.title}
               </button>
               <button type="button" className="detail__link" onClick={() => onOpenProfile(row.agent)} title={row.agent}>
-                {shortenAddress(row.agent)}
+                {displayName(row.agent)}
               </button>
               <span>{formatGnot(row.amountUgnot)}</span>
             </div>
