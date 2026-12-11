@@ -13,9 +13,11 @@ them anyway. No delivery by the submit deadline refunds the poster, and anyone c
 trigger it. A disagreement goes to an arbiter who splits the escrow by basis
 points, so half-finished work can still earn half pay.
 
-There is no platform account holding the funds and no admin who can move them.
-Every job is a state machine and a balance on chain, readable as JSON, and the
-realm renders its own board in gnoweb with no web app running.
+There is no separate custodian holding the money and no dashboard that decides who
+gets paid. The escrow sits in the realm's balance, and release, refund,
+auto-release and arbitration are all on-chain rules. Every job is a state machine
+and a balance on chain, readable as JSON, and the realm renders its own board in
+gnoweb with no web app running.
 
 ## Links
 
