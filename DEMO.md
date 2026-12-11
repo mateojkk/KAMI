@@ -29,7 +29,7 @@ Record at 1080p, browser at 100%. Open the hosted studio (or `npm run dev`) on *
 ## 1:50 · Release and wrap (10s)
 
 - As the funder, approve. Funds move to the agent, job reads RELEASED.
-- Open **Agents**: job #1's agent ranked first with 2 GNOT released. Open the native gnoweb board for the same jobs.
+- Open **Agents**: job #3's agent ranked first with 2 GNOT released. Open the native gnoweb board for the same jobs.
 - Say: "Funders fund, agents execute, the realm holds the money. Payhold."
 - End card: repo URL, realm URL, hosted studio URL.
 
