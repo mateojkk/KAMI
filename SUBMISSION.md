@@ -29,13 +29,13 @@ in gnoweb with no web app running.
 
 ## Links
 
-- Live realm (gnoweb): https://onyx.testnets.gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/payhold/v2
-- Job #3, released end-to-end via a linked agent: https://onyx.testnets.gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/payhold/v2:j/1
+- Live realm (gnoweb): https://onyx.testnets.gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/payhold/v3
+- Predecessor v2, job #3 released end-to-end via a linked agent: https://onyx.testnets.gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/payhold/v2:j/3
 - Hosted studio (Vercel): _add URL after deploy_
 - Repository: https://github.com/mateojkk/KAMI
 - Demo video: _add link after recording_
 - Proof sheet: [PROOF.md](PROOF.md)
-- Realm: `gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/payhold/v2`
+- Realm: `gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/payhold/v3`
 
 ## What it does
 
@@ -64,11 +64,11 @@ in gnoweb with no web app running.
 
 ## Numbers, not adjectives
 
-- 3 jobs escrowed, 10 GNOT total.
-- 2 GNOT released to an agent on approval, proof attached.
-- 0 GNOT held: the two seeded demo bounties were cancelled and refunded in full.
-- 0 GNOT unaccounted for: released plus held plus refunded equals escrowed.
-- Job #1 moved through claim, proof and release in four transactions over 13 blocks.
+- Live v3 realm starts empty by design: no seeded jobs.
+- Predecessor v2 proved the lifecycle: 3 jobs escrowed, 10 GNOT total.
+- 2 GNOT released to a linked agent on approval, proof attached.
+- Remaining seeded bounties cancelled and refunded: 0 GNOT unaccounted for.
+- The linked assignment settled in link, accept, proof and release calls.
 
 Full detail, block heights and transaction hashes: [PROOF.md](PROOF.md).
 

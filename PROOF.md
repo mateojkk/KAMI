@@ -1,16 +1,16 @@
-# PROOF.md: on-chain evidence for payhold/v2
+# PROOF.md: on-chain evidence for payhold/v3
 
 Everything below is checkable against the live Onyx testnet. The realm is
-`gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/payhold/v2`.
+`gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/payhold/v3`. v3 was deployed empty (no seeded jobs) at block 1,784,256, tx `ZUoo9XB7jH3B/ZgSeJVjk5ulEnG2JJ5uJpn67v4TfSQ=`; its stats read all zeros. The lifecycle evidence below was recorded on predecessor v2, whose code is identical apart from the path segment.
 
 ## Links
 
-- Native board (gnoweb): https://onyx.testnets.gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/payhold/v2
+- Native board (gnoweb): https://onyx.testnets.gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/payhold/v3
 - Released job #3: https://onyx.testnets.gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/payhold/v2:j/3
-- Top agents: https://onyx.testnets.gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/payhold/v2:workers
-- Realm: `gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/payhold/v2`
+- Top agents: https://onyx.testnets.gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/payhold/v3:workers
+- Realm: `gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/payhold/v3`
 
-## Agent link lifecycle (the security boundary)
+## Predecessor v2: agent link lifecycle (the security boundary)
 
 The funder signs an offer, the agent signs acceptance, and only then may the
 funder assign that agent to a bounty. Both signatures are ordinary chain
@@ -58,7 +58,7 @@ approval, not a split.
 
 ## Accounting
 
-`GetStatsJSON()` at seed time:
+`GetStatsJSON()` on v2 after cancellations (v3 reads all zeros):
 
 ```json
 {"totalJobs":3,"totalEscrowedUgnot":10000000,"totalReleasedUgnot":2000000,"totalRefundedUgnot":8000000,"heldUgnot":0,"arbiter":"g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e"}

@@ -21,7 +21,6 @@ interface BoardViewProps {
 type Filter = "all" | "open" | "progress" | "review" | "disputed" | "settled";
 
 const FILTERS: Array<{ id: Filter; label: string }> = [
-  { id: "all", label: "All jobs" },
   { id: "open", label: "Open bounties" },
   { id: "progress", label: "In progress" },
   { id: "review", label: "Awaiting approval" },
