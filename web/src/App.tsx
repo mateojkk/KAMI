@@ -4,7 +4,7 @@ import { Mark } from "./components/Mark";
 import { SiteHeader } from "./components/SiteHeader";
 import { usePayholdData } from "./hooks/usePayholdData";
 import { AuthProvider, useAuth } from "./lib/auth";
-import { errorMessage, formatGnot, formatInteger, shortenHash, sleep } from "./lib/format";
+import { errorMessage, shortenHash, sleep } from "./lib/format";
 import {
   DEFAULT_REALM_PATH,
   buildCreateJobArgs,
@@ -196,8 +196,8 @@ function Shell() {
     setSelectedId(null);
     setNotice(
       next === "preview"
-        ? "Offline preview · the real seeded jobs, read-only."
-        : `Switching to ${getNetwork(next).label}…`,
+        ? "Offline preview. Read-only."
+        : `Switching to ${getNetwork(next).shortLabel}…`,
     );
   }, []);
 
@@ -239,9 +239,10 @@ function Shell() {
       ? `Reading ${network.label}…`
       : data.status === "error"
         ? `Chain read failed: ${data.error}`
-        : `${formatInteger(stats.totalJobs)} jobs · ${formatGnot(stats.heldUgnot)} held · ${formatGnot(stats.totalReleasedUgnot)} released`;
+        : "";
 
   const statusText = notice || chainStatus;
+  const showStatus = statusText !== "";
   const statusClass =
     data.status === "error"
       ? "is-error"
@@ -252,9 +253,6 @@ function Shell() {
           : "is-live";
 
   const gnowebUrl = network.gnowebUrl || getNetwork("onyx").gnowebUrl;
-  const refreshedAt = data.updatedAt
-    ? new Date(data.updatedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
-    : "not synced";
 
   if (!auth.ready) {
     return (
@@ -325,22 +323,10 @@ function Shell() {
             </div>
           )}
 
-          {isSite ? null : (
+          {isSite || !showStatus ? null : (
             <div className={`status-bar ${statusClass}`} role="status" aria-live="polite">
               <span className="status-bar__dot" aria-hidden="true" />
               <span className="status-bar__text">{statusText}</span>
-              <span className="status-bar__meta">
-                {network.shortLabel}
-                {data.height !== null ? ` · block ${data.height.toLocaleString()}` : ""} · {refreshedAt}
-              </span>
-              <button
-                type="button"
-                className="status-bar__refresh"
-                onClick={() => void data.refresh()}
-                aria-label="Refresh chain data"
-              >
-                ↻
-              </button>
             </div>
           )}
 

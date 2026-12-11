@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
-import { clearStoredWallet, connectAdena, restoreAdena, storeWallet } from "./gno";
+import { clearStoredWallet, connectAdena, readStoredWallet, restoreAdena, storeWallet } from "./gno";
 import { errorMessage } from "./format";
 import type { Role } from "./routes";
 
@@ -51,14 +51,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     let active = true;
+    // The stored address is the session. Adena is only needed to sign, so a
+    // locked or still-booting extension must not throw the user back to login.
+    const stored = readStoredWallet();
+    if (stored) {
+      setState({ role: "member", address: stored, ready: true, busy: false, error: "" });
+    } else {
+      setState((cur) => ({ ...cur, ready: true, role: readGuest() ? "guest" : null }));
+    }
+    // When Adena does answer, keep the address in sync (the user may have
+    // switched accounts in the extension).
     void restoreAdena().then((address) => {
-      if (!active) return;
-      setState((cur) => ({
-        ...cur,
-        ready: true,
-        address: address || "",
-        role: address ? "member" : readGuest() ? "guest" : null,
-      }));
+      if (!active || !address) return;
+      storeWallet(address);
+      setState({ role: "member", address, ready: true, busy: false, error: "" });
     });
     return () => {
       active = false;
