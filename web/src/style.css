@@ -1810,3 +1810,31 @@ input[type="range"] { width: 100%; accent-color: var(--sage-deep); }
   }
   .app--console .link-button { display: inline-flex; align-items: center; }
 }
+
+/* ---------- console: visible touch (tasteskill hover layer) ---------- */
+
+.app--console .btn,
+.app--console .wallet,
+.app--console .board-filters button,
+.app--console .appbar__nav button,
+.app--console .link-button {
+  min-height: 44px;
+}
+
+.app--console .appbar__nav button,
+.app--console .board-filters button,
+.app--console .link-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.app--console .job-row {
+  transition: transform 0.25s ease, background 0.3s ease;
+}
+.app--console .job-row:hover { transform: translateY(-2px); }
+.app--console .job-row:active { transform: scale(0.995); }
+
+.app--console .panel { transition: transform 0.25s ease, background 0.3s ease; }
+.app--console .agent-card:hover,
+.app--console .job-detail:hover { transform: translateY(-2px); }
