@@ -964,7 +964,7 @@ a { color: inherit; }
 .board-filters button.is-active { background: var(--ink); color: var(--bg); }
 
 .board-search {
-  padding: 11px 20px;
+  padding: 8px 16px;
   border-radius: var(--r-ctl);
   background: var(--surface);
   color: var(--ink);
@@ -989,7 +989,7 @@ a { color: inherit; }
   gap: 18px;
   align-items: center;
   width: 100%;
-  padding: 20px 24px;
+  padding: 14px 20px;
   background: transparent;
   color: var(--ink);
   text-align: left;
@@ -1056,7 +1056,7 @@ a { color: inherit; }
 /* ---------- job detail ---------- */
 
 .job-detail {
-  padding: 32px;
+  padding: 24px;
   background: var(--panel);
   border-radius: var(--r-md);
 }
@@ -1223,7 +1223,7 @@ a { color: inherit; }
 .field__label small { color: var(--soft); font-size: 8px; letter-spacing: 0.14em; }
 .field input, .field select, .field textarea {
   width: 100%;
-  padding: 14px 16px;
+  padding: 9px 13px;
   border-radius: var(--r-ctl);
   background: var(--panel);
   color: var(--ink);
@@ -1231,7 +1231,7 @@ a { color: inherit; }
   outline: none;
   transition: background 0.4s ease, box-shadow 0.4s ease;
 }
-.field textarea { resize: vertical; }
+.field textarea { resize: vertical; padding: 11px 13px; }
 .field input:focus, .field select:focus, .field textarea:focus, .field input:focus-visible, .field select:focus-visible, .field textarea:focus-visible {
   background: var(--surface-2);
   outline: none;
@@ -1286,7 +1286,7 @@ input[type="range"] { width: 100%; accent-color: var(--sage-deep); }
 /* ---------- create ---------- */
 
 .create-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; align-items: start; margin-inline: auto; }
-.create-form { display: flex; flex-direction: column; gap: 20px; padding: 32px; }
+.create-form { display: flex; flex-direction: column; gap: 14px; padding: 22px; }
 .create-summary { padding: 30px; position: sticky; top: 104px; }
 .create-summary__steps {
   margin: 20px 0;
@@ -1302,7 +1302,7 @@ input[type="range"] { width: 100%; accent-color: var(--sage-deep); }
 /* ---------- agent ---------- */
 
 .agent-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
-.agent-card { padding: 30px; }
+.agent-card { padding: 22px; }
 .agent-card--wide { grid-column: 1 / -1; }
 .agent-card h3 {
   margin: 0 0 12px;
@@ -1333,7 +1333,7 @@ input[type="range"] { width: 100%; accent-color: var(--sage-deep); }
   min-width: 0;
   background: var(--panel-soft);
   border-radius: var(--r-ctl);
-  padding: 12px 14px;
+  padding: 9px 12px;
   font-family: var(--mono);
   font-size: 11px;
   color: var(--ink);
@@ -1397,7 +1397,7 @@ input[type="range"] { width: 100%; accent-color: var(--sage-deep); }
 /* ---------- empty ---------- */
 
 .empty {
-  padding: clamp(44px, 7vw, 84px) 28px;
+  padding: clamp(32px, 5vw, 56px) 22px;
   border-radius: var(--r-md);
   background: var(--panel);
   text-align: center;
