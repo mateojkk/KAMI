@@ -148,14 +148,21 @@ export function JobDetail({
         <div>
           <dt>SUBMIT BY</dt>
           <dd>
-            block {job.submitDeadline.toLocaleString()} · {blocksRemaining(job.submitDeadline, height)}
+            block {job.submitDeadline.toLocaleString()}
+            {(() => {
+              const left = blocksRemaining(job.submitDeadline, height);
+              return left ? ` · ${left}` : "";
+            })()}
           </dd>
         </div>
         <div>
           <dt>REVIEW BY</dt>
           <dd>
             {job.reviewDeadline > 0
-              ? `block ${job.reviewDeadline.toLocaleString()} · ${blocksRemaining(job.reviewDeadline, height)}`
+              ? `block ${job.reviewDeadline.toLocaleString()}${(() => {
+                  const left = blocksRemaining(job.reviewDeadline, height);
+                  return left ? ` · ${left}` : "";
+                })()}`
               : "after submission"}
           </dd>
         </div>

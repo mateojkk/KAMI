@@ -103,7 +103,7 @@ export function validateJobText(raw: string, label: string, maxBytes = 240): str
 /** Human countdown from a block deadline. */
 export function blocksRemaining(deadline: number, height: number | null): string {
   if (deadline <= 0) return "no deadline";
-  if (height === null) return `block ${formatInteger(deadline)}`;
+  if (height === null) return "";
   const diff = deadline - height;
   if (diff < 0) return `${formatInteger(-diff)} blocks overdue`;
   if (diff === 0) return "due now";

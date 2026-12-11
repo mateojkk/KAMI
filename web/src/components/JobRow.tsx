@@ -1,4 +1,4 @@
-import { blocksRemaining, formatGnot, shortenAddress } from "../lib/format";
+import { blocksRemaining, formatGnot, formatInteger, shortenAddress } from "../lib/format";
 import type { JobRecord } from "../types/payhold";
 
 interface JobRowProps {
@@ -50,7 +50,7 @@ export function JobRow({ job, selected = false, height, onSelect }: JobRowProps)
         </span>
       </span>
       <span className="job-row__deadline">
-        {deadlineLabel}: {blocksRemaining(deadline, height)}
+        {deadlineLabel}: {blocksRemaining(deadline, height) || `block ${formatInteger(deadline)}`}
       </span>
       <span className={`status-chip ${stateClass(job.state)}`}>{job.state}</span>
     </button>

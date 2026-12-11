@@ -56,8 +56,9 @@ Bump the version segment for any realm code change that has to go on-chain.
 
 ## Web notes
 
-- Routes: `/` site, `/login`, `/app` board, `/app/create`, `/app/agent`, `/app/workers`
-  (SPA rewrite in both `vercel.json` files).
+- Routes: `/` site, `/login`, `/app` board, `/app/job/:id` single job, `/app/create`,
+  `/app/agent`, `/app/workers` (SPA rewrite in both `vercel.json` files). The board opens
+  a job as its own page; it no longer keeps a detail panel on the right.
 - The marketing site and the console never share chrome: `SiteHeader` for `/`, `AppBar` for `/app/*`, neither on `/login`.
 - Access lives in `web/src/lib/routes.ts` (`ACCESS`/`canAccess`) and is enforced in `App.tsx`; `create` requires a wallet, the rest of `/app` accepts a guest session. `web/src/lib/auth.tsx` owns the session (address only, no keys).
 - Native gnoweb sub-routes use the modern `:args` form: `/r/<pkg>:j/1`, `/r/<pkg>:workers`.

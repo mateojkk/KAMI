@@ -14,11 +14,12 @@ import {
   gnowebWorkersUrl,
   type NetworkId,
 } from "./lib/gno";
-import { ACCESS, canAccess, pathForView, viewFromPath } from "./lib/routes";
+import { ACCESS, canAccess, jobIdFromPath, pathForJob, pathForView, viewFromPath } from "./lib/routes";
 import { AgentView } from "./views/AgentView";
 import { BoardView } from "./views/BoardView";
 import { CreateView } from "./views/CreateView";
 import { LandingView } from "./views/LandingView";
+import { JobView } from "./views/JobView";
 import { LoginView } from "./views/LoginView";
 import { WorkersView } from "./views/WorkersView";
 import type { JobRecord } from "./types/payhold";
@@ -51,14 +52,15 @@ function Shell() {
   const [networkId, setNetworkId] = useState<NetworkId>("onyx");
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
-  const [selectedId, setSelectedId] = useState<number | null>(null);
+  const [selectedId, setSelectedId] = useState<number | null>(() => jobIdFromPath(window.location.pathname));
   const [blocked, setBlocked] = useState<View | null>(null);
+  const [blockedPath, setBlockedPath] = useState<string | null>(null);
 
   const data = usePayholdData(networkId);
   const { jobs, stats, network } = data;
 
-  const selected = useMemo(
-    () => jobs.find((job) => job.id === selectedId) ?? jobs[0] ?? null,
+  const activeJob = useMemo(
+    () => (selectedId === null ? null : jobs.find((job) => job.id === selectedId) ?? null),
     [jobs, selectedId],
   );
 
@@ -79,8 +81,25 @@ function Shell() {
     setView(next);
   }, []);
 
+  /** Return to the route the guard interrupted, keeping a job id in the URL. */
+  const resumeRoute = useCallback(
+    (target: View) => {
+      const path = target === "job" && blockedPath ? blockedPath : pathForView(target);
+      if (window.location.pathname !== path) {
+        window.history.replaceState({}, "", path);
+      }
+      setView(target);
+      if (target === "job") setSelectedId(jobIdFromPath(path));
+    },
+    [blockedPath],
+  );
+
   useEffect(() => {
-    const onPopState = () => setView(viewFromPath(window.location.pathname));
+    const onPopState = () => {
+      const next = viewFromPath(window.location.pathname);
+      setView(next);
+      if (next === "job") setSelectedId(jobIdFromPath(window.location.pathname));
+    };
     window.addEventListener("popstate", onPopState);
     return () => window.removeEventListener("popstate", onPopState);
   }, []);
@@ -100,6 +119,7 @@ function Shell() {
     if (view === "landing" || view === "login") return;
     if (canAccess(view, auth.role)) return;
     setBlocked(view);
+    setBlockedPath(window.location.pathname);
     replaceView("login");
   }, [auth.ready, auth.role, view, replaceView]);
 
@@ -108,15 +128,9 @@ function Shell() {
     if (!auth.ready || view !== "login" || auth.role !== "member") return;
     const target = blocked && canAccess(blocked, "member") ? blocked : "board";
     setBlocked(null);
-    replaceView(target);
-  }, [auth.ready, auth.role, view, blocked, replaceView]);
-
-  useEffect(() => {
-    if (jobs.length === 0) return;
-    if (selectedId === null || !jobs.some((job) => job.id === selectedId)) {
-      setSelectedId(jobs[0]!.id);
-    }
-  }, [jobs, selectedId]);
+    setBlockedPath(null);
+    resumeRoute(target);
+  }, [auth.ready, auth.role, view, blocked, replaceView, resumeRoute]);
 
   useEffect(() => {
     if (!notice) return;
@@ -209,13 +223,15 @@ function Shell() {
 
   const openLogin = useCallback(() => navigate("login"), [navigate]);
 
-  const openJob = useCallback(
-    (id: number) => {
-      setSelectedId(id);
-      navigate("board");
-    },
-    [navigate],
-  );
+  const openJob = useCallback((id: number) => {
+    const path = pathForJob(id);
+    if (window.location.pathname !== path) {
+      window.history.pushState({}, "", path);
+    }
+    setSelectedId(id);
+    setView("job");
+    window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
+  }, []);
 
   const scrollToSection = useCallback(
     (id: string) => {
@@ -300,13 +316,15 @@ function Shell() {
           onSignedIn={() => {
             const target = blocked && canAccess(blocked, "member") ? blocked : "board";
             setBlocked(null);
-            navigate(target);
+            setBlockedPath(null);
+            resumeRoute(target);
           }}
           onGuest={() => {
             const target = blocked && canAccess(blocked, "guest") ? blocked : "board";
             setBlocked(null);
+            setBlockedPath(null);
             auth.continueAsGuest();
-            navigate(target);
+            resumeRoute(target);
           }}
           onExit={() => navigate("landing")}
         />
@@ -347,16 +365,28 @@ function Shell() {
             <BoardView
               jobs={jobs}
               stats={stats}
-              selected={selected}
               height={data.height}
+              error={data.status === "error" ? data.error : ""}
+              onOpen={openJob}
+              onNavigate={navigate}
+              onRefresh={data.refresh}
+              onPreview={() => setNetworkId("preview")}
+            />
+          ) : null}
+
+          {view === "job" ? (
+            <JobView
+              job={activeJob}
+              jobId={selectedId}
+              loading={data.status === "loading"}
               wallet={wallet}
+              arbiter={stats.arbiter}
               busy={busy}
               readOnly={network.id === "preview" || auth.role !== "member"}
+              height={data.height}
               network={network}
               gnowebUrl={gnowebUrl}
-              error={data.status === "error" ? data.error : ""}
-              onSelect={setSelectedId}
-              onNavigate={navigate}
+              onBack={() => navigate("board")}
               onClaim={(id) => act("Claim bounty", "ClaimJob", [String(id)])()}
               onSubmit={(id, proof) => act("Submit work", "SubmitWork", [String(id), proof])()}
               onApprove={(id) => act("Release escrow", "ApproveRelease", [String(id)])()}
@@ -366,8 +396,6 @@ function Shell() {
               onSettle={(id) => act("Settle expired job", "SettleExpired", [String(id)])()}
               onCancel={(id) => act("Cancel bounty", "CancelJob", [String(id)])()}
               onNotice={setNotice}
-              onRefresh={data.refresh}
-              onPreview={() => setNetworkId("preview")}
             />
           ) : null}
 
