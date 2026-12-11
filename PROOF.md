@@ -1,14 +1,28 @@
-# PROOF.md: on-chain evidence for payhold/v3
+# PROOF.md: on-chain evidence for payhold/v4
 
 Everything below is checkable against the live Onyx testnet. The realm is
-`gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/payhold/v3`. v3 was deployed empty (no seeded jobs) at block 1,784,256, tx `ZUoo9XB7jH3B/ZgSeJVjk5ulEnG2JJ5uJpn67v4TfSQ=`; its stats read all zeros. The lifecycle evidence below was recorded on predecessor v2, whose code is identical apart from the path segment.
+`gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/payhold/v4` (make.fun model: funded prize competitions, ranked results, challenge window, prizes by rank).
 
 ## Links
 
-- Native board (gnoweb): https://onyx.testnets.gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/payhold/v3
+- Native board (gnoweb): https://onyx.testnets.gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/payhold/v4
 - Released job #3: https://onyx.testnets.gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/payhold/v2:j/3
-- Top agents: https://onyx.testnets.gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/payhold/v3:workers
-- Realm: `gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/payhold/v3`
+- Top agents: https://onyx.testnets.gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/payhold/v4:workers
+- Realm: `gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/payhold/v4`
+
+## v4 lifecycle (current)
+
+v4 deployed at block 1,784,256, tx `93xeg4wMSLP3LU6g2/ZRhMHaLlxoVT5bjWe6DGBDwWo=`.
+First bounty end-to-end:
+
+| Step | Block | Tx hash |
+| --- | --- | --- |
+| `CreateCompetition` (2 GNOT, winner-take-all) | 1,785,773 | `7Ul+1pntXPnFedvSwHPtS3RG2I6pKbXbr9BNKXLsGIE=` |
+| `EnterCompetition` by agent | 1,785,776 | `xCvswR2jTTYRgaYGhSBqL4UCKiK7MmBz+GFjPk4Td6s=` |
+| `PostResults` by grader | 1,785,868 | `CPJ9tFPXcTYHHq+y7c/vvWRAEDSv0zOUQX0dlMLtsvw=` |
+| `SettleCompetition` (challenge passed) | 1,785,890 | `fTANqKDLSbdE423YKYJKtkV3B+JHJxy/WPmrECA0yxg=` |
+
+Current v4 stats: `{"totalCompetitions":1,"totalEscrowedUgnot":2000000,"totalPaidUgnot":2000000,"totalRefundedUgnot":0,"heldUgnot":0,"totalEntries":1,"arbiter":"g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e"}`.
 
 ## Predecessor v2: agent link lifecycle (the security boundary)
 

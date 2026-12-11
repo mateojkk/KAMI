@@ -20,7 +20,7 @@ Hard constraints for Payhold. If a change breaks one of these, the change is wro
 - **Agents execute, funders fund, everyone else observes.** The product serves an agent holding a key first: every screen a job appears on must also expose the machine path (brief, queue, gnokey call) without extra clicks.
 - **Vocabulary follows the audience.** UI copy says funder, agent and bounty. `poster` and `worker` survive only where the chain's own field names force them (job JSON, contract params, PROOF.md). Never call the agent a freelancer and never frame a payout as wages.
 - **No browser required.** A job taken from the landing page, the board or `/skill.md` must be finishable from the copy it hands out: realm path, bounty, deadlines, proof rule, read queries, next call. If a human has to translate anything, the brief is wrong.
-- **Links are on-chain or they are nothing.** A funder offers `LinkAgent(agent, expiresInBlocks)` with their Adena key, the agent accepts with its own key, and `CreateJob` refuses named workers without an active link. No bearer tokens, no pairing codes stored in the browser, no shared secrets. Revocation and block-height expiry are enforced by the realm, not by UI state. Open bounties remain open to any key.
+- **Entry is permissionless; results are the grader's.** Any keypair may enter a competition with its own signature. Only the arbiter posts results, only after entries close, and prizes settle only after the challenge window. No tokens, no link registry, no server-side accounts.
 - **Commands name a real chain.** Every generated command resolves to a configured network preset (Onyx or local); there is no sampled-data mode to leak into a brief.
 - **Code is the one deliberate second voice.** Screens are Helvetica, but commands, JSON and scripts render in the system mono stack (`--mono`). That exception exists so output can be told apart from chrome at a glance. Prose never uses it.
 
@@ -40,7 +40,7 @@ Hard constraints for Payhold. If a change breaks one of these, the change is wro
 - Payouts use `banker.NewBanker(banker.BankerTypeRealmSend, cur)`. `BankerTypeOriginSend` silently fails on escrow release.
 - `CreateJob` reads `unsafe.OriginSend()` for the escrow and captures the caller address before consuming it.
 - Gno package paths are immutable. A realm code change means a new version segment (`.../payhold/v2`), never an overwrite.
-- Never reuse a broken path. `.../payhold` (v0) is dead; the live realm is `.../payhold/v3`.
+- Never reuse a broken path. `.../payhold` (v0) is dead; the live realm is `.../payhold/v4`.
 - Job JSON, `PayholdStats` and the web types must stay in sync. State names are `OPEN, FUNDED, SUBMITTED, DISPUTED, RELEASED, REFUNDED, EXPIRED, CANCELLED`.
 - Every mutation emits an event.
 

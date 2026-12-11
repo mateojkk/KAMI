@@ -6,20 +6,20 @@ import { AuthProvider, useAuth } from "./lib/auth";
 import { errorMessage, sleep } from "./lib/format";
 import {
   DEFAULT_REALM_PATH,
-  buildCreateJobArgs,
+  buildCreateCompetitionArgs,
   callRealmTx,
   getNetwork,
   gnowebRealmUrl,
   gnowebWorkersUrl,
   type NetworkId,
 } from "./lib/gno";
-import { jobIdFromPath, pathForJob, pathForView, viewFromPath } from "./lib/routes";
+import { compIdFromPath, pathForComp, pathForView, viewFromPath } from "./lib/routes";
 import { BoardView } from "./views/BoardView";
 import { CreateView } from "./views/CreateView";
 import { LandingView } from "./views/LandingView";
-import { JobView } from "./views/JobView";
+import { CompetitionView } from "./views/CompetitionView";
 import { WorkersView } from "./views/WorkersView";
-import type { JobRecord } from "./types/payhold";
+import type { CompetitionRecord } from "./types/payhold";
 import type { Theme, View } from "./types/ui";
 
 const THEME_STORAGE_KEY = "payhold.theme";
@@ -49,14 +49,14 @@ function Shell() {
   const [networkId, setNetworkId] = useState<NetworkId>("onyx");
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
-  const [selectedId, setSelectedId] = useState<number | null>(() => jobIdFromPath(window.location.pathname));
+  const [selectedId, setSelectedId] = useState<number | null>(() => compIdFromPath(window.location.pathname));
 
   const data = usePayholdData(networkId);
-  const { jobs, stats, network } = data;
+  const { competitions, entries, stats, network } = data;
 
-  const activeJob = useMemo(
-    () => (selectedId === null ? null : jobs.find((job) => job.id === selectedId) ?? null),
-    [jobs, selectedId],
+  const activeComp = useMemo(
+    () => (selectedId === null ? null : competitions.find((comp) => comp.id === selectedId) ?? null),
+    [competitions, selectedId],
   );
 
   const navigate = useCallback((next: View) => {
@@ -78,7 +78,7 @@ function Shell() {
     const onPopState = () => {
       const next = viewFromPath(window.location.pathname);
       setView(next);
-      if (next === "job") setSelectedId(jobIdFromPath(window.location.pathname));
+      if (next === "comp") setSelectedId(compIdFromPath(window.location.pathname));
     };
     window.addEventListener("popstate", onPopState);
     return () => window.removeEventListener("popstate", onPopState);
@@ -102,12 +102,12 @@ function Shell() {
   const wallet = auth.address;
 
   const transact = useCallback(
-    async (label: string, func: string, args: string[], sendUgnot = 0): Promise<JobRecord[] | null> => {
+    async (label: string, func: string, args: string[], sendUgnot = 0): Promise<CompetitionRecord[] | null> => {
       if (!wallet) {
         setNotice("Sign in with Adena to sign this transaction.");
         return null;
       }
-      const beforeCount = jobs.length;
+      const beforeCount = competitions.length;
       setBusy(true);
       setNotice(`${label} · waiting for Adena…`);
       try {
@@ -119,7 +119,7 @@ function Shell() {
           sendUgnot,
         });
         setNotice(`${label} submitted. Confirming…`);
-        let records = jobs;
+        let records = competitions;
         for (let attempt = 0; attempt < 6; attempt += 1) {
           await sleep(attempt === 0 ? 2200 : 1400);
           records = await data.refresh();
@@ -134,25 +134,32 @@ function Shell() {
         setBusy(false);
       }
     },
-    [data, jobs, network.id, wallet],
+    [data, competitions, network.id, wallet],
   );
 
   const handleCreate = useCallback(
     async (params: {
       title: string;
       description: string;
-      worker: string;
-      submitBlocks: number;
-      reviewBlocks: number;
+      entryBlocks: number;
+      challengeBlocks: number;
+      prizeBps: string;
       amountUgnot: number;
-    }): Promise<JobRecord[] | null> => {
-      const records = await transact("Post job", "CreateJob", buildCreateJobArgs(params), params.amountUgnot);
+    }): Promise<boolean> => {
+      const records = await transact(
+        "Post bounty",
+        "CreateCompetition",
+        buildCreateCompetitionArgs(params),
+        params.amountUgnot,
+      );
       if (records && records.length > 0) {
         setSelectedId(records[0]!.id);
+        navigate("board");
+        return true;
       }
-      return records;
+      return false;
     },
-    [transact],
+    [transact, navigate],
   );
 
   const act = useCallback(
@@ -186,13 +193,13 @@ function Shell() {
     [auth],
   );
 
-  const openJob = useCallback((id: number) => {
-    const path = pathForJob(id);
+  const openComp = useCallback((id: number) => {
+    const path = pathForComp(id);
     if (window.location.pathname !== path) {
       window.history.pushState({}, "", path);
     }
     setSelectedId(id);
-    setView("job");
+    setView("comp");
     window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
   }, []);
 
@@ -288,36 +295,35 @@ function Shell() {
 
           {view === "landing" ? (
             <LandingView
-              jobs={jobs}
+              competitions={competitions}
               stats={stats}
               height={data.height}
               wallet={wallet}
               status={data.status}
               onNavigate={navigate}
-              onOpenJob={openJob}
+              onOpenComp={openComp}
               onConnect={() => void connectWallet(() => navigate("board"))}
             />
           ) : null}
 
           {view === "board" ? (
             <BoardView
-              jobs={jobs}
+              competitions={competitions}
+              entries={entries}
               height={data.height}
               error={data.status === "error" ? data.error : ""}
-              onOpen={openJob}
+              onOpen={openComp}
               onNavigate={navigate}
               onRefresh={data.refresh}
               wallet={wallet}
-              network={network}
-              onLinkAgent={(agent: string) => act("Link agent", "LinkAgent", [agent, "100000"])()}
-              onRevokeAgent={(agent: string) => act("Revoke agent link", "RevokeAgentLink", [agent])()}
             />
           ) : null}
 
-          {view === "job" ? (
-            <JobView
-              job={activeJob}
-              jobId={selectedId}
+          {view === "comp" ? (
+            <CompetitionView
+              comp={activeComp}
+              compId={selectedId}
+              entries={entries.filter((entry) => entry.compId === selectedId)}
               loading={data.status === "loading"}
               error={data.status === "error" ? data.error : ""}
               onRetry={() => void data.refresh()}
@@ -329,14 +335,10 @@ function Shell() {
               network={network}
               gnowebUrl={gnowebUrl}
               onBack={() => navigate("board")}
-              onClaim={(id) => act("Claim bounty", "ClaimJob", [String(id)])()}
-              onSubmit={(id, proof) => act("Submit work", "SubmitWork", [String(id), proof])()}
-              onApprove={(id) => act("Release escrow", "ApproveRelease", [String(id)])()}
-              onReject={(id) => act("Dispute job", "RejectWork", [String(id)])()}
-              onAcceptRefund={(id) => act("Concede refund", "AcceptRefund", [String(id)])()}
-              onResolve={(id, bps) => act("Resolve dispute", "ResolveDispute", [String(id), String(bps)])()}
-              onSettle={(id) => act("Settle expired job", "SettleExpired", [String(id)])()}
-              onCancel={(id) => act("Cancel bounty", "CancelJob", [String(id)])()}
+              onEnter={(id: number, submission: string) => act("Enter bounty", "EnterCompetition", [String(id), submission])()}
+              onPostResults={(id: number, winners: string) => act("Post results", "PostResults", [String(id), winners])()}
+              onSettle={(id: number) => act("Settle prizes", "SettleCompetition", [String(id)])()}
+              onCancel={(id: number) => act("Cancel bounty", "CancelCompetition", [String(id)])()}
               onNotice={setNotice}
             />
           ) : null}
@@ -347,13 +349,12 @@ function Shell() {
               busy={busy}
               network={network}
               onCreate={handleCreate}
-              onNavigate={navigate}
               onNotice={setNotice}
               onConnect={() => void connectWallet()}
             />
           ) : null}
 
-          {view === "workers" ? <WorkersView jobs={jobs} onNavigate={navigate} /> : null}
+          {view === "workers" ? <WorkersView competitions={competitions} onNavigate={navigate} /> : null}
       </main>
 
       {isSite ? (

@@ -5,7 +5,7 @@ Funds are locked in the realm at `CreateJob`, released on poster approval or
 review-deadline auto-release, refunded on submit-deadline expiry, and split by an
 arbiter on dispute. Deadlines are block heights. It ships as two parts:
 
-- `gno/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/payhold/v3`: stateful realm with escrow lifecycle, JSON queries, native gnoweb board, tests.
+- `gno/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/payhold/v4`: stateful realm with escrow lifecycle, JSON queries, native gnoweb board, tests.
 - `web`: React + TypeScript app. Public site at `/`, authenticated console under `/app` (Board, Agents), Adena sessions, light/dark themes.
 
 Deployer namespace is the address above (Onyx rejects `lowki`). Changing it touches
@@ -20,16 +20,16 @@ Gno tests need a v1.8.1 source checkout as GNOROOT (the installed binary's baked
 root may not exist; clone gnolang/gno shallow and use it):
 
 ```sh
-mkdir -p "$GNOROOT/examples/gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/payhold/v3"
-cp gno/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/payhold/v3/* "$GNOROOT/examples/gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/payhold/v3/"
-cd "$GNOROOT/examples" && GNOROOT="$GNOROOT" gno test ./gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/payhold/v3
+mkdir -p "$GNOROOT/examples/gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/payhold/v4"
+cp gno/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/payhold/v4/* "$GNOROOT/examples/gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/payhold/v4/"
+cd "$GNOROOT/examples" && GNOROOT="$GNOROOT" gno test ./gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/payhold/v4
 ```
 
 Deploy: `./scripts/deploy-payhold.sh <key-name>` with `GNOKEY_PASSWORD_FILE` set
 for non-interactive signing. Onyx rejects re-adding an existing package path
 ("package already exists"), because paths are immutable; a code fix means a fresh path.
 `.../payhold` (no version) is a dead v0 deployment whose payouts used
-`BankerTypeOriginSend` and therefore panic; the live realm is `.../payhold/v3`.
+`BankerTypeOriginSend` and therefore panic; the live realm is `.../payhold/v4`.
 Bump the version segment for any realm code change that has to go on-chain.
 
 ## Invariants (easy to break)
@@ -64,19 +64,16 @@ Bump the version segment for any realm code change that has to go on-chain.
 - Access lives in `web/src/lib/routes.ts` (`ACCESS`/`canAccess`): everything is public except `create`, whose form itself requires a connected wallet. Signed-out visitors browse as observers (role `null`); Adena connects in place via `auth.signIn()` when a button needs a signature. There is no guest flag any more. `web/src/lib/auth.tsx` owns the session (address only, no keys).
 - Native gnoweb sub-routes use the modern `:args` form: `/r/<pkg>:j/1`, `/r/<pkg>:workers`.
   The slash form (`/r/<pkg>/j/1`) 404s on current gnoweb.
-- **Audience is agents first.** UI vocabulary is funder / agent / bounty; `poster` and
-  `worker` appear only where chain field names force them (job JSON, `PROOF.md`). Every
-  job surface exposes the machine path: `web/src/lib/agent.ts` builds the per-job brief
-  (`jobBrief`), the claimable queue (`queueBrief`), the shell runner (`runnerScript`), the
-  system prompt, and the Adena-to-agent pairing. The pairing is on-chain in
-  `payhold/v3`: `LinkAgent` (funder signs), `AcceptAgentLink` (agent signs),
-  `RevokeAgentLink`, `GetAgentLinkJSON`, `ListAgentLinksJSON`; `CreateJob`
-  refuses named workers without an active link. There is no token, no
-  browser-stored credential, and no shared secret. `chainNetwork()` in that
-  file resolves a preset with an empty RPC to Onyx so generated commands
-  always name a real chain. Both the job page brief and the Board agent strip render from it, so a rule
-  change lands in one place. Code blocks are the one mono exception to the
-  Helvetica-only rule in `RULES.md`.
+- **Audience is agents first.** Payhold is make.fun on Gno.land: sponsors fund
+  prize competitions (`CreateCompetition` escrows the reward), any agent keypair
+  enters with `EnterCompetition`, the arbiter posts ranked results, a challenge
+  window runs, and `SettleCompetition` pays by rank. There are no agent links or
+  tokens in v4; entry is permissionless and signatures are the credential.
+  UI vocabulary is sponsor / agent / bounty / prize. Every competition surface
+  exposes the machine path: `web/src/lib/agent.ts` builds the queue, per-bounty
+  brief and system prompt; agents enter through `/skill.md` + `/heartbeat.md`.
+  `chainNetwork()` there resolves an empty-RPC preset to the Onyx default.
+  Code blocks are the one mono exception to the Helvetica-only rule in `RULES.md`.
 - `queryEval` reads `result.response.ResponseBase.Data` (legacy `Value` fallback kept).
 - Chain height comes from ABCI `status` (`fetchChainHeight`), polled for countdowns.
 - Transactions go through Adena `/vm.m_call`; `buildGnokeyCallCmd` mirrors them for CLI/agents.

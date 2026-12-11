@@ -1,6 +1,6 @@
-import type { JobRecord, PayholdStats } from "../types/payhold";
+import type { CompetitionRecord, EntryRecord, PayholdStats } from "../types/payhold";
 
-export const DEFAULT_REALM_PATH = "gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/payhold/v3";
+export const DEFAULT_REALM_PATH = "gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/payhold/v4";
 
 export type NetworkId = "local" | "onyx";
 
@@ -225,42 +225,45 @@ export async function queryEval(rpcUrl: string, expression: string): Promise<str
   return parseGnoStringResult(fromBase64(encoded));
 }
 
-/** Fetches every page of `ListJobsJSON`, newest first. */
-export async function fetchRealmJobs(
+/** Fetches every page of `ListCompetitionsJSON`, newest first, plus entries. */
+export async function fetchCompetitions(
   rpcUrl: string,
   realmPath: string,
-): Promise<{ jobs: JobRecord[]; stats: PayholdStats }> {
+): Promise<{ competitions: CompetitionRecord[]; entries: EntryRecord[]; stats: PayholdStats }> {
   // Stats and page zero go out together: serial round-trips double the
   // exposure to a flaky node. Further pages (rare) follow from the count.
   const [statsRaw, firstPage] = await Promise.all([
     queryEval(rpcUrl, `${realmPath}.GetStatsJSON()`),
-    queryEval(rpcUrl, `${realmPath}.ListJobsJSON(0,50)`),
+    queryEval(rpcUrl, `${realmPath}.ListCompetitionsJSON(0,50)`),
   ]);
   const stats = JSON.parse(statsRaw) as PayholdStats;
-  const pages = Math.ceil(stats.totalJobs / 50);
-  if (pages <= 1) {
-    const jobs = (JSON.parse(firstPage) as JobRecord[]).sort((a, b) => b.id - a.id);
-    return { jobs, stats };
-  }
-  const rest = await Promise.all(
-    Array.from({ length: pages - 1 }, (_, i) =>
-      queryEval(rpcUrl, `${realmPath}.ListJobsJSON(${(i + 1) * 50},50)`),
-    ),
+  const pages = Math.ceil(stats.totalCompetitions / 50);
+  let competitions: CompetitionRecord[] = (JSON.parse(firstPage) as CompetitionRecord[]).sort(
+    (a, b) => b.id - a.id,
   );
-  const pageResults = [firstPage, ...rest];
-  const jobs = pageResults
-    .flatMap((page) => JSON.parse(page) as JobRecord[])
-    .sort((left, right) => right.id - left.id);
-  return { jobs, stats };
+  if (pages > 1) {
+    const rest = await Promise.all(
+      Array.from({ length: pages - 1 }, (_, i) =>
+        queryEval(rpcUrl, `${realmPath}.ListCompetitionsJSON(${(i + 1) * 50},50)`),
+      ),
+    );
+    competitions = [firstPage, ...rest]
+      .flatMap((page) => JSON.parse(page) as CompetitionRecord[])
+      .sort((left, right) => right.id - left.id);
+  }
+  const entryPages = await Promise.all(
+    competitions.map((comp) => fetchCompetitionEntries(rpcUrl, realmPath, comp.id)),
+  );
+  return { competitions, entries: entryPages.flat(), stats };
 }
 
-export async function fetchJobRecord(
+export async function fetchCompetitionEntries(
   rpcUrl: string,
   realmPath: string,
-  id: number,
-): Promise<JobRecord> {
-  const raw = await queryEval(rpcUrl, `${realmPath}.GetJobJSON(${id})`);
-  return JSON.parse(raw) as JobRecord;
+  compId: number,
+): Promise<EntryRecord[]> {
+  const raw = await queryEval(rpcUrl, `${realmPath}.ListEntriesJSON(${compId})`);
+  return JSON.parse(raw) as EntryRecord[];
 }
 
 /** Latest chain height for deadline countdowns (ABCI status). */
@@ -386,19 +389,19 @@ export async function callRealmTx(params: {
   return result.data?.hash ?? "submitted";
 }
 
-export function buildCreateJobArgs(params: {
+export function buildCreateCompetitionArgs(params: {
   title: string;
   description: string;
-  worker: string;
-  submitBlocks: number;
-  reviewBlocks: number;
+  entryBlocks: number;
+  challengeBlocks: number;
+  prizeBps: string;
 }): string[] {
   return [
     params.title,
     params.description,
-    params.worker,
-    String(params.submitBlocks),
-    String(params.reviewBlocks),
+    String(params.entryBlocks),
+    String(params.challengeBlocks),
+    params.prizeBps,
   ];
 }
 

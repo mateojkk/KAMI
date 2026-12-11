@@ -3,7 +3,7 @@ import type { View } from "../types/ui";
 export const PATHS: Record<View, string> = {
   landing: "/",
   board: "/app",
-  job: "/app/job",
+  comp: "/app/comp",
   create: "/app/create",
   workers: "/app/workers",
 };
@@ -15,7 +15,7 @@ export type Access = "public" | "member";
 export const ACCESS: Record<View, Access> = {
   landing: "public",
   board: "public",
-  job: "public",
+  comp: "public",
   create: "member",
   workers: "public",
 };
@@ -24,13 +24,13 @@ export function pathForView(view: View): string {
   return PATHS[view];
 }
 
-export function pathForJob(id: number): string {
-  return `/app/job/${id}`;
+export function pathForComp(id: number): string {
+  return `/app/comp/${id}`;
 }
 
-/** The job id in `/app/job/123`, or null on any other path. */
-export function jobIdFromPath(pathname: string): number | null {
-  const match = pathname.match(/^\/app\/job\/(\d+)/);
+/** The competition id in `/app/comp/123` (legacy `/app/job/123` too), or null. */
+export function compIdFromPath(pathname: string): number | null {
+  const match = pathname.match(/^\/app\/(?:comp|job)\/(\d+)/);
   if (!match) return null;
   const id = Number(match[1]);
   return Number.isSafeInteger(id) && id > 0 ? id : null;
@@ -40,7 +40,7 @@ export function viewFromPath(pathname: string): View {
   if (pathname.startsWith("/app/create")) return "create";
   if (pathname.startsWith("/app/agent")) return "board"; // retired: agent entry is /skill.md
   if (pathname.startsWith("/app/workers")) return "workers";
-  if (pathname.startsWith("/app/job")) return "job";
+  if (pathname.startsWith("/app/comp") || pathname.startsWith("/app/job")) return "comp";
   if (pathname.startsWith("/app")) return "board";
   if (pathname.startsWith("/login")) return "board"; // retired: old links land on the board
   return "landing";

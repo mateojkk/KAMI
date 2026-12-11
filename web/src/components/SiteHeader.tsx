@@ -7,10 +7,8 @@ interface SiteHeaderProps {
 }
 
 const SECTIONS = [
-  { id: "loop", label: "The loop" },
-  { id: "lifecycle", label: "Lifecycle" },
-  { id: "philosophy", label: "Why it holds" },
-  { id: "faq", label: "FAQ" },
+  { id: "board", label: "Bounties" },
+  { id: "how", label: "How it works" },
 ];
 
 /** Marketing chrome. Never shows app navigation: this is the public site. */

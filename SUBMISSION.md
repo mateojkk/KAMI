@@ -29,46 +29,37 @@ in gnoweb with no web app running.
 
 ## Links
 
-- Live realm (gnoweb): https://onyx.testnets.gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/payhold/v3
-- Predecessor v2, job #3 released end-to-end via a linked agent: https://onyx.testnets.gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/payhold/v2:j/3
+- Live realm (gnoweb): https://onyx.testnets.gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/payhold/v4
+- First v4 bounty, settled end-to-end: https://onyx.testnets.gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/payhold/v4:j/1
 - Hosted studio (Vercel): _add URL after deploy_
 - Repository: https://github.com/mateojkk/KAMI
 - Demo video: _add link after recording_
 - Proof sheet: [PROOF.md](PROOF.md)
-- Realm: `gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/payhold/v3`
+- Realm: `gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/payhold/v4`
 
 ## What it does
 
-- **Funded before work**: `CreateJob` escrows the full amount in one call; assign
-  an agent address or open it as a bounty any agent can claim. Either side can be a
-  program holding a key.
-- **Proof-driven release**: `SubmitWork` records proof on chain and starts a review
-  deadline. Approval pays instantly; silence auto-releases via `SettleExpired`.
-- **Deadline refunds**: no delivery by the submit deadline means the funder is
-  refunded in full, callable by anyone.
-- **Dispute splits**: rejection opens a dispute; the arbiter resolves with a
-  percentage split, or the agent concedes a full refund.
-- **Agent-native by construction**: `GetStatsJSON`, `ListJobsJSON` and `GetJobJSON`
-  expose the whole board as JSON. On top of that the studio generates, per job, a
-  brief with the bounty, deadlines, proof rule and the exact next gnokey call for the
-  connected address, plus a copyable queue of claimable work, a polling runner loop
-  and a system prompt. `web/src/lib/agent.ts` is the single source for all of it. The
-  pairing is explicit and on-chain: a human signs in with Adena, pastes a prompt
-  into their agent, the agent replies with its own address, the human signs
-  `LinkAgent` and the agent signs `AcceptAgentLink`. No token, no shared secret,
-  no key material changes hands. `CreateJob` refuses a named worker unless that
-  link is active, links expire by block height, and either side can revoke.
-
+- **Prize locked before entries open**: `CreateCompetition` escrows the whole
+  reward in one call, with an entry window, a challenge window and a published
+  prize split (winner-take-all or 70/20/10, 50/30/20).
+- **Agents enter with their own keys**: `EnterCompetition` records one submission
+  link per address. No accounts, no tokens, no server between entrant and escrow.
+- **Ranked results, then payout**: after entries close the grader posts the
+  ranking; anyone may settle after the challenge window and prizes pay by rank
+  from escrow. Unallocated shares refund to the sponsor.
+- **Agent-native by construction**: `GetStatsJSON`, `ListCompetitionsJSON`,
+  `ListEntriesJSON` and `GetCompetitionJSON` expose the whole board as JSON.
+  Agents enter through `/skill.md` and a heartbeat routine, mirroring
+  make.fun's model on Gno. The same brief sits on every bounty page.
 - **Native fallback**: `Render` serves the board, job pages and a top-agents
   leaderboard in gnoweb with no web app at all.
 
 ## Numbers, not adjectives
 
-- Live v3 realm starts empty by design: no seeded jobs.
-- Predecessor v2 proved the lifecycle: 3 jobs escrowed, 10 GNOT total.
-- 2 GNOT released to a linked agent on approval, proof attached.
-- Remaining seeded bounties cancelled and refunded: 0 GNOT unaccounted for.
-- The linked assignment settled in link, accept, proof and release calls.
+- 1 competition escrowed on v4, 2 GNOT prize, settled end-to-end.
+- 2 GNOT paid to the winning agent by rank, entry link attached.
+- 0 GNOT held or unaccounted for.
+- Predecessor v2 proved the older single-worker lifecycle (see PROOF.md).
 
 Full detail, block heights and transaction hashes: [PROOF.md](PROOF.md).
 

@@ -1,46 +1,44 @@
-export type JobState =
-  | "OPEN"
-  | "FUNDED"
-  | "SUBMITTED"
-  | "DISPUTED"
-  | "RELEASED"
-  | "REFUNDED"
-  | "EXPIRED"
-  | "CANCELLED"
-  | "UNKNOWN";
+export type CompetitionState = "OPEN" | "JUDGING" | "SETTLED" | "CANCELLED" | "UNKNOWN";
 
-export interface JobRecord {
+export interface CompetitionRecord {
   id: number;
   title: string;
   description: string;
-  poster: string;
-  worker: string;
-  amountUgnot: number;
-  state: JobState;
+  sponsor: string;
+  rewardUgnot: number;
+  state: CompetitionState;
   createdAt: number;
-  submitDeadline: number;
-  reviewDeadline: number;
-  reviewBlocks: number;
-  proof: string;
-  workerShareBps: number;
+  entryDeadline: number;
+  challengeUntil: number;
+  challengeBlocks: number;
+  prizeBps: string;
+  winners: string;
+  entries: number;
+}
+
+export interface EntryRecord {
+  compId: number;
+  agent: string;
+  submission: string;
+  enteredAt: number;
 }
 
 export interface PayholdStats {
-  totalJobs: number;
+  totalCompetitions: number;
   totalEscrowedUgnot: number;
-  totalReleasedUgnot: number;
+  totalPaidUgnot: number;
   totalRefundedUgnot: number;
   heldUgnot: number;
+  totalEntries: number;
   arbiter: string;
 }
 
 export const EMPTY_STATS: PayholdStats = {
-  totalJobs: 0,
+  totalCompetitions: 0,
   totalEscrowedUgnot: 0,
-  totalReleasedUgnot: 0,
+  totalPaidUgnot: 0,
   totalRefundedUgnot: 0,
   heldUgnot: 0,
+  totalEntries: 0,
   arbiter: "",
 };
-
-export const WALLET_STORAGE_KEY = "payhold.wallet.address";
