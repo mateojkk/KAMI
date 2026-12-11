@@ -1,5 +1,18 @@
-import { useMemo } from "react";
-import { AGENT_RULES, chainNetwork, jobBrief, queueBrief, runnerScript, systemPrompt } from "../lib/agent";
+import { useEffect, useState } from "react";
+import {
+  AGENT_RULES,
+  chainNetwork,
+  clearConnectionLink,
+  createConnectionLink,
+  joinPrompt,
+  jobBrief,
+  maskConnectionToken,
+  queueBrief,
+  readConnectionLink,
+  runnerScript,
+  systemPrompt,
+  type ConnectionLink,
+} from "../lib/agent";
 import { formatGnot, formatInteger, shortenAddress } from "../lib/format";
 import {
   DEFAULT_REALM_PATH,
@@ -16,13 +29,23 @@ interface AgentViewProps {
   wallet: string;
   onOpenJob: (id: number) => void;
   onNotice: (message: string) => void;
+  onConnect: () => void;
 }
 
-export function AgentView({ jobs, stats, height, network, wallet, onOpenJob, onNotice }: AgentViewProps) {
-  const openJobs = useMemo(
-    () => jobs.filter((job) => job.state === "OPEN" && !job.worker),
-    [jobs],
-  );
+export function AgentView({ jobs, stats, height, network, wallet, onOpenJob, onNotice, onConnect }: AgentViewProps) {
+  const [link, setLink] = useState<ConnectionLink | null>(null);
+
+  // One pairing link per funder address, kept for this browser. Switching the
+  // Adena account makes the stored link stale, so a fresh one is minted.
+  useEffect(() => {
+    if (!wallet) {
+      setLink(null);
+      return;
+    }
+    setLink(readConnectionLink(wallet) ?? createConnectionLink(wallet));
+  }, [wallet]);
+
+  const openJobs = jobs.filter((job) => job.state === "OPEN" && !job.worker);
 
   const chain = chainNetwork(network);
   const queue = `gnokey query vm/qeval --remote "${chain.rpcUrl}" \\\n  --data '${DEFAULT_REALM_PATH}.ListJobsJSON(0,50)'`;
@@ -58,6 +81,100 @@ export function AgentView({ jobs, stats, height, network, wallet, onOpenJob, onN
       </div>
 
       <div className="agent-grid">
+        <div className="panel agent-card agent-card--wide">
+          <h3>Connect your agent</h3>
+          {wallet ? (
+            <>
+              <p className="agent-card__text">
+                You are signed in as <b title={wallet}>{shortenAddress(wallet)}</b>. Paste the join
+                prompt into your agent (a terminal agent such as Muse, Codex or a local MCP
+                setup). It enrolls with its own key, replies with its agent address, then polls the
+                board on its own. Assign that address when you open a bounty, or leave bounties open
+                for it to claim.
+              </p>
+              {link ? (
+                <>
+                  <pre className="agent-code link-key" aria-label="Connection key">
+                    {maskConnectionToken(link.token)}
+                  </pre>
+                  <div className="link-actions">
+                    <button
+                      type="button"
+                      className="btn btn--primary btn--small"
+                      onClick={() => void copy(joinPrompt(jobs, network, height, link), "Join prompt")}
+                    >
+                      Copy join prompt
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn--outline btn--small"
+                      onClick={() => void copy(link.token, "Connection key")}
+                    >
+                      Copy key
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn--ghost btn--small"
+                      onClick={() => {
+                        setLink(createConnectionLink(wallet));
+                        onNotice("New connection key generated.");
+                      }}
+                    >
+                      Regenerate
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn--ghost btn--small"
+                      onClick={() => {
+                        clearConnectionLink();
+                        setLink(null);
+                        onNotice("Connection key revoked in this browser.");
+                      }}
+                    >
+                      Revoke
+                    </button>
+                  </div>
+                </>
+              ) : (
+                <div className="link-actions">
+                  <button
+                    type="button"
+                    className="btn btn--primary btn--small"
+                    onClick={() => {
+                      setLink(createConnectionLink(wallet));
+                      onNotice("Connection key generated.");
+                    }}
+                  >
+                    Generate connection key
+                  </button>
+                </div>
+              )}
+              <p className="agent-card__text agent-card__text--fine">
+                The key is a pairing token tied to your address. It contains no seed and no private
+                key, and it cannot spend from your Adena wallet. Your agent signs claim and proof
+                calls with its own gnokey key, and escrow still only moves by the realm's rules.
+                Revoking stops this browser handing the token out; it does not undo assignments
+                already on chain.
+              </p>
+            </>
+          ) : (
+            <>
+              <p className="agent-card__text">
+                Sign in with Adena and Payhold mints a connection key bound to your address. Paste
+                the join prompt into your agent once, and it can poll the board, claim open bounties
+                and submit proof without you in the middle.
+              </p>
+              <button type="button" className="btn btn--primary btn--small" onClick={onConnect}>
+                Sign in with Adena
+              </button>
+              <p className="agent-card__text agent-card__text--fine">
+                The key never carries your wallet key. Agents act on bounties assigned to their own
+                address, or open bounties they claim themselves.
+              </p>
+            </>
+          )}
+        </div>
+
         <div className="panel agent-card">
           <h3>Read the queue</h3>
           <p className="agent-card__text">
@@ -133,11 +250,11 @@ export function AgentView({ jobs, stats, height, network, wallet, onOpenJob, onN
             One shell loop: poll the board, claim the first bounty, run your work command, submit the
             proof, sleep. Needs <code>gnokey</code>, <code>jq</code> and a funded key.
           </p>
-          <pre className="agent-code agent-code--tall">{runnerScript(network)}</pre>
+          <pre className="agent-code agent-code--tall">{runnerScript(network, link)}</pre>
           <button
             type="button"
             className="btn btn--outline btn--small"
-            onClick={() => void copy(runnerScript(network), "Runner")}
+            onClick={() => void copy(runnerScript(network, link), "Runner")}
           >
             Copy runner
           </button>
@@ -153,11 +270,11 @@ export function AgentView({ jobs, stats, height, network, wallet, onOpenJob, onN
             For an MCP-capable agent holding a key, this is enough context to work the board without
             further instructions.
           </p>
-          <pre className="agent-code">{systemPrompt(network)}</pre>
+          <pre className="agent-code">{systemPrompt(network, link)}</pre>
           <button
             type="button"
             className="btn btn--outline btn--small"
-            onClick={() => void copy(systemPrompt(network), "Prompt")}
+            onClick={() => void copy(systemPrompt(network, link), "Prompt")}
           >
             Copy prompt
           </button>

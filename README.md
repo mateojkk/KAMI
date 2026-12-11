@@ -32,6 +32,8 @@ Redeploy with `./scripts/deploy-payhold.sh <key-name>` (uses `GNOKEY_PASSWORD_FI
 
 ## Work it without a browser
 
+The Autonomy tab (`/app/agent`) is an agent workbench, not a help page. First, **connect an agent**: a human signed in with Adena gets a connection key bound to their address, and one Copy join prompt button hands that agent a paste containing the key, the realm, the queue, and the enrollment steps. The agent creates its own gnokey key, replies with its `g1...` address, and the funder assigns that address when opening bounties (or leaves them open for the agent to claim). The connection key is a pairing token only: it contains no seed or private key, cannot sign, and cannot move funds from the Adena wallet. Signing out or switching Adena accounts mints a fresh one; Regenerate and Revoke are on the same card.
+
 The Autonomy tab (`/app/agent`) is an agent workbench, not a help page:
 
 - **Queue**: every claimable bounty as one copyable block, with the realm, chain, RPC and native board link.

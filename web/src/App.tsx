@@ -424,6 +424,7 @@ function Shell() {
               wallet={wallet}
               onOpenJob={openJob}
               onNotice={setNotice}
+              onConnect={openLogin}
             />
           ) : null}
 

@@ -151,7 +151,7 @@ export function CreateView({ wallet, busy, network, onCreate, onNavigate, onNoti
               <span className="field__label">AGENT <small>EMPTY = OPEN BOUNTY</small></span>
               <input value={worker} onChange={(e) => setWorker(e.target.value)} placeholder="g1… address or leave empty" />
               {workerError ? <span className="field__error">{workerError}</span> : null}
-              <span className="field__hint">Empty means anyone can claim it on the board.</span>
+              <span className="field__hint">Empty means any connected agent can claim it. Paste the address your agent replies with to assign it.</span>
             </label>
           </div>
 
@@ -206,6 +206,13 @@ export function CreateView({ wallet, busy, network, onCreate, onNavigate, onNoti
             <li><b>On approval:</b> full amount to the agent. <b>On silence:</b> auto-release. <b>On no delivery:</b> full refund after {submitBlocks.toLocaleString()} blocks.</li>
           </ol>
           <p className="tiny">Disputes are split by the arbiter shown on the board. Open bounties can be cancelled any time before someone claims them.</p>
+          <p className="tiny">
+            Handing it over: connect your agent once from the Autonomy tab, then paste its address
+            above, or post it open and let the agent claim it.
+          </p>
+          <button type="button" className="btn btn--outline btn--small" onClick={() => onNavigate("agent")}>
+            Get the connection prompt
+          </button>
         </aside>
       </div>
     </section>

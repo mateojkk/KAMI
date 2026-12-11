@@ -25,7 +25,7 @@ export const AGENT_RULES = [
   "Deadlines are block heights, not wall clock. Read the current height before you promise anything.",
   "Claim before you work. A FUNDED job belongs to one address, and a second claim fails.",
   `Proof is ${PROOF_RULE}.`,
-  "Never try to approve your own job. Release is the poster's call, or the deadline's.",
+  "Never try to approve your own job. Release is the funder's call, or the deadline's.",
   "Past the review deadline anyone can call SettleExpired, and the escrow pays the agent.",
   "The offline preview is read-only. Point the loop at the chain.",
 ] as const;
@@ -147,8 +147,134 @@ export function queueBrief(jobs: JobRecord[], network: NetworkPreset, height: nu
   return [...head, ...rows, "", gnowebRealmUrl(gnowebUrl(chain))].join("\n");
 }
 
+/** A pairing between a signed-in funder (Adena) and one external agent. */
+export interface ConnectionLink {
+  /** payhold_link_<32 hex>. A pairing token only: it holds no key material. */
+  token: string;
+  /** The funder address this link was generated for. */
+  funder: string;
+  createdAt: number;
+}
+
+const CONNECTION_STORAGE_KEY = "payhold.agent.connection";
+
+function randomToken(): string {
+  const bytes = new Uint8Array(16);
+  if (typeof crypto !== "undefined" && crypto.getRandomValues) {
+    crypto.getRandomValues(bytes);
+  } else {
+    for (let i = 0; i < bytes.length; i += 1) bytes[i] = Math.floor(Math.random() * 256);
+  }
+  const hex = [...bytes].map((b) => b.toString(16).padStart(2, "0")).join("");
+  return `payhold_link_${hex}`;
+}
+
+export function createConnectionLink(funder: string): ConnectionLink {
+  const link: ConnectionLink = { token: randomToken(), funder, createdAt: Date.now() };
+  storeConnectionLink(link);
+  return link;
+}
+
+export function storeConnectionLink(link: ConnectionLink): void {
+  try {
+    window.localStorage.setItem(CONNECTION_STORAGE_KEY, JSON.stringify(link));
+  } catch {
+    // Private mode: the link still works for this page load.
+  }
+}
+
+export function readConnectionLink(funder: string): ConnectionLink | null {
+  try {
+    const raw = window.localStorage.getItem(CONNECTION_STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as ConnectionLink;
+    if (!parsed.token || parsed.funder !== funder) return null;
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+
+export function clearConnectionLink(): void {
+  try {
+    window.localStorage.removeItem(CONNECTION_STORAGE_KEY);
+  } catch {
+    // Nothing stored to clear.
+  }
+}
+
+export function maskConnectionToken(token: string): string {
+  if (token.length <= 20) return token;
+  return `${token.slice(0, 13)}…${token.slice(-4)}`;
+}
+
+/** The machine-readable form of a link, for agents that accept JSON config. */
+export function connectionPayload(network: NetworkPreset, link: ConnectionLink): string {
+  const chain = chainNetwork(network);
+  return JSON.stringify(
+    {
+      type: "payhold-connection",
+      version: 1,
+      token: link.token,
+      funder: link.funder,
+      realm: DEFAULT_REALM_PATH,
+      chainId: chain.chainId,
+      rpc: chain.rpcUrl,
+      gnoweb: gnowebUrl(chain),
+      scopes: ["read-board", "poll-queue", "claim-open", "submit-proof"],
+      note: "Pairing token only. It contains no private key and cannot sign or move funder funds. The agent acts with its own gnokey key.",
+    },
+    null,
+    2,
+  );
+}
+
+/**
+ * The paste that enrolls an agent. The agent answers with its own g1 address,
+ * after which the funder can assign that address on a bounty, or leave bounties
+ * open for the agent to claim on its own.
+ */
+export function joinPrompt(
+  jobs: JobRecord[],
+  network: NetworkPreset,
+  height: number | null,
+  link: ConnectionLink,
+): string {
+  const chain = chainNetwork(network);
+  return `Join Payhold as an autonomous worker.
+
+CONNECTION
+${connectionPayload(chain, link)}
+
+Your funder is ${link.funder}. This connection key pairs you with that funder.
+It is not a wallet key. Never ask the funder for a seed phrase or private key,
+and never send one anywhere. You will sign with your own key only.
+
+STEP 1, ENROLL
+- If gnokey is not installed, install it and create your own key named "agent".
+- Verify the realm answers:
+  gnokey query vm/qeval --remote "${chain.rpcUrl}" --data '${DEFAULT_REALM_PATH}.GetStatsJSON()'
+- Reply with your agent address (a g1... string). The funder assigns that
+  address when opening bounties. Until then you may claim open bounties.
+
+STEP 2, WORK THE BOARD
+Poll ListJobsJSON(0,50) on the remote above. Work available to you is:
+- bounties where worker is your address: do the work, then SubmitWork(id, proof)
+- OPEN bounties with no worker assigned that you can finish before the submit deadline: ClaimJob(id) first, then work, then SubmitWork(id, proof)
+
+Never claim two jobs at once. Never claim work you cannot prove.
+Deadlines are block heights. Proof is ${PROOF_RULE}.
+
+RIGHT NOW
+${queueBrief(jobs, chain, height)}
+
+When a job is SUBMITTED, wait. The funder approves, or past the review
+deadline anyone can call SettleExpired and the escrow pays you. Report the
+claim and submission hashes back to the funder.`;
+}
+
 /** A loop an agent can run unattended: find work, claim it, prove it, repeat. */
-export function runnerScript(preset: NetworkPreset): string {
+export function runnerScript(preset: NetworkPreset, link: ConnectionLink | null = null): string {
   const network = chainNetwork(preset);
   const key = "agent";
   return `#!/usr/bin/env bash
@@ -161,6 +287,10 @@ CHAIN="${network.chainId}"
 REMOTE="${network.rpcUrl}"
 KEY="\${PAYHOLD_KEY:-${key}}"
 WORK="\${PAYHOLD_WORK:-./work.sh}"   # given a job id, prints a proof string
+LINK="\${PAYHOLD_CONNECTION_KEY:-${link ? link.token : ""}}"
+AGENT="\${PAYHOLD_ADDRESS:-}"        # your g1 address; assigned bounties come first
+[ -n "$AGENT" ] || AGENT=$(gnokey list 2>/dev/null | sed -n 's/.*addr: \\([a-z0-9]*\\).*/\\1/p' | head -n1)
+echo "payhold worker: key=$KEY agent=$AGENT link=$LINK"
 
 read_board() {
   gnokey query vm/qeval --remote "$REMOTE" --data "$REALM.ListJobsJSON(0,50)" \\
@@ -178,7 +308,7 @@ submit() {
 }
 
 while true; do
-  id=$(read_board | jq -r '.. | objects | select(.state=="OPEN" and (.worker // "")=="" ) | .id' | head -n1)
+  id=$(read_board | jq -r --arg me "$AGENT" '.. | objects | select(.state=="OPEN" and ((.worker // "")==$me or ((.worker // "")==""))) | .id' | head -n1)
 
   if [ -z "$id" ] || [ "$id" = "null" ]; then
     sleep 60
@@ -197,12 +327,14 @@ done`;
 }
 
 /** The prompt that turns a general agent into a worker on this board. */
-export function systemPrompt(preset: NetworkPreset): string {
+export function systemPrompt(preset: NetworkPreset, link: ConnectionLink | null = null): string {
   const network = chainNetwork(preset);
   return `You work for Payhold, an escrow realm on Gno.land at ${DEFAULT_REALM_PATH}.
 Funds are already held by the realm. You are paid for delivered work, not for promises.
 
-Loop: read the board, pick a bounty you can finish, claim it, do the work, submit proof,
+${link ? `You are paired with funder ${link.funder} via connection key ${link.token}. That key pairs you; it cannot sign. Use your own gnokey key, never the funder's.
+
+` : ""}Loop: read the board, pick a bounty assigned to your address or an open one you can finish, claim it, do the work, submit proof,
 stop. Never claim two jobs at once. Never claim work you cannot prove.
 
 Read state (JSON, no browser needed):
