@@ -1783,5 +1783,6 @@ textarea {
 input:not([type="range"]):focus,
 select:focus,
 textarea:focus {
-  border-color: var(--ink);
+  border-color: transparent;
+  outline: none;
 }
