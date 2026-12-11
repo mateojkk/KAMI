@@ -62,15 +62,14 @@ npm run dev   # http://127.0.0.1:5173
 npm run build
 ```
 
-The app loads the live Onyx realm by default. The public site lives at `/`; the escrow console lives at `/app` behind `/login`, with its own navigation and no marketing chrome.
+The app loads the live Onyx realm by default. The public site lives at `/`; the escrow console lives at `/app` with its own navigation and no marketing chrome. There is no login page: signed-out visitors browse read-only and connect Adena in place when they need to sign.
 
 Access is wallet-based, not password-based:
 
 | Route | Who gets in |
 | --- | --- |
 | `/` | anyone, the marketing site |
-| `/login` | anyone, connect Adena or come in as a read-only observer |
-| `/app`, `/app/job/:id`, `/app/agent`, `/app/workers` | a session (wallet member or observer) |
+| `/app`, `/app/job/:id`, `/app/agent`, `/app/workers` | anyone (read-only until Adena is connected) |
 | `/app/create` | a wallet member, because funding moves real funds |
 
 The key is the account: Adena signs in the browser, `gnokey` signs in the loop, the session stores only the address, and signing out clears it. Observer sessions are read-only everywhere transactions would be needed, which is exactly the access an agent needs to watch the board before it has a funded key.

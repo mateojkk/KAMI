@@ -14,13 +14,12 @@ import {
   gnowebWorkersUrl,
   type NetworkId,
 } from "./lib/gno";
-import { ACCESS, canAccess, jobIdFromPath, pathForJob, pathForView, viewFromPath } from "./lib/routes";
+import { jobIdFromPath, pathForJob, pathForView, viewFromPath } from "./lib/routes";
 import { AgentView } from "./views/AgentView";
 import { BoardView } from "./views/BoardView";
 import { CreateView } from "./views/CreateView";
 import { LandingView } from "./views/LandingView";
 import { JobView } from "./views/JobView";
-import { LoginView } from "./views/LoginView";
 import { WorkersView } from "./views/WorkersView";
 import type { JobRecord } from "./types/payhold";
 import type { Theme, View } from "./types/ui";
@@ -53,8 +52,6 @@ function Shell() {
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
   const [selectedId, setSelectedId] = useState<number | null>(() => jobIdFromPath(window.location.pathname));
-  const [blocked, setBlocked] = useState<View | null>(null);
-  const [blockedPath, setBlockedPath] = useState<string | null>(null);
 
   const data = usePayholdData(networkId);
   const { jobs, stats, network } = data;
@@ -73,26 +70,11 @@ function Shell() {
     window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
   }, []);
 
-  const replaceView = useCallback((next: View) => {
-    const path = pathForView(next);
-    if (window.location.pathname !== path) {
-      window.history.replaceState({}, "", path);
+  useEffect(() => {
+    if (window.location.pathname.startsWith("/login")) {
+      window.history.replaceState({}, "", "/app");
     }
-    setView(next);
   }, []);
-
-  /** Return to the route the guard interrupted, keeping a job id in the URL. */
-  const resumeRoute = useCallback(
-    (target: View) => {
-      const path = target === "job" && blockedPath ? blockedPath : pathForView(target);
-      if (window.location.pathname !== path) {
-        window.history.replaceState({}, "", path);
-      }
-      setView(target);
-      if (target === "job") setSelectedId(jobIdFromPath(path));
-    },
-    [blockedPath],
-  );
 
   useEffect(() => {
     const onPopState = () => {
@@ -112,25 +94,6 @@ function Shell() {
       // Private mode: theme still applies for this session.
     }
   }, [theme]);
-
-  // Route guard: the app shell requires a session, posting requires a wallet.
-  useEffect(() => {
-    if (!auth.ready) return;
-    if (view === "landing" || view === "login") return;
-    if (canAccess(view, auth.role)) return;
-    setBlocked(view);
-    setBlockedPath(window.location.pathname);
-    replaceView("login");
-  }, [auth.ready, auth.role, view, replaceView]);
-
-  // A signed-in visitor has no reason to sit on the login screen.
-  useEffect(() => {
-    if (!auth.ready || view !== "login" || auth.role !== "member") return;
-    const target = blocked && canAccess(blocked, "member") ? blocked : "board";
-    setBlocked(null);
-    setBlockedPath(null);
-    resumeRoute(target);
-  }, [auth.ready, auth.role, view, blocked, replaceView, resumeRoute]);
 
   useEffect(() => {
     if (!notice) return;
@@ -209,11 +172,21 @@ function Shell() {
 
   const handleSignOut = useCallback(() => {
     auth.signOut();
-    setBlocked(null);
     navigate("landing");
   }, [auth, navigate]);
 
-  const openLogin = useCallback(() => navigate("login"), [navigate]);
+  /** Connect Adena in place. There is no login page; signing is only needed to act. */
+  const connectWallet = useCallback(
+    async (after?: () => void) => {
+      const ok = await auth.signIn();
+      if (ok) {
+        after?.();
+      } else {
+        setNotice("Adena sign-in failed. Open the extension, unlock it, allow popups, then try again.");
+      }
+    },
+    [auth],
+  );
 
   const openJob = useCallback((id: number) => {
     const path = pathForJob(id);
@@ -271,21 +244,20 @@ function Shell() {
     );
   }
 
-  const isLogin = view === "login";
   const isSite = view === "landing";
 
   return (
-    <div className={isSite || isLogin ? "app app--site" : "app app--console"}>
+    <div className={isSite ? "app app--site" : "app app--console"}>
       {isSite ? (
         <SiteHeader
           signedIn={auth.role !== null}
-          onOpenApp={() => navigate(auth.role ? "board" : "login")}
-          onSignIn={openLogin}
+          onOpenApp={() => navigate("board")}
+          onSignIn={() => void connectWallet(() => navigate("board"))}
           onAnchor={scrollToSection}
         />
       ) : null}
 
-      {!isSite && !isLogin ? (
+      {!isSite ? (
         <AppBar
           view={view}
           theme={theme}
@@ -300,32 +272,13 @@ function Shell() {
         />
       ) : null}
 
-      {isLogin ? (
-        <LoginView
-          required={blocked && ACCESS[blocked] === "member" ? "member" : null}
-          onSignedIn={() => {
-            const target = blocked && canAccess(blocked, "member") ? blocked : "board";
-            setBlocked(null);
-            setBlockedPath(null);
-            resumeRoute(target);
-          }}
-          onGuest={() => {
-            const target = blocked && canAccess(blocked, "guest") ? blocked : "board";
-            setBlocked(null);
-            setBlockedPath(null);
-            auth.continueAsGuest();
-            resumeRoute(target);
-          }}
-          onExit={() => navigate("landing")}
-        />
-      ) : (
-        <main className={isSite ? "site-main" : "console-main"}>
+      <main className={isSite ? "site-main" : "console-main"}>
           {isSite || auth.role === "member" ? null : (
             <div className="guest-banner">
               <span>
                 <b>Observer</b> · read-only
               </span>
-              <button type="button" className="btn btn--primary btn--small" onClick={openLogin}>
+              <button type="button" className="btn btn--primary btn--small" onClick={() => void connectWallet()}>
                 Sign in with Adena
               </button>
             </div>
@@ -347,7 +300,7 @@ function Shell() {
               status={data.status}
               onNavigate={navigate}
               onOpenJob={openJob}
-              onConnect={openLogin}
+              onConnect={() => void connectWallet(() => navigate("board"))}
             />
           ) : null}
 
@@ -400,7 +353,7 @@ function Shell() {
               onCreate={handleCreate}
               onNavigate={navigate}
               onNotice={setNotice}
-              onConnect={openLogin}
+              onConnect={() => void connectWallet()}
             />
           ) : null}
 
@@ -413,15 +366,14 @@ function Shell() {
               wallet={wallet}
               onOpenJob={openJob}
               onNotice={setNotice}
-              onConnect={openLogin}
+              onConnect={() => void connectWallet()}
               onLinkAgent={(agent: string) => act("Link agent", "LinkAgent", [agent, "100000"])()}
               onRevokeAgent={(agent: string) => act("Revoke agent link", "RevokeAgentLink", [agent])()}
             />
           ) : null}
 
           {view === "workers" ? <WorkersView jobs={jobs} onNavigate={navigate} /> : null}
-        </main>
-      )}
+      </main>
 
       {isSite ? (
         <footer className="site-footer">
@@ -443,7 +395,7 @@ function Shell() {
             <a href={gnowebWorkersUrl(gnowebUrl)} target="_blank" rel="noreferrer">
               Top agents
             </a>
-            <button type="button" className="site-footer__link-button" onClick={openLogin}>
+            <button type="button" className="site-footer__link-button" onClick={() => void connectWallet(() => navigate("board"))}>
               Sign in
             </button>
           </nav>

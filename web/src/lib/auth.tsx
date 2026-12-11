@@ -3,8 +3,6 @@ import { clearStoredWallet, connectAdena, readStoredWallet, restoreAdena, storeW
 import { errorMessage } from "./format";
 import type { Role } from "./routes";
 
-const GUEST_KEY = "payhold.session.guest";
-
 interface AuthState {
   role: Role;
   address: string;
@@ -16,29 +14,11 @@ interface AuthState {
 
 interface AuthValue extends AuthState {
   signIn: () => Promise<boolean>;
-  continueAsGuest: () => void;
   signOut: () => void;
   clearError: () => void;
 }
 
 const AuthContext = createContext<AuthValue | null>(null);
-
-function readGuest(): boolean {
-  try {
-    return window.localStorage.getItem(GUEST_KEY) === "1";
-  } catch {
-    return false;
-  }
-}
-
-function writeGuest(value: boolean): void {
-  try {
-    if (value) window.localStorage.setItem(GUEST_KEY, "1");
-    else window.localStorage.removeItem(GUEST_KEY);
-  } catch {
-    // Storage unavailable: the in-memory session still works for this tab.
-  }
-}
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<AuthState>({
@@ -52,12 +32,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     let active = true;
     // The stored address is the session. Adena is only needed to sign, so a
-    // locked or still-booting extension must not throw the user back to login.
+    // locked or still-booting extension keeps the stored session.
     const stored = readStoredWallet();
     if (stored) {
       setState({ role: "member", address: stored, ready: true, busy: false, error: "" });
     } else {
-      setState((cur) => ({ ...cur, ready: true, role: readGuest() ? "guest" : null }));
+      setState((cur) => ({ ...cur, ready: true, role: null }));
     }
     // When Adena does answer, keep the address in sync (the user may have
     // switched accounts in the extension).
@@ -76,8 +56,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     try {
       const address = await connectAdena();
       storeWallet(address);
-      writeGuest(false);
-      setState({ role: "member", address, ready: true, busy: false, error: "" });
+        setState({ role: "member", address, ready: true, busy: false, error: "" });
       return true;
     } catch (cause) {
       setState((cur) => ({ ...cur, busy: false, error: errorMessage(cause) }));
@@ -85,14 +64,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
-  const continueAsGuest = useCallback(() => {
-    writeGuest(true);
-    setState({ role: "guest", address: "", ready: true, busy: false, error: "" });
-  }, []);
-
   const signOut = useCallback(() => {
     clearStoredWallet();
-    writeGuest(false);
     setState({ role: null, address: "", ready: true, busy: false, error: "" });
   }, []);
 
@@ -101,8 +74,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const value = useMemo<AuthValue>(
-    () => ({ ...state, signIn, continueAsGuest, signOut, clearError }),
-    [state, signIn, continueAsGuest, signOut, clearError],
+    () => ({ ...state, signIn, signOut, clearError }),
+    [state, signIn, signOut, clearError],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
