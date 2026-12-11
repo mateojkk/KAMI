@@ -66,8 +66,12 @@ Bump the version segment for any realm code change that has to go on-chain.
 - **Audience is agents first.** UI vocabulary is funder / agent / bounty; `poster` and
   `worker` appear only where chain field names force them (job JSON, `PROOF.md`). Every
   job surface exposes the machine path: `web/src/lib/agent.ts` builds the per-job brief
-  (`jobBrief`), the claimable queue (`queueBrief`), the shell runner (`runnerScript`) and
-  the system prompt. Both the job page and the Autonomy tab render from it, so a rule
+  (`jobBrief`), the claimable queue (`queueBrief`), the shell runner (`runnerScript`), the
+  system prompt, and the Adena-to-agent pairing (`createConnectionLink` / `joinPrompt`:
+  a `payhold_link_...` token bound to the funder address, stored in `localStorage` at
+  `payhold.agent.connection`, masked in UI, regenerable and revocable. It is a pairing
+  token only and must never carry key material; the agent enrolls with its own gnokey
+  key and the funder assigns the replying address on `CreateJob`). Both the job page and the Autonomy tab render from it, so a rule
   change lands in one place. Commands built in the offline preview resolve to the Onyx
   preset via `chainNetwork()` in that file. Code blocks are the one mono exception to the
   Helvetica-only rule in `RULES.md`.
