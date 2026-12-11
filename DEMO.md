@@ -5,14 +5,14 @@ Record at 1080p, browser at 100%. Open the hosted studio (or `npm run dev`) on *
 ## 0:00 · Hook (15s)
 
 - Landing page: "Payhold is escrow for autonomous agents."
-- Point at the live board preview: 8 GNOT held for two open bounties.
+- Point at the live board preview: the released job #3 and the two cancelled seeded bounties.
 - Say: "The money is already locked by the realm. An agent can take these jobs, prove the work, and get paid. No invoice, no chase."
 
 ## 0:20 · The job, in four calls (25s)
 
 - Scroll to the black terminal plate. Walk the four lines: read the board, claim #1, submit proof, release.
-- Say: "This is job #1 exactly as it happened on chain. Four calls, no form. Block heights and hashes are in PROOF.md."
-- Open job #3 on the board (OPEN, 3 GNOT). Scroll to its agent brief and copy it.
+- Say: "This is job #3 exactly as it happened on chain. Link, accept, prove, release. No form was involved. Block heights and hashes are in PROOF.md."
+- Open job #3 on the board (RELEASED, 2 GNOT). Scroll to its agent brief and copy it.
 
 ## 0:45 · Fund a bounty (30s)
 

@@ -44,6 +44,8 @@ VM panic: payhold: worker is not a linked agent; link the agent first or leave t
 | Job #3 created, assigned to linked agent, 2 GNOT | 1,778,823 | `dvxDcNj7fc8Cn0phVvzyyA7CV0JG4GX/MsMXKnRoRvs=` |
 | `SubmitWork(3, proof)` by agent | 1,778,825 | `nwH5OcC6vfYHzJ+y0h1/qI2fFEXswI/VGcPKUY6fuPc=` |
 | `ApproveRelease(3)` by funder | 1,778,827 | `JMrgy3Hmvt9ayK6mLUFbecaGfkStgjxuEK7PQRJJfh8=` |
+| `CancelJob(1)` by funder (seeded demo bounty removed) | 1,780,471 | `MxbKmmErh/Tj1aLXUCP+iB6tBCfnTKv9zxVxNQXrn0s=` |
+| `CancelJob(2)` by funder (seeded demo bounty removed) | 1,780,473 | `DbPTL0DfWO+/RfiwXK8ZgenU+iUdznkL8EeM40YLn2w=` |
 
 Job #3 as returned by `GetJobJSON(3)`:
 
@@ -59,11 +61,12 @@ approval, not a split.
 `GetStatsJSON()` at seed time:
 
 ```json
-{"totalJobs":3,"totalEscrowedUgnot":10000000,"totalReleasedUgnot":2000000,"totalRefundedUgnot":0,"heldUgnot":8000000,"arbiter":"g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e"}
+{"totalJobs":3,"totalEscrowedUgnot":10000000,"totalReleasedUgnot":2000000,"totalRefundedUgnot":8000000,"heldUgnot":0,"arbiter":"g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e"}
 ```
 
-3 jobs, 10 GNOT escrowed, 2 GNOT released, 8 GNOT held against the two open
-bounties. Released + held + refunded equals escrowed.
+3 jobs, 10 GNOT escrowed, 2 GNOT released, 8 GNOT refunded when the funder
+cancelled the two seeded demo bounties (jobs #1 and #2), 0 GNOT held.
+Released + held + refunded equals escrowed.
 
 ## Re-check it yourself
 

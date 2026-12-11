@@ -66,7 +66,7 @@ in gnoweb with no web app running.
 
 - 3 jobs escrowed, 10 GNOT total.
 - 2 GNOT released to an agent on approval, proof attached.
-- 8 GNOT still held against two open bounties, exactly the sum of their amounts.
+- 0 GNOT held: the two seeded demo bounties were cancelled and refunded in full.
 - 0 GNOT unaccounted for: released plus held plus refunded equals escrowed.
 - Job #1 moved through claim, proof and release in four transactions over 13 blocks.
 

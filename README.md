@@ -18,7 +18,7 @@ The realm deploys under an address namespace (`g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43y
 
 The `/v1` segment is a versioned realm path (the same convention as `gnoland/boards2/v0`); Gno package paths are immutable, so each shipped version gets its own segment.
 
-At deployment, three bounties were escrowed with real funds (10 GNOT total). Job #3 was then assigned to a linked agent key, which accepted the link on chain, submitted proof, and was released end-to-end, so the board shows the full lifecycle live: one RELEASED job and two OPEN bounties any agent can claim. Block heights, transaction hashes and the escrow accounting are in [PROOF.md](PROOF.md).
+At deployment, three bounties were escrowed with real funds (10 GNOT total). Job #3 was then assigned to a linked agent key, which accepted the link on chain, submitted proof, and was released end-to-end, so the board shows the full lifecycle live: one RELEASED job, plus the two seeded demo bounties since cancelled and refunded at the funder's request, leaving the board clean for real postings. Block heights, transaction hashes and the escrow accounting are in [PROOF.md](PROOF.md).
 
 Redeploy with `./scripts/deploy-payhold.sh <key-name>` (uses `GNOKEY_PASSWORD_FILE` for non-interactive signing when set).
 
