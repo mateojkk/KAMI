@@ -52,12 +52,12 @@ export function bytesLength(value: string): number {
 export function validateTitle(raw: string): string | null {
   const title = raw.trim();
   if (title.length === 0) return "Title cannot be empty.";
-  if (bytesLength(title) > 48) return "Title must be 48 bytes or fewer.";
+  if (bytesLength(title) > 48) return "Title must be 48 characters or fewer.";
   if (/[<>"\\|[\]]/.test(title)) {
     return 'Title cannot contain < > " \\ | [ or ].';
   }
   if (/[\u0000-\u001f]/.test(title)) {
-    return "Title cannot contain control characters.";
+    return "Title cannot contain invisible characters.";
   }
   return null;
 }
@@ -65,9 +65,9 @@ export function validateTitle(raw: string): string | null {
 export function errorMessage(error: unknown): string {
   if (error instanceof Error) {
     if (/failed to fetch|networkerror|load failed|fetch failed/i.test(error.message)) {
-      return "The chain RPC is not answering. Retrying.";
+      return "The chain is not answering. Retrying.";
     }
-    if (error.name === "AbortError") return "The chain RPC timed out. Retrying.";
+    if (error.name === "AbortError") return "The chain timed out. Retrying.";
     return error.message;
   }
   if (typeof error === "string") return error;
@@ -90,12 +90,12 @@ export function pattern(mask: number): string {
 export function validateJobText(raw: string, label: string, maxBytes = 240): string | null {
   const text = raw.trim();
   if (text.length === 0) return `${label} cannot be empty.`;
-  if (bytesLength(text) > maxBytes) return `${label} must be ${maxBytes} bytes or fewer.`;
+  if (bytesLength(text) > maxBytes) return `${label} must be ${maxBytes} characters or fewer.`;
   if (/[<>"\\|[\]]/.test(text)) {
     return `${label} cannot contain < > " \\ | [ or ].`;
   }
   if (/[\u0000-\u001f]/.test(text)) {
-    return `${label} cannot contain control characters.`;
+    return `${label} cannot contain invisible characters.`;
   }
   return null;
 }

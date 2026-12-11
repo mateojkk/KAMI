@@ -4,7 +4,7 @@ import { Mark } from "./components/Mark";
 import { SiteHeader } from "./components/SiteHeader";
 import { usePayholdData } from "./hooks/usePayholdData";
 import { AuthProvider, useAuth } from "./lib/auth";
-import { errorMessage, shortenHash, sleep } from "./lib/format";
+import { errorMessage, sleep } from "./lib/format";
 import {
   DEFAULT_REALM_PATH,
   buildCreateJobArgs,
@@ -113,14 +113,14 @@ function Shell() {
       setBusy(true);
       setNotice(`${label} · waiting for Adena…`);
       try {
-        const hash = await callRealmTx({
+        await callRealmTx({
           caller: wallet,
           realmPath: DEFAULT_REALM_PATH,
           func,
           args,
           sendUgnot,
         });
-        setNotice(`${label} submitted · ${shortenHash(hash)}. Confirming…`);
+        setNotice(`${label} submitted. Confirming…`);
         let records = jobs;
         for (let attempt = 0; attempt < 6; attempt += 1) {
           await sleep(attempt === 0 ? 2200 : 1400);
@@ -219,7 +219,7 @@ function Shell() {
     data.status === "loading"
       ? `Reading ${network.label}…`
       : data.status === "error"
-        ? `Chain read failed: ${data.error}`
+        ? data.error
         : "";
 
   const statusText = notice || chainStatus;

@@ -262,7 +262,7 @@ export function JobDetail({
             Copy
           </button>
         </div>
-        <details className="code-details"><summary>Text</summary><pre>{brief}</pre></details>
+        <details className="code-details"><summary>Agent brief</summary><pre>{brief}</pre></details>
       </div>
 
       {gnowebUrl ? (

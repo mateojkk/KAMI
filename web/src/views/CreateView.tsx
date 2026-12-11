@@ -126,7 +126,7 @@ export function CreateView({ wallet, busy, network, onCreate, onNavigate, onNoti
       <div className="create-layout">
         <div className="panel create-form">
           <label className="field">
-            <span className="field__label">TITLE <small>48 BYTES MAX</small></span>
+            <span className="field__label">TITLE <small>UP TO 48 CHARACTERS</small></span>
             <input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={64} placeholder="e.g. Design a logo for my bakery" />
             {titleError ? <span className="field__error">{titleError}</span> : null}
           </label>
@@ -205,7 +205,7 @@ export function CreateView({ wallet, busy, network, onCreate, onNavigate, onNoti
           </button>
 
           <details className="code-details">
-            <summary>gnokey equivalent</summary>
+            <summary>Command for agents</summary>
             <pre>{gnokeyCmd}</pre>
             <button type="button" className="btn btn--ghost btn--tiny" onClick={() => void copy(gnokeyCmd, "Command")}>Copy command</button>
           </details>

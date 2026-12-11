@@ -17,7 +17,7 @@ export interface NetworkPreset {
 export const NETWORK_PRESETS: NetworkPreset[] = [
   {
     id: "onyx",
-    label: "Onyx Testnet · onyx-1",
+    label: "Onyx testnet",
     shortLabel: "Onyx",
     rpcUrl: "https://rpc.onyx.testnets.gno.land:443",
     gnowebUrl: "https://onyx.testnets.gno.land",
@@ -26,7 +26,7 @@ export const NETWORK_PRESETS: NetworkPreset[] = [
   },
   {
     id: "local",
-    label: "Local gnodev",
+    label: "Local node",
     shortLabel: "Local",
     rpcUrl: "http://127.0.0.1:26657",
     gnowebUrl: "http://127.0.0.1:8888",
@@ -130,7 +130,7 @@ function parseGnoStringResult(raw: string): string {
  * Current Onyx nodes put the result in `ResponseBase.Data`; older nodes used
  * `Value`. Both are kept so the studio works on local gnodev as well.
  */
-/** POST to the node with a deadline and one retry; the RPC can stall. */
+/** POST to the node with a deadline and retries; the RPC can stall. */
 // The Onyx RPC sits behind an ALB whose targets answer only intermittently
 // (fast 502s from a dead backend, occasional hangs). A single attempt is a
 // coin flip, so reads retry through to the healthy backend: 502s fail in

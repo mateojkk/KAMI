@@ -67,7 +67,7 @@ export function JobView(props: JobViewProps) {
               ? error
               : loading
                 ? jobId !== null
-                  ? `Reading job #${jobId} from the realm.`
+                  ? `Loading job #${jobId}…`
                   : "Reading the board."
                 : "It may have been cancelled, or the link points at a job that does not exist."}
           </p>
