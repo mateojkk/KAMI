@@ -1,4 +1,3 @@
-import { Mark } from "./Mark";
 
 interface SiteHeaderProps {
   signedIn: boolean;
@@ -20,9 +19,6 @@ export function SiteHeader({ signedIn, onOpenApp, onSignIn, onAnchor }: SiteHead
     <header className="site-header">
       <div className="site-header__inner">
         <button type="button" className="brand" onClick={() => onAnchor("top")} aria-label="Payhold home">
-          <span className="brand__mark" aria-hidden="true">
-            <Mark />
-          </span>
           <span className="brand__text">
             <strong>Payhold</strong>
           </span>

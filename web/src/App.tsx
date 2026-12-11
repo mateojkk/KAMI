@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { AppBar } from "./components/AppBar";
-import { Mark } from "./components/Mark";
 import { SiteHeader } from "./components/SiteHeader";
 import { usePayholdData } from "./hooks/usePayholdData";
 import { AuthProvider, useAuth } from "./lib/auth";
@@ -236,9 +235,6 @@ function Shell() {
   if (!auth.ready) {
     return (
       <div className="boot" role="status" aria-live="polite">
-        <span className="boot__mark">
-          <Mark size={20} />
-        </span>
         <span>Resuming session…</span>
       </div>
     );
@@ -378,9 +374,6 @@ function Shell() {
       {isSite ? (
         <footer className="site-footer">
           <div className="site-footer__brand">
-            <span className="brand__mark" aria-hidden="true">
-              <Mark size={18} />
-            </span>
             <div>
               <strong>Payhold</strong>
             </div>

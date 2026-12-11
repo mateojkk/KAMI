@@ -2,7 +2,6 @@ import { NETWORK_PRESETS, type NetworkId } from "../lib/gno";
 import { shortenAddress } from "../lib/format";
 import type { Role } from "../lib/routes";
 import type { Theme, View } from "../types/ui";
-import { Mark } from "./Mark";
 
 interface AppBarProps {
   view: View;
@@ -43,9 +42,6 @@ export function AppBar({
     <header className="appbar">
       <div className="appbar__inner">
         <button type="button" className="appbar__brand" onClick={() => onNavigate("board")} aria-label="Payhold app home">
-          <span className="brand__mark" aria-hidden="true">
-            <Mark size={12} />
-          </span>
           <span className="appbar__name">Payhold</span>
         </button>
 
