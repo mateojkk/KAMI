@@ -56,6 +56,25 @@ interface AdenaResponse<T = unknown> {
   data?: T;
 }
 
+/** Adena's provider can leave a promise pending forever if its popup never opens. */
+function withTimeout<T>(work: Promise<T>, ms: number, action: string): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const timer = window.setTimeout(() => {
+      reject(new Error(`Adena did not answer the ${action} request. Unlock the extension, allow its popup, then try again.`));
+    }, ms);
+    work.then(
+      (value) => {
+        window.clearTimeout(timer);
+        resolve(value);
+      },
+      (cause: unknown) => {
+        window.clearTimeout(timer);
+        reject(cause);
+      },
+    );
+  });
+}
+
 interface AdenaProvider {
   AddEstablish: (name: string) => Promise<AdenaResponse>;
   GetAccount: () => Promise<AdenaResponse<{ address: string; coins?: string }>>;
@@ -232,15 +251,15 @@ export function hasAdena(): boolean {
 export async function connectAdena(): Promise<string> {
   const adena = window.adena;
   if (!adena) {
-    throw new Error("Adena Wallet not detected. Install the Adena extension to sign transactions.");
+    throw new Error("Adena Wallet not detected. Install the extension, or reload the page if it is already installed.");
   }
 
-  const establishment = await adena.AddEstablish("Payhold");
+  const establishment = await withTimeout(adena.AddEstablish("Payhold"), 120_000, "connection");
   if (establishment.code !== 0 && !/already|exist/i.test(establishment.message ?? "")) {
     throw new Error(establishment.message || "Adena rejected the connection request.");
   }
 
-  const account = await adena.GetAccount();
+  const account = await withTimeout(adena.GetAccount(), 20_000, "account");
   const address = account.data?.address;
   if (!address) {
     throw new Error(account.message || "Adena did not return an account.");
@@ -252,7 +271,7 @@ export async function connectAdena(): Promise<string> {
 export async function restoreAdena(): Promise<string> {
   if (!hasAdena() || !readStoredWallet()) return "";
   try {
-    const account = await window.adena?.GetAccount();
+    const account = await withTimeout(window.adena!.GetAccount(), 10_000, "session");
     return account?.data?.address ?? "";
   } catch {
     return "";
@@ -299,23 +318,27 @@ export async function callRealmTx(params: {
   }
 
   const send = params.sendUgnot && params.sendUgnot > 0 ? `${params.sendUgnot}ugnot` : "";
-  const result = await adena.DoContract({
-    messages: [
-      {
-        type: "/vm.m_call",
-        value: {
-          caller: params.caller,
-          send,
-          pkg_path: params.realmPath,
-          func: params.func,
-          args: params.args,
+  const result = await withTimeout(
+    adena.DoContract({
+      messages: [
+        {
+          type: "/vm.m_call",
+          value: {
+            caller: params.caller,
+            send,
+            pkg_path: params.realmPath,
+            func: params.func,
+            args: params.args,
+          },
         },
-      },
-    ],
-    gasFee: 1_000_000,
-    gasWanted: 10_000_000,
-    memo: params.memo ?? "Payhold",
-  });
+      ],
+      gasFee: 1_000_000,
+      gasWanted: 10_000_000,
+      memo: params.memo ?? "Payhold",
+    }),
+    180_000,
+    "transaction",
+  );
 
   if (result.code !== 0) {
     throw new Error(result.message || "Adena rejected the transaction.");

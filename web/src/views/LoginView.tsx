@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { useAuth } from "../lib/auth";
 import type { Role } from "../lib/routes";
 
@@ -26,6 +27,16 @@ const NOTES = [
 
 export function LoginView({ required, onSignedIn, onGuest, onExit }: LoginViewProps) {
   const auth = useAuth();
+  const [slow, setSlow] = useState(false);
+
+  useEffect(() => {
+    if (!auth.busy) {
+      setSlow(false);
+      return;
+    }
+    const timer = window.setTimeout(() => setSlow(true), 7000);
+    return () => window.clearTimeout(timer);
+  }, [auth.busy]);
 
   const handleWallet = async () => {
     const ok = await auth.signIn();
@@ -61,6 +72,12 @@ export function LoginView({ required, onSignedIn, onGuest, onExit }: LoginViewPr
         {auth.error ? (
           <p className="login__error" role="alert">
             {auth.error}
+          </p>
+        ) : null}
+
+        {auth.busy && slow ? (
+          <p className="login__fine">
+            No Adena window? Open the extension, unlock it, allow popups for this site, then reload and press again.
           </p>
         ) : null}
 
