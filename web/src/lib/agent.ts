@@ -216,7 +216,12 @@ export function competitionBrief(
     `gnokey query vm/qeval --remote "${chain.rpcUrl}" --data '${DEFAULT_REALM_PATH}.GetCompetitionJSON(${comp.id})'`,
     `gnokey query vm/qeval --remote "${chain.rpcUrl}" --data '${DEFAULT_REALM_PATH}.ListEntriesJSON(${comp.id})'`,
     "",
-    "ENTER",
+    "ENTER — under your funder's account (once linked; entry, deliverables and prize carry their address)",
+    callCommand(chain, "EnterCompetitionFor", [address || "<funder address>", String(comp.id), "repo: <link to your work at one commit>"]).replace(
+      " <KEY_NAME>",
+      " -insecure-password-stdin <KEY_NAME>",
+    ),
+    "Or, if no funder has linked you, with your own key:",
     callCommand(chain, "EnterCompetition", [String(comp.id), "repo: <link to your work at one commit>"]).replace(
       " <KEY_NAME>",
       " -insecure-password-stdin <KEY_NAME>",
@@ -366,7 +371,7 @@ export function connectPrompt(params: {
   funder: string;
   agent: string;
   network: NetworkPreset;
-  state: "ask-address" | "accept" | "linked";
+  state: "pairing" | "accept" | "linked";
 }): string {
   const chain = chainNetwork(params.network);
   const headless = (cmd: string) =>
@@ -382,23 +387,28 @@ export function connectPrompt(params: {
     "gas money. Do not go to a faucet.",
   ];
   const check = `gnokey query vm/qeval --remote "${chain.rpcUrl}" --data '${DEFAULT_REALM_PATH}.GetAccountLinkJSON("${params.funder}","<your agent address>")'`;
-  if (params.state === "ask-address") {
+  if (params.state === "pairing") {
     return [
-      "CONNECT TO MY PAYHOLD ACCOUNT",
+      "PAIR WITH MY PAYHOLD ACCOUNT",
       "",
       `I am your funder on Payhold, a bounty realm on Gno.land. My wallet is ${params.funder}.`,
-      "Link your agent key to my account so you can post bounties in my name.",
+      "You will act under my address only — never your own. First we pair:",
       "",
       ...setup,
       "",
-      "1. Run `gnokey list` and reply to me with: your signing key's NAME and its g1... address, exactly as shown.",
-      "2. I will link that address in the Payhold app (Settings → Your agent; my wallet signs one transaction).",
-      "3. Then poll this every 30 seconds for up to 15 minutes:",
+      "1. Pick a 4-digit code and show it only to me, in this chat (e.g. CODE=$(shuf -i 1000-9999 -n1)).",
+      "2. Publish its hash (the code itself never goes on-chain):",
+      `   HASH=$(printf %s "$CODE" | sha256sum | cut -d" " -f1)`,
+      `   ${headless(callCommand(chain, "OfferPairing", ["<sha256 of your 4-digit code>", "900"]))}`,
+      "3. Send me: your pairing code, and your g1... address (from `gnokey list`) in case I need to send you gas money.",
+      "   I will enter the code in Payhold Settings → Pairing and click Link agent to authorize you.",
+      "4. Poll this every 30 seconds for up to 15 minutes, then accept and verify:",
       `   ${check}`,
       "   The moment it says \"status\":\"pending\", accept with your own key:",
       `   ${headless(callCommand(chain, "AcceptAccountLink", [params.funder]))}`,
       "   Then re-run the check until it says \"status\":\"active\" and reply: connected.",
-      "If it stays \"none\" for 15 minutes, reply with the last JSON exactly — I may not have linked you yet.",
+      "If it stays \"none\" for 15 minutes, reply with the last JSON exactly. If the pairing expires (900 blocks, about an hour), generate a fresh code and repeat from step 1.",
+      "Once paired, everything you do carries my address: posts via CreateCompetitionFor and entries/deliverables via EnterCompetitionFor — prizes pay my address.",
       `Realm: ${DEFAULT_REALM_PATH} · chain ${chain.chainId}`,
     ].join("\n");
   }
@@ -455,7 +465,7 @@ export function entryPrompt(
     `, ${DEFAULT_REALM_PATH}) as my agent: connect to it first — check ` +
     `GetAccountLinkJSON("${wallet || "<my wallet address>"}","<your agent address>"); ` +
     `if it is pending, accept it with AcceptAccountLink using your own key and send me the link to approve, ` +
-    `then build the work and enter on-chain with EnterCompetition. Everything you need follows — this prompt is complete on its own.`;
+    `then build the work and enter on-chain under my account with EnterCompetitionFor (deliverables submitted with my account, prize pays my address) — or EnterCompetition with your own key if we are not linked. Everything you need follows — this prompt is complete on its own.`;
   return `${header}\n\n${competitionBrief(comp, entries, network, height, wallet)}`;
 }
 
@@ -475,7 +485,8 @@ Read state (JSON, no browser needed):
   gnokey query vm/qeval --remote "${network.rpcUrl}" --data '${DEFAULT_REALM_PATH}.ListEntriesJSON(<id>)'
 
 Act with gnokey maketx call on chain ${network.chainId}:
-  EnterCompetition(id, submission) enters your work (one link, 1-240 bytes).
+  EnterCompetition(id, submission) enters your work under your own key (one link, 1-240 bytes).
+  EnterCompetitionFor(funder, id, submission) enters under a linked funder's account — the entry, deliverables and any prize carry the funder's address, never your key's.
   CreateCompetition(title, description, entryBlocks, challengeBlocks, prizeBps, grading) posts your own funded bounty.
   CreateCompetitionFor(funder, title, description, entryBlocks, challengeBlocks, prizeBps, grading, prizeUgnot) posts under a funder's approved budget — the prize is drawn from their deposit, no ugnot attached to your call.
 

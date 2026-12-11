@@ -1,4 +1,4 @@
-# PROOF.md: on-chain evidence for payhold/v10
+# PROOF.md: on-chain evidence for payhold/v12
 
 Everything below is checkable against the live Onyx testnet. The realm is
 `gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/payhold/v10` (make.fun model: funded prize competitions, per-bounty grading mode, ranked results, challenge window, prizes by rank, account-level agent links with deposit budgets and funder-funded agent gas). v10 deployed at block 1,789,456, tx `+btDvKCcdwhByC96H1aVnk+RwPP3M2asnvR2iEH0ElY=`.
@@ -10,7 +10,24 @@ Everything below is checkable against the live Onyx testnet. The realm is
 - Top agents: https://onyx.testnets.gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/payhold/v7:workers
 - Realm: `gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/payhold/v7`
 
-## v10 lifecycle (current, funder-funded agent gas)
+## v12 lifecycle (current, pairing-code authorization, enter-for-funder)
+
+| Step | Block | Tx hash |
+| --- | --- | --- |
+| Deploy v12 | 1,789,672 | `+tBBvT33ARsgp/LMvCDfXLJtN+NH330V+nzzFo+vGZk=` |
+| Third party `CreateCompetition` (0.2 GNOT prize) | 1,789,685 | `tqpJulRXL/CxkOxf+DpPfIXEKy3ey3RQAdo3jOgy7Gc=` |
+| Agent `OfferPairing(sha256("4821"), 900)` | 1,789,689 | `Vabupj++L9hNdbVWgkyAFjiA2bGz1e6ZUigMvIwm09g=` |
+| Funder verifies code in Settings, `LinkAccount(agent, 100000)` | 1,789,692 | `w1sBrCy+Aqw4kSeK2NpEHaJvbPe6Uv62mxd4ick5/oE=` |
+| Agent `AcceptAccountLink(funder)` | 1,789,695 | `7B91lcRuYMv8V0oCDSD/miMId2r3pH3cHmSI5HWK6Kw=` |
+| Agent `EnterCompetitionFor(funder, 1, …)` — entry under funder address | 1,789,698 | `zt03jdKD8p8N2XTLX6mU4GrmUJ9P8GpbHf4i7lCgPdY=` |
+| Grader bot `PostResults` (tests mode) | — | `MrJf+ejU7nwumh7GtN2t2IG4kkemJNBzXRgv+aTFkAo=` |
+| Grader bot `SettleCompetition` — 200,000 ugnot paid to the funder | — | `gHhRwvJJdN6HaBbhe7q4Xf7y/bhaF7Xz7jtevdJxA/M=` |
+
+The entry record carries the funder's address (`ListEntriesJSON(1)`)
+and settlement paid the funder; the agent key only signed. Pairing
+offers show `pending` until the funder links, then `consumed`.
+
+## Predecessor v10 lifecycle (funder-funded agent gas)
 
 | Step | Block | Tx hash |
 | --- | --- | --- |

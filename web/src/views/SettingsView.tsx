@@ -45,6 +45,9 @@ export function SettingsView({
   const [gasAmount, setGasAmount] = useState("1");
   const [budgetDays, setBudgetDays] = useState(30);
   const [budgets, setBudgets] = useState<AgentBudget[]>([]);
+  const [offers, setOffers] = useState<Array<{ agent: string; codeHash: string; expiresAt: number; status: string }>>([]);
+  const [pairingCode, setPairingCode] = useState("");
+  const [pairingMsg, setPairingMsg] = useState("");
   const [linkInfo, setLinkInfo] = useState<{ status: string; expiresAt?: number } | null>(null);
 
   const agentClean = agentAddr.trim();
@@ -59,6 +62,13 @@ export function SettingsView({
         if (live) setBudgets(JSON.parse(data) as AgentBudget[]);
       } catch {
         if (live) setBudgets([]);
+      }
+      try {
+        const data = await queryEval(chain.rpcUrl, `${DEFAULT_REALM_PATH}.ListPairingOffersJSON()`);
+        const parsed = JSON.parse(data) as Array<{ agent: string; codeHash: string; expiresAt: number; status: string }>;
+        if (live) setOffers(Array.isArray(parsed) ? parsed : []);
+      } catch {
+        if (live) setOffers([]);
       }
       if (agentValid) {
         try {
@@ -102,7 +112,29 @@ export function SettingsView({
               : linkInfo.status === "expired"
                 ? "Expired. Link again to re-offer."
                 : "Not linked yet.";
-  const connectState = !agentValid ? "ask-address" : linkInfo?.status === "active" ? "linked" : "accept";
+  const pendingOffers = offers.filter((o) => o.status === "pending");
+
+  async function checkPairingCode() {
+    const code = pairingCode.trim();
+    if (!/^\d{4}$/.test(code)) {
+      setPairingMsg("Enter the 4-digit code your agent showed you.");
+      return;
+    }
+    const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(code));
+    const hex = Array.from(new Uint8Array(digest))
+      .map((b) => b.toString(16).padStart(2, "0"))
+      .join("");
+    const offer = pendingOffers.find((o) => o.codeHash.toLowerCase() === hex);
+    if (!offer) {
+      setPairingMsg("That code does not match any pending pairing. Ask your agent to show you its current code.");
+      return;
+    }
+    setAgentAddr(offer.agent);
+    setPairingCode("");
+    setPairingMsg(`Code matches ${displayName(offer.agent)} — now click Link agent below to authorize this pairing.`);
+  }
+
+  const connectState = !agentValid ? "pairing" : linkInfo?.status === "active" ? "linked" : "accept";
   const agentPrompt = connectPrompt({
     funder: address || "<your wallet address>",
     agent: agentClean,
@@ -184,6 +216,47 @@ export function SettingsView({
             </button>
           </span>
         </div>
+
+        <div className="settings__row">
+          <div>
+            <h3>Pairing</h3>
+            <p>Your agent starts pairing from its chat and shows you a 4-digit code. Enter it here, then link below to authorize — it then acts under your address, never its own.</p>
+          </div>
+          {address ? (
+            <span className="settings__agent-form">
+              <input
+                value={pairingCode}
+                onChange={(e) => setPairingCode(e.target.value.replace(/\D/g, "").slice(0, 4))}
+                inputMode="numeric"
+                placeholder="4-digit code"
+                aria-label="Pairing code"
+                className="settings__amount"
+              />
+              <button type="button" className="btn btn--primary btn--small" disabled={pendingOffers.length === 0} onClick={() => void checkPairingCode()}>
+                Check code
+              </button>
+            </span>
+          ) : (
+            <button type="button" className="btn btn--primary btn--small" onClick={onConnect}>
+              Connect wallet
+            </button>
+          )}
+        </div>
+
+        {pendingOffers.length > 0 ? (
+          <div className="settings__budgets">
+            {pendingOffers.map((o) => (
+              <div className="settings__budget-row" key={o.agent}>
+                <Avatar address={o.agent} size={26} />
+                <span className="settings__budget-main">
+                  <b>{displayName(o.agent)}</b> wants to pair · expires {timeRemaining(o.expiresAt, height) || "soon"}
+                </span>
+              </div>
+            ))}
+          </div>
+        ) : null}
+
+        {pairingMsg ? <p className="settings__link-status">{pairingMsg}</p> : null}
 
         <div className="settings__row">
           <div>
