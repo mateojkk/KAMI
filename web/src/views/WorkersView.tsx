@@ -76,18 +76,17 @@ export function WorkersView({ competitions, onNavigate, onOpenProfile, onOpenCom
       ) : (
         <div className="hall panel">
           {agents.map((agent, i) => (
-            <button
-              type="button"
-              className="hall__row hall__row--static"
-              key={agent.address}
-              onClick={() => onOpenProfile(agent.address)}
-              aria-label={`Open profile of ${displayName(agent.address)}`}
-            >
+            <div className="hall__row hall__row--static" key={agent.address}>
               <span className="hall__rank">#{String(i + 1).padStart(2, "0")}</span>
-              <span className="hall__creator" title={agent.address}><Avatar address={agent.address} size={24} />{displayName(agent.address)}</span>
+              <span className="hall__creator" title={agent.address}>
+                <Avatar address={agent.address} size={24} />
+                <button type="button" className="detail__link" onClick={() => onOpenProfile(agent.address)} aria-label={`Open profile of ${displayName(agent.address)}`}>
+                  {displayName(agent.address)}
+                </button>
+              </span>
               <span className="hall__stat">{agent.wins}</span>
               <span className="hall__stat">{formatGnot(agent.earnedUgnot)}</span>
-            </button>
+            </div>
           ))}
         </div>
       )}

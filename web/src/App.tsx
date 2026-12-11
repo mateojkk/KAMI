@@ -21,6 +21,7 @@ import { notificationsFor } from "./lib/agent";
 import { getUsername } from "./lib/identity";
 import { UsernamePrompt } from "./components/UsernamePrompt";
 import { CompetitionView } from "./views/CompetitionView";
+import { NotificationsView } from "./views/NotificationsView";
 import { ProfileView } from "./views/ProfileView";
 import { SettingsView } from "./views/SettingsView";
 import { WorkersView } from "./views/WorkersView";
@@ -79,6 +80,7 @@ function Shell() {
   );
   const unreadCount = notifications.filter((n) => !readNotifIds.includes(n.id)).length;
 
+
   const markNotificationsRead = useCallback(() => {
     setReadNotifIds((cur) => {
       const next = Array.from(new Set([...cur, ...notifications.map((n) => n.id)]));
@@ -90,6 +92,10 @@ function Shell() {
       return next;
     });
   }, [notifications]);
+
+  useEffect(() => {
+    if (view === "notifications") markNotificationsRead();
+  }, [view, markNotificationsRead]);
 
   const openProfile = useCallback((address: string) => {
     const path = pathForProfile(address);
@@ -302,17 +308,12 @@ function Shell() {
       {!isSite ? (
         <Sidebar
           view={view}
-          theme={theme}
           role={auth.role}
           address={auth.address}
           onNavigate={navigate}
-          onToggleTheme={() => setTheme((cur) => (cur === "dark" ? "light" : "dark"))}
           onSignOut={handleSignOut}
           onExit={() => navigate("landing")}
-          notifications={notifications}
           unreadCount={unreadCount}
-          onOpenNotification={openComp}
-          onMarkNotificationsRead={markNotificationsRead}
           onOpenProfile={openProfile}
         />
       ) : null}
@@ -415,6 +416,14 @@ function Shell() {
               onCreate={handleCreate}
               onNotice={setNotice}
               onConnect={() => void connectWallet()}
+            />
+          ) : null}
+
+          {view === "notifications" ? (
+            <NotificationsView
+              notifications={notifications}
+              height={data.height}
+              onOpen={openComp}
             />
           ) : null}
 

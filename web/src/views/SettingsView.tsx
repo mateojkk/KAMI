@@ -21,6 +21,7 @@ export function SettingsView({
   onConnect,
 }: SettingsViewProps) {
   const [tick, setTick] = useState(0);
+  const [editingName, setEditingName] = useState(false);
   const username = getUsername(address);
   const variant = getAvatarVariant(address);
 
@@ -40,11 +41,21 @@ export function SettingsView({
             <h3>Username</h3>
             <p>{username ? "Shown instead of your address around Payhold." : "Choose how other people see you."}</p>
           </div>
-          {address ? (
+          {address && username && !editingName ? (
+            <span className="settings__saved-name">
+              @{username}
+              <button type="button" className="btn btn--outline btn--small" onClick={() => setEditingName(true)}>
+                Change
+              </button>
+            </span>
+          ) : address ? (
             <UsernamePrompt
               address={address}
               initial={username}
-              onSaved={() => setTick((t) => t + 1)}
+              onSaved={() => {
+                setTick((t) => t + 1);
+                setEditingName(false);
+              }}
             />
           ) : (
             <button type="button" className="btn btn--primary btn--small" onClick={onConnect}>

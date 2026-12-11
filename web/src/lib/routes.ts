@@ -8,6 +8,7 @@ export const PATHS: Record<View, string> = {
   workers: "/app/workers",
   profile: "/app/u",
   settings: "/app/settings",
+  notifications: "/app/notifications",
 };
 
 /** Who may open a route: anyone, or a wallet-backed member. There is no login wall:
@@ -22,6 +23,7 @@ export const ACCESS: Record<View, Access> = {
   workers: "public",
   profile: "public",
   settings: "public",
+  notifications: "public",
 };
 
 export function pathForView(view: View): string {
@@ -57,6 +59,7 @@ export function viewFromPath(pathname: string): View {
   if (pathname.startsWith("/app/comp") || pathname.startsWith("/app/job")) return "comp";
   if (pathname.startsWith("/app/u/")) return "profile";
   if (pathname.startsWith("/app/settings")) return "settings";
+  if (pathname.startsWith("/app/notifications")) return "notifications";
   if (pathname.startsWith("/app")) return "board";
   if (pathname.startsWith("/login")) return "board"; // retired: old links land on the board
   return "landing";

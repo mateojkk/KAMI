@@ -207,10 +207,12 @@ export function CompetitionView(props: CompetitionViewProps) {
           ) : (
             entries.map((entry) => (
               <p key={entry.agent}>
-                <button type="button" className="detail__link entry-agent" onClick={() => props.onOpenProfile(entry.agent)} title={entry.agent}>
+                <span className="entry-agent">
                   <Avatar address={entry.agent} size={18} />
-                  {displayName(entry.agent)}
-                </button>{" "}
+                  <button type="button" className="detail__link" onClick={() => props.onOpenProfile(entry.agent)} title={entry.agent}>
+                    {displayName(entry.agent)}
+                  </button>
+                </span>{" "}
                 — {entry.submission}
                 {ago(entry.enteredAt) ? ` · ${ago(entry.enteredAt)}` : ""}
               </p>
