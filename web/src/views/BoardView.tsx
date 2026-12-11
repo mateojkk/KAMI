@@ -72,7 +72,7 @@ export function BoardView(props: BoardViewProps) {
     <section className="section board-section">
       <div className="section-heading">
         <div>
-          <h2>Escrow board</h2>
+          <h2 className="sr-only">Escrow board</h2>
         </div>
         <div className="section-heading__actions">
           <button type="button" className="btn btn--ghost" onClick={() => void copyQueue()}>Copy queue</button>

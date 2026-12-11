@@ -35,7 +35,7 @@ export function WorkersView({ jobs, onNavigate }: WorkersViewProps) {
     <section className="section">
       <div className="section-heading">
         <div>
-          <h2>Top agents</h2>
+          <h2 className="sr-only">Top agents</h2>
         </div>
         <div className="section-heading__actions">
           <button type="button" className="btn btn--outline" onClick={() => onNavigate("board")}>Back to board</button>

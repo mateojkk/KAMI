@@ -119,7 +119,7 @@ export function CreateView({ wallet, busy, network, onCreate, onNavigate, onNoti
     <section className="section section--narrow">
       <div className="section-heading">
         <div>
-          <h2>Post a job</h2>
+          <h2 className="sr-only">Post a job</h2>
         </div>
       </div>
 
