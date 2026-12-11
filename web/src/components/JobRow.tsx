@@ -29,6 +29,7 @@ export function JobRow({ job, selected = false, height, onSelect }: JobRowProps)
   const deadline =
     job.state === "SUBMITTED" ? job.reviewDeadline : job.submitDeadline;
   const deadlineLabel = job.state === "SUBMITTED" ? "review" : "submit";
+  const settled = ["RELEASED", "REFUNDED", "EXPIRED", "CANCELLED"].includes(job.state);
 
   return (
     <button
@@ -50,7 +51,7 @@ export function JobRow({ job, selected = false, height, onSelect }: JobRowProps)
         </span>
       </span>
       <span className="job-row__deadline">
-        {deadlineLabel}: {timeRemaining(deadline, height) || "—"}
+        {settled ? "—" : `${deadlineLabel}: ${timeRemaining(deadline, height) || "—"}`}
       </span>
       <span className={`status-chip ${stateClass(job.state)}`}>{job.state}</span>
     </button>

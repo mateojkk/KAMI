@@ -1786,3 +1786,22 @@ textarea:focus {
   border-color: transparent;
   outline: none;
 }
+
+.portfolio { margin-top: 18px; background: var(--panel-soft); border-radius: var(--r-sm); padding: 16px 18px; }
+.portfolio__title {
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--soft);
+}
+.portfolio__grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 26px;
+  margin-top: 10px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+}
+.portfolio__grid b { color: var(--ink); font-weight: 600; }

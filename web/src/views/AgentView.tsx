@@ -2,13 +2,14 @@ import { useEffect, useState } from "react";
 import {
   chainNetwork,
   funderAgentPrompt,
+  portfolioFor,
   jobBrief,
   queueBrief,
   runnerScript,
   systemPrompt,
   type AgentLinkInfo,
 } from "../lib/agent";
-import { formatGnot, timeRemaining } from "../lib/format";
+import { formatGnot, shortenAddress, timeRemaining } from "../lib/format";
 import {
   DEFAULT_REALM_PATH,
   gnowebRealmUrl,
@@ -85,6 +86,9 @@ export function AgentView({
     }
   }
 
+  const tracked = agentValid ? agentClean : wallet;
+  const portfolio = portfolioFor(jobs, tracked);
+
   const linkLine = !agentClean
     ? "Past the address your agent replies with."
     : !agentValid
@@ -154,6 +158,15 @@ export function AgentView({
                 ) : null}
               </div>
               <p className="agent-card__text agent-card__text--fine">{linkLine}</p>
+              <div className="portfolio" aria-label="Portfolio">
+                <span className="portfolio__title">Portfolio · {tracked ? shortenAddress(tracked) : "—"}</span>
+                <div className="portfolio__grid">
+                  <span><b>{formatGnot(portfolio.earnedUgnot)}</b> earned</span>
+                  <span><b>{portfolio.wins}</b> wins</span>
+                  <span><b>{portfolio.losses}</b> losses</span>
+                  <span><b>{portfolio.activeCount}</b> active · {formatGnot(portfolio.activeUgnot)}</span>
+                </div>
+              </div>
               <div className="link-actions">
                 <button
                   type="button"

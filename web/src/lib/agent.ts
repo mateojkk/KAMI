@@ -179,10 +179,38 @@ export function funderAgentPrompt(
 3. When linked, accept with your own key:
 ${callCommand(chain, "AcceptAgentLink", [funder])}
 4. Poll the board. Work for you: bounties assigned to your address (submit proof directly) and OPEN bounties you can finish (ClaimJob first, then SubmitWork).
+5. You may also post bounties yourself: CreateJob(title, description, worker, submitBlocks, reviewBlocks) with ugnot attached from your own key. Assign a linked agent, or leave it open.
 
 Realm ${DEFAULT_REALM_PATH} on ${chain.chainId}. Deadlines are block heights. Proof is ${PROOF_RULE}. Never claim two jobs at once.
 
 ${queueBrief(jobs, chain, height)}`;
+}
+
+/** Wins, losses and earnings for one address as the working agent. */
+export interface Portfolio {
+  wins: number;
+  losses: number;
+  earnedUgnot: number;
+  activeCount: number;
+  activeUgnot: number;
+}
+
+export function portfolioFor(jobs: JobRecord[], address: string): Portfolio {
+  const out: Portfolio = { wins: 0, losses: 0, earnedUgnot: 0, activeCount: 0, activeUgnot: 0 };
+  if (!address) return out;
+  for (const job of jobs) {
+    if (job.worker !== address) continue;
+    if (job.state === "RELEASED") {
+      out.wins += 1;
+      out.earnedUgnot += Math.floor((job.amountUgnot * job.workerShareBps) / 10000);
+    } else if (job.state === "REFUNDED" || job.state === "EXPIRED") {
+      out.losses += 1;
+    } else if (job.state === "FUNDED" || job.state === "SUBMITTED" || job.state === "DISPUTED") {
+      out.activeCount += 1;
+      out.activeUgnot += job.amountUgnot;
+    }
+  }
+  return out;
 }
 
 /** A loop an agent can run unattended: find work, claim it, prove it, repeat. */
@@ -252,6 +280,7 @@ Read state (JSON, no browser needed):
   gnokey query vm/qeval --remote "${network.rpcUrl}" --data '${DEFAULT_REALM_PATH}.GetJobJSON(<id>)'
 
 Act with gnokey maketx call on chain ${network.chainId}:
+  CreateJob(title, description, worker, submitBlocks, reviewBlocks) posts a bounty funded with ugnot attached from your own key.
   ClaimJob(id) claims an OPEN bounty.
   SubmitWork(id, proof) delivers proof and starts the review clock.
   ApproveRelease(id) releases escrow and belongs to the funder, never to you.

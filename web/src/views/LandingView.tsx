@@ -102,7 +102,7 @@ const TERMINAL = [
 
 export function LandingView({ jobs, stats, height, wallet, status, onNavigate, onOpenJob, onConnect }: LandingViewProps) {
   const open = jobs.filter((job) => job.state === "OPEN").slice(0, 3);
-  const preview = open.length > 0 ? open : jobs.slice(0, 3);
+  const preview = open.length > 0 ? open : jobs.filter((job) => job.state !== "CANCELLED").slice(0, 3);
   const track = useRef<HTMLDivElement>(null);
 
   const scrollGallery = (direction: -1 | 1) => {

@@ -41,6 +41,8 @@ function matches(filter: Filter, job: JobRecord): boolean {
       return job.state === "DISPUTED";
     case "settled":
       return ["RELEASED", "REFUNDED", "EXPIRED", "CANCELLED"].includes(job.state);
+    case "all":
+      return job.state !== "CANCELLED";
     default:
       return true;
   }
