@@ -1525,9 +1525,9 @@ input[type="range"] { width: 100%; accent-color: var(--sage-deep); }
   align-items: center;
   gap: 2px;
   margin-left: 10px;
-  padding: 4px;
-  border-radius: calc(var(--r-ctl) + 3px);
-  background: var(--panel-soft);
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
 }
 .appbar__nav button {
   background: none;
@@ -1542,7 +1542,7 @@ input[type="range"] { width: 100%; accent-color: var(--sage-deep); }
   transition: background 0.35s ease, color 0.35s ease;
 }
 .appbar__nav button:hover { color: var(--ink); }
-.appbar__nav button.is-active { background: var(--ink); color: var(--bg); }
+.appbar__nav button.is-active { background: transparent; color: var(--ink); }
 
 .appbar__actions { margin-left: auto; display: flex; align-items: center; gap: 8px; }
 
@@ -1805,3 +1805,21 @@ textarea:focus {
   color: var(--muted);
 }
 .portfolio__grid b { color: var(--ink); font-weight: 600; }
+
+/* ---------- console tabs: underline marks the current tab ---------- */
+
+.app--console .appbar__nav button { position: relative; }
+.app--console .appbar__nav button.is-active::after {
+  content: "";
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 3px;
+  height: 2px;
+  border-radius: 999px;
+  background: var(--ink);
+}
+
+@media (max-width: 600px) {
+  .app--console .appbar__nav button.is-active::after { left: 12px; right: 12px; }
+}
