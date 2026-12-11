@@ -1,8 +1,10 @@
-import { formatGnot, shortenAddress, timeRemaining } from "../lib/format";
+import { displayName } from "../lib/identity";
+import { formatGnot, timeRemaining } from "../lib/format";
 import type { CompetitionRecord } from "../types/payhold";
 
 interface CompetitionRowProps {
   comp: CompetitionRecord;
+  wallet?: string;
   selected?: boolean;
   height: number | null;
   onSelect: (id: number) => void;
@@ -21,7 +23,10 @@ export function stateClass(state: string): string {
   }
 }
 
-export function CompetitionRow({ comp, selected = false, height, onSelect }: CompetitionRowProps) {
+export function CompetitionRow({ comp, wallet = "", selected = false, height, onSelect }: CompetitionRowProps) {
+  // The sponsor is the poster — even when their agent operated the
+  // account, the bounty is theirs. Say "You" for your own.
+  const sponsorLabel = !comp.sponsor ? "unknown" : wallet !== "" && comp.sponsor === wallet ? "You" : displayName(comp.sponsor);
   const judging = comp.state === "JUDGING";
   const deadline = judging ? comp.challengeUntil : comp.entryDeadline;
   const deadlineLabel = judging ? "settles in" : "entries close";
@@ -42,7 +47,7 @@ export function CompetitionRow({ comp, selected = false, height, onSelect }: Com
           <small>#{comp.id}</small>
         </span>
         <span className="job-row__meta">
-          {comp.sponsor ? shortenAddress(comp.sponsor) : "unknown"} · {comp.entries}{" "}
+          {sponsorLabel} · {comp.entries}{" "}
           {comp.entries === 1 ? "entry" : "entries"}
         </span>
       </span>

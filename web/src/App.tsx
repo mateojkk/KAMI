@@ -335,6 +335,7 @@ function Shell() {
 
           {view === "board" ? (
             <BoardView
+              wallet={wallet}
               competitions={competitions}
               height={data.height}
               error={data.status === "error" ? data.error : ""}

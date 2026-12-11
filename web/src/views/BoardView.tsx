@@ -4,6 +4,7 @@ import type { CompetitionRecord } from "../types/payhold";
 import type { View } from "../types/ui";
 
 interface BoardViewProps {
+  wallet: string;
   competitions: CompetitionRecord[];
   height: number | null;
   error: string;
@@ -114,7 +115,7 @@ export function BoardView(props: BoardViewProps) {
           </div>
         ) : (
           visible.map((comp) => (
-            <CompetitionRow key={comp.id} comp={comp} height={height} onSelect={onOpen} />
+            <CompetitionRow key={comp.id} comp={comp} wallet={props.wallet} height={height} onSelect={onOpen} />
           ))
         )}
       </div>

@@ -111,7 +111,7 @@ export function CompetitionView(props: CompetitionViewProps) {
         <dl className="job-detail__fields">
           <div>
             <dt>Sponsor</dt>
-            <dd title={comp.sponsor}>{shortenAddress(comp.sponsor)}</dd>
+            <dd title={comp.sponsor}>{isSponsor ? "You" : displayName(comp.sponsor)}</dd>
           </div>
           <div>
             <dt>Entries</dt>
