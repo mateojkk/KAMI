@@ -305,9 +305,7 @@ function Shell() {
               jobs={jobs}
               height={data.height}
               error={data.status === "error" ? data.error : ""}
-              network={network}
               onOpen={openJob}
-              onNotice={setNotice}
               onNavigate={navigate}
               onRefresh={data.refresh}
             />

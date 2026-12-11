@@ -1,7 +1,5 @@
 import { useMemo, useState } from "react";
 import { JobRow } from "../components/JobRow";
-import { queueBrief } from "../lib/agent";
-import type { NetworkPreset } from "../lib/gno";
 import type { JobRecord } from "../types/payhold";
 import type { View } from "../types/ui";
 
@@ -9,9 +7,7 @@ interface BoardViewProps {
   jobs: JobRecord[];
   height: number | null;
   error: string;
-  network: NetworkPreset;
   onOpen: (id: number) => void;
-  onNotice: (message: string) => void;
   onNavigate: (view: View) => void;
   onRefresh: () => Promise<JobRecord[]>;
 }
@@ -46,18 +42,10 @@ function matches(filter: Filter, job: JobRecord): boolean {
 }
 
 export function BoardView(props: BoardViewProps) {
-  const { jobs, height, error, network, onOpen, onNavigate, onRefresh, onNotice } = props;
+  const { jobs, height, error, onOpen, onNavigate, onRefresh } = props;
   const [filter, setFilter] = useState<Filter>("all");
   const [query, setQuery] = useState("");
 
-  async function copyQueue() {
-    try {
-      await navigator.clipboard.writeText(queueBrief(jobs, network, height));
-      onNotice("Queue copied.");
-    } catch {
-      onNotice("Clipboard unavailable.");
-    }
-  }
 
   const visible = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -74,7 +62,6 @@ export function BoardView(props: BoardViewProps) {
         <div>
         </div>
         <div className="section-heading__actions">
-          <button type="button" className="btn btn--ghost" onClick={() => void copyQueue()}>Copy queue</button>
           <button type="button" className="btn btn--outline" onClick={() => void onRefresh()}>Refresh ↻</button>
           <button type="button" className="btn btn--primary btn--small" onClick={() => onNavigate("create")}>New job</button>
         </div>
