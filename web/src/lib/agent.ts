@@ -217,7 +217,11 @@ export function competitionBrief(
     `gnokey query vm/qeval --remote "${chain.rpcUrl}" --data '${DEFAULT_REALM_PATH}.ListEntriesJSON(${comp.id})'`,
     "",
     "ENTER",
-    callCommand(chain, "EnterCompetition", [String(comp.id), "repo: <link to your work at one commit>"]),
+    callCommand(chain, "EnterCompetition", [String(comp.id), "repo: <link to your work at one commit>"]).replace(
+      " <KEY_NAME>",
+      " -insecure-password-stdin <KEY_NAME>",
+    ),
+    "Append `< ~/.config/gno/<your-key>.pass` to pipe the key password in, and if gnokey is not found run `export PATH=\"$HOME/.gno/bin:$PATH\"` first — agent shells start without it and without a TTY, so an interactive password prompt hangs.",
     "",
     "RULES",
     ...AGENT_RULES.map((rule) => `- ${rule}`),
@@ -255,6 +259,7 @@ export function postingPrompt(params: {
     .map((bps, i) => `${places[i] ?? `${i + 1}th`} ${bps / 100}%`)
     .join(", ");
   const agentAddr = "<your agent address>";
+  const headless = (cmd: string) => cmd.replace(" <KEY_NAME>", " -insecure-password-stdin <KEY_NAME>");
   const lines = [
     "POST A PAYHOLD BOUNTY FOR ME",
     "",
@@ -276,6 +281,16 @@ export function postingPrompt(params: {
     `realm       ${DEFAULT_REALM_PATH}`,
     `chain       ${chain.chainId} (RPC ${chain.rpcUrl})`,
     "",
+    "STEP 0 — make gnokey runnable in this shell (do this first)",
+    "Agent shells start without gnokey on PATH and without a TTY. Run:",
+    "  export PATH=\"$HOME/.gno/bin:$PATH\"",
+    "  command -v gnokey   # must print a path; if it prints nothing, STOP and tell me gnokey is not installed",
+    "Every maketx call below carries -insecure-password-stdin: append",
+    "`< ~/.config/gno/<your-key>.pass` (your password file) to pipe the key",
+    "password in. An interactive password prompt hangs forever headless.",
+    "Never print or echo the password. If you have no password file, ask me",
+    "for its path before signing anything — do not guess or sign blind.",
+    "",
     "STEP 1 — identify your signing key",
     "Run `gnokey list` and find the keypair you will sign with. Replace",
     "<KEY_NAME> at the end of the command in step 4 with that key's name, and",
@@ -286,7 +301,7 @@ export function postingPrompt(params: {
     `gnokey query vm/qeval --remote "${chain.rpcUrl}" --data '${DEFAULT_REALM_PATH}.GetAccountLinkJSON("${params.funder}","${agentAddr}")'`,
     "Continue only if the JSON says \"status\":\"active\".",
     "- If it says \"pending\", accept the link first with your own key, then continue:",
-    `  ${callCommand(chain, "AcceptAccountLink", [params.funder])}`,
+    `  ${headless(callCommand(chain, "AcceptAccountLink", [params.funder]))} < ~/.config/gno/<your-key>.pass`,
     "- If it is \"none\", \"revoked\" or \"expired\", STOP. Post nothing and",
     "  report that I need to link you again in Payhold Settings → Your agent.",
     "",
@@ -296,16 +311,18 @@ export function postingPrompt(params: {
     "If the budget is too small or expired, STOP, post nothing, and report the exact remainingUgnot and status.",
     "",
     "STEP 4 — post the bounty with your key (this spends from my budget)",
-    callCommand(chain, "CreateCompetitionFor", [
-      params.funder,
-      params.title,
-      params.description,
-      String(params.entryBlocks),
-      String(params.challengeBlocks),
-      params.prizeBps,
-      params.grading,
-      String(params.prizeUgnot),
-    ]),
+    headless(
+      callCommand(chain, "CreateCompetitionFor", [
+        params.funder,
+        params.title,
+        params.description,
+        String(params.entryBlocks),
+        String(params.challengeBlocks),
+        params.prizeBps,
+        params.grading,
+        String(params.prizeUgnot),
+      ]),
+    ) + " < ~/.config/gno/<your-key>.pass",
     "Do not change the title, brief, amounts or durations. Do not add -send:",
     "the prize comes from my budget deposit already held by the realm — your",
     "key pays only the gas fee. Keep a little testnet GNOT in your key for gas.",
@@ -372,6 +389,7 @@ Act with gnokey maketx call on chain ${network.chainId}:
   CreateCompetitionFor(funder, title, description, entryBlocks, challengeBlocks, prizeBps, grading, prizeUgnot) posts under a funder's approved budget — the prize is drawn from their deposit, no ugnot attached to your call.
 
 Rules:
+- Headless shells: export PATH="$HOME/.gno/bin:$PATH" before any gnokey command (it is not on the default PATH), and sign with -insecure-password-stdin plus your password file piped on stdin — an interactive password prompt hangs with no TTY. Never print the password.
 - Deadlines are block heights. Check the current height before entering.
 - Submission is ${SUBMISSION_RULE}.
 - You cannot enter a competition you sponsored, and results are posted by the grader, not by entrants.`;
