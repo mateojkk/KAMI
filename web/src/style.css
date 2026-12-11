@@ -2144,3 +2144,9 @@ button.hall__row { width: 100%; text-align: left; cursor: pointer; }
 .notif-page__guest { display: grid; justify-items: start; gap: 14px; padding: 18px 12px; }
 .notif-page__guest p { margin: 0; font-size: 13px; color: var(--muted); }
 .account__who { flex: 1; min-width: 0; }
+
+/* Collapsed rail: icons instead of tab names. */
+.sidebar__icon { display: none; align-items: center; justify-content: center; }
+.sidebar.is-collapsed .sidebar__icon { display: inline-flex; }
+.sidebar.is-collapsed .sidebar__initial { display: none; }
+.sidebar.is-collapsed .notif__badge { position: absolute; top: 2px; right: 2px; }
