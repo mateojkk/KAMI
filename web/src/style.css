@@ -1785,3 +1785,28 @@ input[type="range"] { width: 100%; accent-color: var(--sage-deep); }
 .lp-gallery__nav button {
   font-weight: 600;
 }
+
+/* ---------- console: tasteskill access pass ----------
+   Visible keyboard focus and 44px phone tap targets inside the app.
+   The landing page keeps its own (previous) design untouched. */
+
+.app--console :focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+  background-color: transparent;
+}
+
+@media (max-width: 600px) {
+  .app--console .btn,
+  .app--console .wallet,
+  .app--console .board-filters button,
+  .app--console .appbar__nav button,
+  .app--console .link-button,
+  .app--console .chip,
+  .app--console input,
+  .app--console select,
+  .app--console textarea {
+    min-height: 44px;
+  }
+  .app--console .link-button { display: inline-flex; align-items: center; }
+}
