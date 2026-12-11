@@ -24,6 +24,7 @@ interface SidebarProps {
 const APP_NAV: Array<{ id: View; label: string }> = [
   { id: "board", label: "Board" },
   { id: "workers", label: "Agents" },
+  { id: "settings", label: "Settings" },
 ];
 
 /** Console chrome: left sidebar. Collapses to a top bar on small screens. */
@@ -154,8 +155,11 @@ export function Sidebar({
 
         <details className="account">
           <summary aria-label="Account menu">
-            {role === "member" ? <Avatar address={address} size={26} /> : null}
-            <span className={`account__dot account__dot--${role === "member" ? "member" : "guest"}`} aria-hidden="true" />
+            {role === "member" ? (
+              <Avatar address={address} size={26} />
+            ) : (
+              <span className="account__dot account__dot--guest" aria-hidden="true" />
+            )}
             <span className="account__who">{who}</span>
             <svg viewBox="0 0 12 12" width="9" height="9" aria-hidden="true">
               <path d="M2 4.5 6 8.5l4-4" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />

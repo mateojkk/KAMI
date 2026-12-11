@@ -2014,7 +2014,7 @@ button.hall__row { width: 100%; text-align: left; cursor: pointer; }
 .app--console .console-main { flex: 1; min-width: 0; }
 
 .sidebar {
-  width: 228px;
+  width: 176px;
   flex: none;
   position: sticky;
   top: 0;
@@ -2022,7 +2022,7 @@ button.hall__row { width: 100%; text-align: left; cursor: pointer; }
   display: flex;
   flex-direction: column;
   gap: 8px;
-  padding: 20px 16px;
+  padding: 16px 12px;
   background: var(--surface);
 }
 .sidebar__brand {
@@ -2059,7 +2059,7 @@ button.hall__row { width: 100%; text-align: left; cursor: pointer; }
   border-radius: 999px;
   background: var(--ink);
 }
-.sidebar__foot { margin-top: auto; display: grid; gap: 10px; }
+.sidebar__foot { margin-top: 22px; display: grid; gap: 10px; }
 .sidebar .network-picker { display: inline-flex; align-items: center; gap: 8px; }
 .sidebar .network-picker select { width: 100%; min-width: 0; }
 .sidebar__row { display: flex; align-items: center; gap: 8px; }
@@ -2085,3 +2085,24 @@ button.hall__row { width: 100%; text-align: left; cursor: pointer; }
   .sidebar .network-picker select { width: auto; }
   .sidebar .account__menu { left: auto; right: 0; bottom: auto; top: calc(100% + 8px); }
 }
+
+/* ---------- settings ---------- */
+
+.settings { padding: 8px 22px; }
+.settings__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  flex-wrap: wrap;
+  padding: 18px 0;
+}
+.settings__row + .settings__row { border-top: 1px solid var(--panel-soft); }
+.settings__row h3 { margin: 0; font-size: 14px; font-weight: 600; }
+.settings__row p { margin: 4px 0 0; font-size: 12px; color: var(--muted); }
+.settings__row--profile { justify-content: flex-start; }
+.settings__avatar-pick { display: inline-flex; align-items: center; gap: 10px; }
+
+/* Sidebar tabs: soft highlight marks the current tab (no underline). */
+.sidebar__nav button.is-active { background: var(--sage); }
+.sidebar__nav button.is-active::after { display: none; }

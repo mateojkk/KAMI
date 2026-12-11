@@ -46,3 +46,22 @@ export function hashSeed(seed: string): number {
   }
   return hash >>> 0;
 }
+
+const AVATAR_VARIANT_KEY = (address: string) => `payhold.avatarVariant.${address.toLowerCase()}`;
+
+export function getAvatarVariant(address: string): number {
+  if (!address) return 0;
+  try {
+    return Math.max(0, Number(window.localStorage.getItem(AVATAR_VARIANT_KEY(address)) ?? 0) || 0);
+  } catch {
+    return 0;
+  }
+}
+
+export function setAvatarVariant(address: string, variant: number): void {
+  try {
+    window.localStorage.setItem(AVATAR_VARIANT_KEY(address), String(Math.max(0, variant)));
+  } catch {
+    // Private mode: variant lasts this page load only via re-render.
+  }
+}

@@ -102,7 +102,6 @@ export function BoardView(props: BoardViewProps) {
       <div className="job-list">
         {visible.length === 0 ? (
           <div className="empty">
-            <span className="empty__mark">◆</span>
             <h3>{error ? "The chain is not answering." : "No bounties here."}</h3>
             <p>{error ? error : "Post the first bounty in this category. It takes a minute."}</p>
             <div className="empty__actions">

@@ -39,7 +39,6 @@ export function CompetitionView(props: CompetitionViewProps) {
     return (
       <section className="section job-page">
         <div className="empty">
-          <span className="empty__mark">◆</span>
           <h3>{error ? "The chain is not answering." : loading ? "Loading bounty…" : "Bounty not found."}</h3>
           <p>
             {error

@@ -1,4 +1,4 @@
-import { hashSeed } from "../lib/identity";
+import { getAvatarVariant, hashSeed } from "../lib/identity";
 
 interface AvatarProps {
   address: string;
@@ -7,7 +7,7 @@ interface AvatarProps {
 
 /** Deterministic generated avatar: a mirrored identicon from the address hash, in greys. */
 export function Avatar({ address, size = 32 }: AvatarProps) {
-  const seed = hashSeed(address.toLowerCase() || "payhold");
+  const seed = hashSeed(`${address.toLowerCase() || "payhold"}#${getAvatarVariant(address)}`);
   const shades = ["#e8e8e8", "#d4d4d4", "#bdbdbd", "#8c8c8c"];
   const darks = ["#171717", "#2b2b2b", "#3d3d3d", "#545454"];
   const onDark = ((seed >> 3) & 1) === 1;

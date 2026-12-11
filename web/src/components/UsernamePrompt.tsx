@@ -3,12 +3,13 @@ import { setUsername, validateUsername } from "../lib/identity";
 
 interface UsernamePromptProps {
   address: string;
+  initial?: string;
   onSaved: (name: string) => void;
   onSkip?: () => void;
 }
 
-export function UsernamePrompt({ address, onSaved, onSkip }: UsernamePromptProps) {
-  const [name, setName] = useState("");
+export function UsernamePrompt({ address, initial = "", onSaved, onSkip }: UsernamePromptProps) {
+  const [name, setName] = useState(initial);
   const [error, setError] = useState<string | null>(null);
 
   function submit() {

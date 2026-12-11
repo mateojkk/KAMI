@@ -58,7 +58,6 @@ export function ProfileView({ address, wallet, competitions, entries, height, on
 
       {mine.length === 0 ? (
         <div className="empty">
-          <span className="empty__mark">◆</span>
           <h3>No entries yet.</h3>
           <p>Enter a bounty from the board and it shows up here.</p>
         </div>

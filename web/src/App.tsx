@@ -22,6 +22,7 @@ import { getUsername } from "./lib/identity";
 import { UsernamePrompt } from "./components/UsernamePrompt";
 import { CompetitionView } from "./views/CompetitionView";
 import { ProfileView } from "./views/ProfileView";
+import { SettingsView } from "./views/SettingsView";
 import { WorkersView } from "./views/WorkersView";
 import type { CompetitionRecord } from "./types/payhold";
 import type { Theme, View } from "./types/ui";
@@ -413,6 +414,25 @@ function Shell() {
               network={network}
               onCreate={handleCreate}
               onNotice={setNotice}
+              onConnect={() => void connectWallet()}
+            />
+          ) : null}
+
+          {view === "settings" ? (
+            <SettingsView
+              address={wallet}
+              theme={theme}
+              onToggleTheme={() => setTheme((cur) => (cur === "dark" ? "light" : "dark"))}
+              onClearNotifications={() => {
+                setReadNotifIds([]);
+                try {
+                  window.localStorage.removeItem("payhold.notifRead");
+                } catch {
+                  // Storage unavailable: cleared for this session only.
+                }
+                setNotice("Notification history cleared.");
+              }}
+              onSignOut={handleSignOut}
               onConnect={() => void connectWallet()}
             />
           ) : null}
