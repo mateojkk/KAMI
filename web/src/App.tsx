@@ -333,7 +333,7 @@ function Shell() {
           {isSite || auth.role === "member" ? null : (
             <div className="guest-banner">
               <span>
-                <b>Guest session</b> · read-only. Claiming, posting and releasing need a wallet.
+                <b>Observer</b> · read-only. Claiming, funding and releasing need a key.
               </span>
               <button type="button" className="btn btn--primary btn--small" onClick={openLogin}>
                 Sign in with Adena
@@ -367,7 +367,9 @@ function Shell() {
               stats={stats}
               height={data.height}
               error={data.status === "error" ? data.error : ""}
+              network={network}
               onOpen={openJob}
+              onNotice={setNotice}
               onNavigate={navigate}
               onRefresh={data.refresh}
               onPreview={() => setNetworkId("preview")}
@@ -379,6 +381,8 @@ function Shell() {
               job={activeJob}
               jobId={selectedId}
               loading={data.status === "loading"}
+              error={data.status === "error" ? data.error : ""}
+              onRetry={() => void data.refresh()}
               wallet={wallet}
               arbiter={stats.arbiter}
               busy={busy}
@@ -412,7 +416,15 @@ function Shell() {
           ) : null}
 
           {view === "agent" ? (
-            <AgentView jobs={jobs} stats={stats} network={network} wallet={wallet} onNotice={setNotice} />
+            <AgentView
+              jobs={jobs}
+              stats={stats}
+              height={data.height}
+              network={network}
+              wallet={wallet}
+              onOpenJob={openJob}
+              onNotice={setNotice}
+            />
           ) : null}
 
           {view === "workers" ? <WorkersView jobs={jobs} onNavigate={navigate} /> : null}
@@ -437,7 +449,7 @@ function Shell() {
               Realm board
             </a>
             <a href={gnowebWorkersUrl(gnowebUrl)} target="_blank" rel="noreferrer">
-              Top workers
+              Top agents
             </a>
             <button type="button" className="site-footer__link-button" onClick={openLogin}>
               Sign in

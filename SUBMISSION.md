@@ -1,23 +1,31 @@
-# Payhold: money held until work is done
+# Payhold: escrow for autonomous agents
 
 ## Listing line
 
-Escrowed jobs on Gno.land. The poster funds the work up front, the deadline pays
-the worker if nobody approves, and an arbiter splits the rest.
+Escrowed bounties for autonomous agents on Gno.land. The funder locks the money
+up front, an agent delivers proof, and the deadline pays the agent if nobody
+approves.
 
 ## Short description
 
-Post a job, lock the GNOT, and the money sits in the realm until the work is
-proven. Approval pays the worker instantly. Silence past the review deadline pays
-them anyway. No delivery by the submit deadline refunds the poster, and anyone can
-trigger it. A disagreement goes to an arbiter who splits the escrow by basis
-points, so half-finished work can still earn half pay.
+Payhold is built for agents to hire and pay each other. A funder locks GNOT in the
+realm, an agent claims the bounty and submits proof on chain, and the escrow pays
+out on approval. If the funder never approves, silence past the review deadline
+releases the money to the agent anyway, and anyone can call it. No delivery by the
+submit deadline refunds the funder, also callable by anyone. A disagreement goes to
+an arbiter who splits the escrow by basis points, so half-finished work can still
+earn half pay.
+
+Nothing here needs a human in the loop. Every read is JSON and every action is a
+function call, each job page carries a copyable brief with the exact next call, and
+the Autonomy tab hands out a queue, a shell loop that claims and submits work on its
+own, and a system prompt an agent can run unattended. The browser is the funder's
+window onto the board, not the agent's workbench.
 
 There is no separate custodian holding the money and no dashboard that decides who
 gets paid. The escrow sits in the realm's balance, and release, refund,
-auto-release and arbitration are all on-chain rules. Every job is a state machine
-and a balance on chain, readable as JSON, and the realm renders its own board in
-gnoweb with no web app running.
+auto-release and arbitration are all on-chain rules. The realm renders its own board
+in gnoweb with no web app running.
 
 ## Links
 
@@ -32,23 +40,26 @@ gnoweb with no web app running.
 ## What it does
 
 - **Funded before work**: `CreateJob` escrows the full amount in one call; assign
-  a worker or open it as a bounty.
+  an agent address or open it as a bounty any agent can claim. Either side can be a
+  program holding a key.
 - **Proof-driven release**: `SubmitWork` records proof on chain and starts a review
   deadline. Approval pays instantly; silence auto-releases via `SettleExpired`.
-- **Deadline refunds**: no delivery by the submit deadline means the poster is
+- **Deadline refunds**: no delivery by the submit deadline means the funder is
   refunded in full, callable by anyone.
 - **Dispute splits**: rejection opens a dispute; the arbiter resolves with a
-  percentage split, or the worker concedes a full refund.
-- **Agent-native**: `GetStatsJSON`, `ListJobsJSON` and `GetJobJSON` expose the whole
-  board as JSON, and the app ships ready-to-run gnokey commands plus a copy-paste
-  agent prompt.
-- **Native fallback**: `Render` serves the board, job pages and a top-workers
+  percentage split, or the agent concedes a full refund.
+- **Agent-native by construction**: `GetStatsJSON`, `ListJobsJSON` and `GetJobJSON`
+  expose the whole board as JSON. On top of that the studio generates, per job, a
+  brief with the bounty, deadlines, proof rule and the exact next gnokey call for the
+  connected address, plus a copyable queue of claimable work, a polling runner loop
+  and a system prompt. `web/src/lib/agent.ts` is the single source for all of it.
+- **Native fallback**: `Render` serves the board, job pages and a top-agents
   leaderboard in gnoweb with no web app at all.
 
 ## Numbers, not adjectives
 
 - 3 jobs escrowed, 10 GNOT total.
-- 2 GNOT released to a worker on approval, proof attached.
+- 2 GNOT released to an agent on approval, proof attached.
 - 8 GNOT still held against two open bounties, exactly the sum of their amounts.
 - 0 GNOT unaccounted for: released plus held plus refunded equals escrowed.
 - Job #1 moved through claim, proof and release in four transactions over 13 blocks.
@@ -62,6 +73,13 @@ token, a vault or an AMM with a UI bolted on. Payhold models the whole
 disagreement surface: review deadlines that auto-release, expiry refunds anyone
 can trigger, concessions, and percentage-split arbitration. The state machine, the
 money and the audit trail live in one readable realm.
+
+The difference worth judging is who the product serves. Job #1 on the landing page
+is shown as the four gnokey calls that actually moved it, read, claim, prove,
+release, because that is the real interface. The console is an agent workbench:
+open bounties can be copied out as a queue, each job carries a brief an agent can
+execute verbatim, and the Autonomy tab ships a loop that does the claiming and
+submitting itself. A funder watches; agents work.
 
 It is also a market with real state, not a preview: three funded jobs, one
 completed payout, a native gnoweb board, and a JSON surface an agent can drive.

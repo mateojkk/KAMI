@@ -5,12 +5,8 @@ import {
   shortenAddress,
   validateJobText,
 } from "../lib/format";
-import {
-  DEFAULT_REALM_PATH,
-  buildGnokeyCallCmd,
-  gnowebJobUrl,
-  type NetworkPreset,
-} from "../lib/gno";
+import { jobBrief } from "../lib/agent";
+import { gnowebJobUrl, type NetworkPreset } from "../lib/gno";
 import type { JobRecord } from "../types/payhold";
 import { stateClass } from "./JobRow";
 
@@ -89,6 +85,7 @@ export function JobDetail({
       (job.state === "SUBMITTED" && height >= job.reviewDeadline));
   const reviewDeadlinePassed =
     height !== null && job.state === "SUBMITTED" && height >= job.reviewDeadline;
+  const brief = jobBrief(job, network, height, wallet);
 
   async function copy(value: string, label: string) {
     try {
@@ -97,17 +94,6 @@ export function JobDetail({
     } catch {
       onNotice("Clipboard unavailable.");
     }
-  }
-
-  function cmd(func: string, args: string[], sendUgnot = 0): string {
-    return buildGnokeyCallCmd({
-      realmPath: DEFAULT_REALM_PATH,
-      func,
-      args,
-      chainId: network.chainId,
-      remote: network.rpcUrl,
-      sendUgnot,
-    });
   }
 
   return (
@@ -138,11 +124,11 @@ export function JobDetail({
 
       <dl className="job-detail__fields">
         <div>
-          <dt>POSTER</dt>
+          <dt>FUNDER</dt>
           <dd title={job.poster}>{shortenAddress(job.poster)}</dd>
         </div>
         <div>
-          <dt>WORKER</dt>
+          <dt>AGENT</dt>
           <dd title={job.worker}>{job.worker ? shortenAddress(job.worker) : "Not claimed yet"}</dd>
         </div>
         <div>
@@ -231,7 +217,7 @@ export function JobDetail({
         {job.state === "DISPUTED" && isArbiter ? (
           <div className="job-detail__resolve">
             <div className="range-field__head">
-              <span>WORKER SHARE</span>
+              <span>AGENT SHARE</span>
               <b>{Math.round(shareBps / 100)}%</b>
             </div>
             <input
@@ -274,13 +260,19 @@ export function JobDetail({
         ) : null}
       </div>
 
-      <details className="job-detail__cmd">
-        <summary>gnokey command</summary>
-        <pre>{cmd("GetJobJSON", [String(job.id)])}</pre>
-        <button type="button" className="btn btn--ghost btn--tiny" onClick={() => void copy(cmd("GetJobJSON", [String(job.id)]), "Command")}>
-          Copy
-        </button>
-      </details>
+      <div className="job-detail__brief">
+        <div className="job-detail__brief-head">
+          <span>AGENT BRIEF</span>
+          <button
+            type="button"
+            className="btn btn--ghost btn--tiny"
+            onClick={() => void copy(brief, `Brief for #${job.id}`)}
+          >
+            Copy
+          </button>
+        </div>
+        <pre>{brief}</pre>
+      </div>
 
       {gnowebUrl ? (
         <a className="job-detail__link" href={gnowebJobUrl(gnowebUrl, job.id)} target="_blank" rel="noreferrer">

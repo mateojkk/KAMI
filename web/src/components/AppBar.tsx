@@ -20,8 +20,8 @@ interface AppBarProps {
 const APP_NAV: Array<{ id: View; label: string }> = [
   { id: "board", label: "Board" },
   { id: "create", label: "New job" },
-  { id: "agent", label: "Agents" },
-  { id: "workers", label: "Workers" },
+  { id: "agent", label: "Autonomy" },
+  { id: "workers", label: "Agents" },
 ];
 
 /** Application chrome: utility-first, no marketing sections. */
@@ -37,7 +37,7 @@ export function AppBar({
   onSignOut,
   onExit,
 }: AppBarProps) {
-  const who = role === "member" ? shortenAddress(address) : "Guest";
+  const who = role === "member" ? shortenAddress(address) : "Observer";
 
   return (
     <header className="appbar">

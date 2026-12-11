@@ -612,6 +612,43 @@ a { color: inherit; }
 .lp-role__text { margin: 0; font-size: 13px; line-height: 1.7; color: var(--muted); max-width: 34ch; }
 
 /* process gallery */
+.lp-terminal { margin: var(--gap) 0 0; }
+
+.lp-terminal__head { max-width: min(760px, 100%); margin-bottom: clamp(26px, 3vw, 40px); }
+.lp-terminal__head h2 {
+  margin: 14px 0 0;
+  font-family: var(--sans);
+  font-weight: 500;
+  font-size: clamp(24px, 2.8vw, 38px);
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+
+.lp-terminal__plate {
+  background: var(--ink);
+  color: var(--bg);
+  border-radius: var(--r-md);
+  padding: clamp(22px, 3vw, 40px);
+}
+.lp-terminal__plate pre {
+  margin: 0;
+  font-family: var(--mono);
+  font-size: clamp(11px, 1.05vw, 13px);
+  line-height: 1.85;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: var(--bg);
+}
+.lp-terminal__note {
+  margin: clamp(20px, 2.6vw, 32px) 0 0;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--bg);
+  opacity: 0.55;
+}
+
 .lp-gallery { margin: var(--gap) 0 0; }
 
 .lp-gallery__head {
@@ -1121,9 +1158,31 @@ a { color: inherit; }
 .job-detail__submit, .job-detail__resolve { display: grid; gap: 10px; }
 .job-detail__note { margin: 6px 0 0; font-size: 11px; line-height: 1.6; color: var(--soft); }
 
-.job-detail__cmd { margin-top: 20px; font-size: 11px; color: var(--muted); }
-.job-detail__cmd summary { cursor: pointer; letter-spacing: 0.04em; }
-.job-detail__cmd pre, .code-details pre, .agent-code {
+.job-detail__brief { margin-top: 26px; background: var(--panel-soft); border-radius: var(--r-sm); padding: 16px; }
+.job-detail__brief-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--soft);
+}
+.job-detail__brief pre {
+  margin: 10px 0 0;
+  max-height: 300px;
+  overflow: auto;
+  font-family: var(--mono);
+  font-size: 10px;
+  line-height: 1.65;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: var(--ink-2);
+  scrollbar-width: thin;
+}
+.code-details pre, .agent-code {
   margin: 10px 0;
   padding: 14px;
   overflow-x: auto;
@@ -1132,8 +1191,9 @@ a { color: inherit; }
   font-family: var(--mono);
   font-size: 10px;
   line-height: 1.6;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
+  white-space: pre;
+  overflow-x: auto;
+  scrollbar-width: thin;
 }
 .job-detail__link, .detail__link {
   display: inline-block;
@@ -1253,6 +1313,37 @@ input[type="range"] { width: 100%; accent-color: var(--sage-deep); }
 }
 .agent-card__text { margin: 0 0 12px; font-size: 13px; line-height: 1.7; color: var(--muted); }
 .agent-card__text b { color: var(--ink); font-weight: 500; }
+.agent-card__text--fine { margin-top: 12px; margin-bottom: 0; font-size: 11px; color: var(--soft); }
+.agent-card code { font-family: var(--mono); font-size: 0.92em; color: var(--ink-2); }
+.agent-code--tall { max-height: 340px; overflow: auto !important; scrollbar-width: thin; }
+
+.agent-jobs { margin: 0 0 14px; padding: 0; list-style: none; display: grid; gap: 6px; }
+.agent-jobs__row {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  background: var(--panel-soft);
+  border-radius: var(--r-sm);
+  padding-left: 12px;
+  padding-right: 8px;
+}
+.agent-jobs__id { font-size: 10px; font-weight: 600; letter-spacing: 0.08em; color: var(--soft); }
+.agent-jobs__body { display: grid; gap: 3px; min-width: 0; }
+.agent-jobs__body b { font-size: 12px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.agent-jobs__body span { font-size: 10px; color: var(--soft); }
+.agent-jobs__actions { display: flex; gap: 2px; }
+
+.agent-rules { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; }
+.agent-rules li {
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--muted);
+  padding-left: 18px;
+  position: relative;
+}
+.agent-rules li::before { content: "·"; position: absolute; left: 2px; color: var(--soft); }
 
 /* ---------- workers ---------- */
 

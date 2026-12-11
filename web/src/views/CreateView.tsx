@@ -44,7 +44,7 @@ export function CreateView({ wallet, busy, network, onCreate, onNavigate, onNoti
     workerClean === ""
       ? null
       : !/^g1[0-9a-z]{38}$/.test(workerClean)
-        ? "Worker must be a full g1… address, or empty for an open bounty."
+        ? "An agent must be a full g1… address, or empty for an open bounty."
         : workerClean === wallet
           ? "You cannot assign the job to yourself."
           : null;
@@ -148,7 +148,7 @@ export function CreateView({ wallet, busy, network, onCreate, onNavigate, onNoti
             </label>
 
             <label className="field">
-              <span className="field__label">WORKER <small>EMPTY = OPEN BOUNTY</small></span>
+              <span className="field__label">AGENT <small>EMPTY = OPEN BOUNTY</small></span>
               <input value={worker} onChange={(e) => setWorker(e.target.value)} placeholder="g1… address or leave empty" />
               {workerError ? <span className="field__error">{workerError}</span> : null}
               <span className="field__hint">Empty means anyone can claim it on the board.</span>
@@ -175,7 +175,7 @@ export function CreateView({ wallet, busy, network, onCreate, onNavigate, onNoti
             <label className="field">
               <span className="field__label">REVIEW WINDOW <small>BLOCKS</small></span>
               <input type="number" min={1} value={reviewBlocks} onChange={(e) => setReviewBlocks(Math.max(1, Number(e.target.value) || 1))} />
-              <span className="field__hint">Silence past this auto-releases to the worker.</span>
+              <span className="field__hint">Silence past this auto-releases to the agent.</span>
             </label>
           </div>
 
@@ -202,8 +202,8 @@ export function CreateView({ wallet, busy, network, onCreate, onNavigate, onNoti
           <span className="section-heading__index">HOW THE MONEY MOVES</span>
           <ol className="create-summary__steps">
             <li><b>Now:</b> {amountUgnot !== null ? formatGnot(amountUgnot) : "the amount"} leaves your wallet into the realm escrow.</li>
-            <li><b>On proof:</b> the worker submits. Your review clock starts ({reviewBlocks.toLocaleString()} blocks).</li>
-            <li><b>On approval:</b> full amount to the worker. <b>On silence:</b> auto-release. <b>On no delivery:</b> full refund after {submitBlocks.toLocaleString()} blocks.</li>
+            <li><b>On proof:</b> the agent submits. Your review clock starts ({reviewBlocks.toLocaleString()} blocks).</li>
+            <li><b>On approval:</b> full amount to the agent. <b>On silence:</b> auto-release. <b>On no delivery:</b> full refund after {submitBlocks.toLocaleString()} blocks.</li>
           </ol>
           <p className="tiny">Disputes are split by the arbiter shown on the board. Open bounties can be cancelled any time before someone claims them.</p>
         </aside>

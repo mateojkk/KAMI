@@ -6,6 +6,8 @@ interface JobViewProps {
   job: JobRecord | null;
   jobId: number | null;
   loading: boolean;
+  error: string;
+  onRetry: () => void;
   wallet: string;
   arbiter: string;
   busy: boolean;
@@ -26,7 +28,7 @@ interface JobViewProps {
 }
 
 export function JobView(props: JobViewProps) {
-  const { job, jobId, loading, onBack } = props;
+  const { job, jobId, loading, error, onBack, onRetry } = props;
 
   return (
     <section className="section job-page">
@@ -57,16 +59,25 @@ export function JobView(props: JobViewProps) {
       ) : (
         <div className="empty">
           <span className="empty__mark">◆</span>
-          <h3>{loading ? "Loading job…" : "Job not found."}</h3>
+          <h3>
+            {error ? "The chain is not answering." : loading ? "Loading job…" : "Job not found."}
+          </h3>
           <p>
-            {loading
-              ? jobId !== null
-                ? `Reading job #${jobId} from the realm.`
-                : "Reading the board."
-              : "It may have been cancelled, or the link points at a job that does not exist."}
+            {error
+              ? error
+              : loading
+                ? jobId !== null
+                  ? `Reading job #${jobId} from the realm.`
+                  : "Reading the board."
+                : "It may have been cancelled, or the link points at a job that does not exist."}
           </p>
           <div className="empty__actions">
-            <button type="button" className="btn btn--primary" onClick={onBack}>
+            {error ? (
+              <button type="button" className="btn btn--primary" onClick={onRetry}>
+                Try again
+              </button>
+            ) : null}
+            <button type="button" className={`btn ${error ? "btn--outline" : "btn--primary"}`} onClick={onBack}>
               Back to the board
             </button>
           </div>

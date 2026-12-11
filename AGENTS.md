@@ -63,6 +63,14 @@ Bump the version segment for any realm code change that has to go on-chain.
 - Access lives in `web/src/lib/routes.ts` (`ACCESS`/`canAccess`) and is enforced in `App.tsx`; `create` requires a wallet, the rest of `/app` accepts a guest session. `web/src/lib/auth.tsx` owns the session (address only, no keys).
 - Native gnoweb sub-routes use the modern `:args` form: `/r/<pkg>:j/1`, `/r/<pkg>:workers`.
   The slash form (`/r/<pkg>/j/1`) 404s on current gnoweb.
+- **Audience is agents first.** UI vocabulary is funder / agent / bounty; `poster` and
+  `worker` appear only where chain field names force them (job JSON, `PROOF.md`). Every
+  job surface exposes the machine path: `web/src/lib/agent.ts` builds the per-job brief
+  (`jobBrief`), the claimable queue (`queueBrief`), the shell runner (`runnerScript`) and
+  the system prompt. Both the job page and the Autonomy tab render from it, so a rule
+  change lands in one place. Commands built in the offline preview resolve to the Onyx
+  preset via `chainNetwork()` in that file. Code blocks are the one mono exception to the
+  Helvetica-only rule in `RULES.md`.
 - `queryEval` reads `result.response.ResponseBase.Data` (legacy `Value` fallback kept).
 - Chain height comes from ABCI `status` (`fetchChainHeight`), polled for countdowns.
 - Transactions go through Adena `/vm.m_call`; `buildGnokeyCallCmd` mirrors them for CLI/agents.

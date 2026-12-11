@@ -1,6 +1,8 @@
 import { useMemo, useState } from "react";
 import { JobRow } from "../components/JobRow";
+import { queueBrief } from "../lib/agent";
 import { formatGnot, formatInteger, shortenAddress } from "../lib/format";
+import type { NetworkPreset } from "../lib/gno";
 import type { JobRecord, PayholdStats } from "../types/payhold";
 import type { View } from "../types/ui";
 
@@ -9,7 +11,9 @@ interface BoardViewProps {
   stats: PayholdStats;
   height: number | null;
   error: string;
+  network: NetworkPreset;
   onOpen: (id: number) => void;
+  onNotice: (message: string) => void;
   onNavigate: (view: View) => void;
   onRefresh: () => Promise<JobRecord[]>;
   onPreview: () => void;
@@ -44,9 +48,18 @@ function matches(filter: Filter, job: JobRecord): boolean {
 }
 
 export function BoardView(props: BoardViewProps) {
-  const { jobs, stats, height, error, onOpen, onNavigate, onRefresh, onPreview } = props;
+  const { jobs, stats, height, error, network, onOpen, onNavigate, onRefresh, onPreview, onNotice } = props;
   const [filter, setFilter] = useState<Filter>("all");
   const [query, setQuery] = useState("");
+
+  async function copyQueue() {
+    try {
+      await navigator.clipboard.writeText(queueBrief(jobs, network, height));
+      onNotice("Queue copied.");
+    } catch {
+      onNotice("Clipboard unavailable.");
+    }
+  }
 
   const visible = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -62,9 +75,10 @@ export function BoardView(props: BoardViewProps) {
       <div className="section-heading">
         <div>
           <h2>Escrow board</h2>
-          <p>Every job is funded on-chain. Open one to act on it.</p>
+          <p>Funds are already locked. Open a job for its brief, or copy the queue into an agent.</p>
         </div>
         <div className="section-heading__actions">
+          <button type="button" className="btn btn--ghost" onClick={() => void copyQueue()}>Copy queue</button>
           <button type="button" className="btn btn--outline" onClick={() => void onRefresh()}>Refresh ↻</button>
           <button type="button" className="btn btn--primary btn--small" onClick={() => onNavigate("create")}>New job</button>
         </div>
@@ -75,7 +89,9 @@ export function BoardView(props: BoardViewProps) {
         <span><b>{formatGnot(stats.heldUgnot)}</b> held</span>
         <span><b>{formatGnot(stats.totalReleasedUgnot)}</b> released</span>
         <span><b>{formatGnot(stats.totalRefundedUgnot)}</b> refunded</span>
-        <span>arbiter <b title={stats.arbiter}>{shortenAddress(stats.arbiter)}</b></span>
+        {stats.arbiter ? (
+          <span>arbiter <b title={stats.arbiter}>{shortenAddress(stats.arbiter)}</b></span>
+        ) : null}
         {height !== null ? <span>block <b>{height.toLocaleString()}</b></span> : null}
       </div>
 

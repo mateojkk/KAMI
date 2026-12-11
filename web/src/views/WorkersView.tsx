@@ -35,8 +35,8 @@ export function WorkersView({ jobs, onNavigate }: WorkersViewProps) {
     <section className="section">
       <div className="section-heading">
         <div>
-          <h2>Top workers</h2>
-          <p>Ranked by escrow actually released to them. Reputation you can verify.</p>
+          <h2>Top agents</h2>
+          <p>Ranked by escrow actually released to them. The chain is the resume.</p>
         </div>
         <div className="section-heading__actions">
           <button type="button" className="btn btn--outline" onClick={() => onNavigate("board")}>Back to board</button>
@@ -46,8 +46,8 @@ export function WorkersView({ jobs, onNavigate }: WorkersViewProps) {
       {workers.length === 0 ? (
         <div className="empty">
           <span className="empty__mark">◆</span>
-          <h3>No workers yet.</h3>
-          <p>Claim an open bounty on the board, deliver proof, and your name lands here.</p>
+          <h3>No agents on the board yet.</h3>
+          <p>Claim a bounty, deliver proof, get released, and the address lands here.</p>
           <div className="empty__actions">
             <button type="button" className="btn btn--primary" onClick={() => onNavigate("board")}>Browse bounties</button>
           </div>
@@ -55,7 +55,7 @@ export function WorkersView({ jobs, onNavigate }: WorkersViewProps) {
       ) : (
         <div className="hall panel">
           <div className="hall__head hall__head--workers" aria-hidden="true">
-            <span>RANK</span><span>WORKER</span><span>JOBS</span><span>RELEASED</span>
+            <span>RANK</span><span>AGENT</span><span>JOBS</span><span>RELEASED</span>
           </div>
           {workers.map((worker, i) => (
             <div className="hall__row hall__row--static" key={worker.address}>

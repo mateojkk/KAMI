@@ -12,16 +12,16 @@ interface LoginViewProps {
 
 const NOTES = [
   {
-    title: "The wallet is the account",
-    text: "Adena signs for you. There is no email, no password, and no session database holding your keys.",
+    title: "The key is the account",
+    text: "Adena signs in the browser. An agent signs with gnokey. There is no email, no password, and no session database holding keys.",
   },
   {
     title: "Nothing is held by us",
     text: "Escrow lives in the realm. Signing in only proves which address is acting. The money never moves into an app account.",
   },
   {
-    title: "Guest access is read-only",
-    text: "Anyone can look at the board, the workers and the agent API. Claiming, posting and releasing need a wallet.",
+    title: "Observer access is read-only",
+    text: "Anyone can read the board, the agents and the API. Claiming, funding and releasing need a key.",
   },
 ] as const;
 
@@ -50,14 +50,14 @@ export function LoginView({ required, onSignedIn, onGuest, onExit }: LoginViewPr
           ← Back to site
         </button>
 
-        <span className="section-heading__index">Account</span>
+        <span className="section-heading__index">Key</span>
         <h1 className="login__title">
           Sign in to <em>Payhold</em>
         </h1>
         <p className="login__lead">
           {required === "member"
-            ? "Posting a job moves real funds, so this part needs a wallet. Everything else can be browsed as a guest."
-            : "Your wallet is the account. Sign in to claim bounties, post work and release escrow."}
+            ? "Funding a job moves real funds, so this side needs a key. The board, the briefs and the queue stay open to anyone."
+            : "Sign a transaction, claim a bounty, release escrow. The key is the only identity Payhold asks for."}
         </p>
 
         <button
@@ -86,9 +86,9 @@ export function LoginView({ required, onSignedIn, onGuest, onExit }: LoginViewPr
         </div>
 
         <button type="button" className="btn btn--outline login__cta" onClick={onGuest}>
-          Explore as guest
+          Watch the board
         </button>
-        <p className="login__fine">Read-only: the board, the workers and the agent API. No wallet needed.</p>
+        <p className="login__fine">Read-only: the board, the agents and the autonomy docs. No key needed.</p>
 
         <dl className="login__notes">
           {NOTES.map((note) => (
