@@ -131,10 +131,20 @@ function parseGnoStringResult(raw: string): string {
  * `Value`. Both are kept so the studio works on local gnodev as well.
  */
 /** POST to the node with a deadline and one retry; the RPC can stall. */
-async function rpcPost(rpcUrl: string, body: unknown, attempts = 2, timeoutMs = 5_000): Promise<Response> {
+// The Onyx RPC sits behind an ALB whose targets answer only intermittently
+// (fast 502s from a dead backend, occasional hangs). A single attempt is a
+// coin flip, so reads retry through to the healthy backend: 502s fail in
+// under a second, making extra attempts cheap when they matter most.
+async function rpcPost(rpcUrl: string, body: unknown, attempts = 5, timeoutMs = 5_000): Promise<Response> {
   let lastError: unknown = new Error("RPC unreachable");
+  let hangs = 0;
   for (let attempt = 0; attempt < attempts; attempt += 1) {
-    if (attempt > 0) await new Promise((resolve) => setTimeout(resolve, 700));
+    // A hung backend eats the full deadline per attempt. Two hangs in a row
+    // means both targets are wedged; stop early and let the caller's own
+    // retry loop (with backoff) try again later. Fast 502s stay cheap, so
+    // they still get every attempt.
+    if (hangs >= 2) break;
+    if (attempt > 0) await new Promise((resolve) => setTimeout(resolve, 400 * attempt));
     const controller = new AbortController();
     const timer = window.setTimeout(() => controller.abort(), timeoutMs);
     try {
@@ -148,6 +158,7 @@ async function rpcPost(rpcUrl: string, body: unknown, attempts = 2, timeoutMs = 
       return response;
     } catch (cause) {
       lastError = cause;
+      if (cause instanceof DOMException && cause.name === "AbortError") hangs += 1;
     } finally {
       window.clearTimeout(timer);
     }
@@ -209,16 +220,24 @@ export async function fetchRealmJobs(
   rpcUrl: string,
   realmPath: string,
 ): Promise<{ jobs: JobRecord[]; stats: PayholdStats }> {
-  const stats = JSON.parse(await queryEval(rpcUrl, `${realmPath}.GetStatsJSON()`)) as PayholdStats;
+  // Stats and page zero go out together: serial round-trips double the
+  // exposure to a flaky node. Further pages (rare) follow from the count.
+  const [statsRaw, firstPage] = await Promise.all([
+    queryEval(rpcUrl, `${realmPath}.GetStatsJSON()`),
+    queryEval(rpcUrl, `${realmPath}.ListJobsJSON(0,50)`),
+  ]);
+  const stats = JSON.parse(statsRaw) as PayholdStats;
   const pages = Math.ceil(stats.totalJobs / 50);
-  if (pages <= 0) {
-    return { jobs: [], stats };
+  if (pages <= 1) {
+    const jobs = (JSON.parse(firstPage) as JobRecord[]).sort((a, b) => b.id - a.id);
+    return { jobs, stats };
   }
-  const pageResults = await Promise.all(
-    Array.from({ length: pages }, (_, page) =>
-      queryEval(rpcUrl, `${realmPath}.ListJobsJSON(${page * 50},50)`),
+  const rest = await Promise.all(
+    Array.from({ length: pages - 1 }, (_, i) =>
+      queryEval(rpcUrl, `${realmPath}.ListJobsJSON(${(i + 1) * 50},50)`),
     ),
   );
+  const pageResults = [firstPage, ...rest];
   const jobs = pageResults
     .flatMap((page) => JSON.parse(page) as JobRecord[])
     .sort((left, right) => right.id - left.id);
@@ -242,8 +261,8 @@ export async function fetchChainHeight(rpcUrl: string): Promise<number | null> {
       // This server rejects the legacy empty-array params ("expected 1
       // parameters ([heightGte])"); an empty object returns sync_info.
       { jsonrpc: "2.0", id: 1, method: "status", params: {} },
-      2,
-      5_000,
+      1,
+      4_000,
     );
     const payload = (await response.json()) as {
       result?: { sync_info?: { latest_block_height?: string } };
