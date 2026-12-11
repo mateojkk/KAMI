@@ -239,7 +239,9 @@ export async function fetchChainHeight(rpcUrl: string): Promise<number | null> {
   try {
     const response = await rpcPost(
       rpcUrl,
-      { jsonrpc: "2.0", id: 1, method: "status", params: [] },
+      // This server rejects the legacy empty-array params ("expected 1
+      // parameters ([heightGte])"); an empty object returns sync_info.
+      { jsonrpc: "2.0", id: 1, method: "status", params: {} },
       2,
       5_000,
     );
