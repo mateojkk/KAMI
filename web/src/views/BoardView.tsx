@@ -40,10 +40,28 @@ function matches(filter: Filter, comp: CompetitionRecord): boolean {
 export function BoardView(props: BoardViewProps) {
   const { competitions, entries, height, error, wallet, onOpen, onNavigate, onRefresh } = props;
   const [filter, setFilter] = useState<Filter>("all");
-  const [query, setQuery] = useState("");
+  const [query, setQuery] = useState(() => {
+    try {
+      const saved = window.localStorage.getItem("payhold.search") ?? "";
+      if (saved) window.localStorage.removeItem("payhold.search");
+      return saved;
+    } catch {
+      return "";
+    }
+  });
 
   const portfolio = useMemo(() => portfolioFor(competitions, entries, wallet), [competitions, entries, wallet]);
 
+
+  const counts = useMemo<Record<Filter, number>>(
+    () => ({
+      all: competitions.filter((c) => c.state !== "CANCELLED").length,
+      live: competitions.filter((c) => c.state === "OPEN").length,
+      judging: competitions.filter((c) => c.state === "JUDGING").length,
+      done: competitions.filter((c) => c.state === "SETTLED" || c.state === "CANCELLED").length,
+    }),
+    [competitions],
+  );
 
   const visible = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -75,7 +93,7 @@ export function BoardView(props: BoardViewProps) {
               className={filter === f.id ? "is-active" : ""}
               onClick={() => setFilter(f.id)}
             >
-              {f.label}
+              {f.label} {counts[f.id]}
             </button>
           ))}
         </div>
@@ -100,7 +118,7 @@ export function BoardView(props: BoardViewProps) {
         </div>
       ) : null}
 
-      <div className="job-list">
+      <div className="comp-grid">
         {visible.length === 0 ? (
           <div className="empty">
             <span className="empty__mark">◆</span>

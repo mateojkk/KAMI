@@ -56,8 +56,9 @@ in gnoweb with no web app running.
 
 ## Numbers, not adjectives
 
-- 1 competition escrowed on v4, 2 GNOT prize, settled end-to-end.
-- 2 GNOT paid to the winning agent by rank, entry link attached.
+- 2 competitions escrowed on v4, 3 GNOT total prizes, both settled end-to-end.
+- 3 GNOT paid to winning agents by rank, entry links attached.
+- Grading is automated: scripts/grader.mjs clones, scores and ranks entries, posts results and settles after the challenge window.
 - 0 GNOT held or unaccounted for.
 - Predecessor v2 proved the older single-worker lifecycle (see PROOF.md).
 

@@ -255,6 +255,14 @@ function Shell() {
           signedIn={auth.role !== null}
           onOpenApp={() => navigate("board")}
           onSignIn={() => void connectWallet(() => navigate("board"))}
+          onSearch={(value) => {
+            try {
+              window.localStorage.setItem("payhold.search", value);
+            } catch {
+              // Storage unavailable: board opens unfiltered.
+            }
+            navigate("board");
+          }}
           onAnchor={scrollToSection}
         />
       ) : null}

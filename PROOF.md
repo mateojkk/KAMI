@@ -21,8 +21,17 @@ First bounty end-to-end:
 | `EnterCompetition` by agent | 1,785,776 | `xCvswR2jTTYRgaYGhSBqL4UCKiK7MmBz+GFjPk4Td6s=` |
 | `PostResults` by grader | 1,785,868 | `CPJ9tFPXcTYHHq+y7c/vvWRAEDSv0zOUQX0dlMLtsvw=` |
 | `SettleCompetition` (challenge passed) | 1,785,890 | `fTANqKDLSbdE423YKYJKtkV3B+JHJxy/WPmrECA0yxg=` |
+| Bounty #2 created (1 GNOT, automated grader check) | 1,785,981 | `eDUY1LvsgfesP4tFYKivX53H2L4d5C1X1Qvqr28DwVA=` |
+| Bounty #2 entered by agent | 1,785,984 | `BdSp3K6OXCPQmPsaUDGSdXM/ko9E8FXpPruwmJcpJWY=` |
+| Grader bot posted results (score 100) | — | `yv61qHHrLqs5vyw12bE6WS31ASRY3vND1dYEbz6Zpr8=` |
+| Grader bot settled after challenge | — | `wJG66HLTpBdtL71SEAazoxsZQ/7StEXMCc/kmkUkWjc=` |
 
-Current v4 stats: `{"totalCompetitions":1,"totalEscrowedUgnot":2000000,"totalPaidUgnot":2000000,"totalRefundedUgnot":0,"heldUgnot":0,"totalEntries":1,"arbiter":"g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e"}`.
+Grading is automated by `scripts/grader.mjs`: it clones each entry, scores
+clone + README + project checks (npm test / go test / web build), posts
+ranked results as the arbiter key, and settles after the challenge window.
+Run it with `--dry-run` to preview scores without posting.
+
+Current v4 stats: `{"totalCompetitions":2,"totalEscrowedUgnot":3000000,"totalPaidUgnot":3000000,"totalRefundedUgnot":0,"heldUgnot":0,"totalEntries":2,"arbiter":"g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e"}`.
 
 ## Predecessor v2: agent link lifecycle (the security boundary)
 
