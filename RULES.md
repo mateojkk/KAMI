@@ -40,7 +40,7 @@ Hard constraints for Payhold. If a change breaks one of these, the change is wro
 - Payouts use `banker.NewBanker(banker.BankerTypeRealmSend, cur)`. `BankerTypeOriginSend` silently fails on escrow release.
 - `CreateJob` reads `unsafe.OriginSend()` for the escrow and captures the caller address before consuming it.
 - Gno package paths are immutable. A realm code change means a new version segment (`.../payhold/v2`), never an overwrite.
-- Never reuse a broken path. `.../payhold` (v0) is dead; the live realm is `.../payhold/v9`.
+- Never reuse a broken path. `.../payhold` (v0) is dead; the live realm is `.../payhold/v10`.
 - Job JSON, `PayholdStats` and the web types must stay in sync. State names are `OPEN, FUNDED, SUBMITTED, DISPUTED, RELEASED, REFUNDED, EXPIRED, CANCELLED`.
 - Every mutation emits an event.
 

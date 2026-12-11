@@ -14,6 +14,7 @@ interface SettingsViewProps {
   network: NetworkPreset;
   height: number | null;
   onApproveAgent: (agent: string, amountUgnot: number, expiresBlocks: number) => void;
+  onFundAgent: (agent: string, amountUgnot: number) => void;
   onLinkAgent: (agent: string, expiresBlocks: number) => void;
   onRevokeAccountLink: (agent: string) => void;
   onRevokeAgent: (agent: string) => void;
@@ -29,6 +30,7 @@ export function SettingsView({
   network,
   height,
   onApproveAgent,
+  onFundAgent,
   onLinkAgent,
   onRevokeAccountLink,
   onRevokeAgent,
@@ -40,6 +42,7 @@ export function SettingsView({
   const [tick, setTick] = useState(0);
   const [agentAddr, setAgentAddr] = useState("");
   const [budgetAmount, setBudgetAmount] = useState("10");
+  const [gasAmount, setGasAmount] = useState("1");
   const [budgetDays, setBudgetDays] = useState(30);
   const [budgets, setBudgets] = useState<AgentBudget[]>([]);
   const [linkInfo, setLinkInfo] = useState<{ status: string; expiresAt?: number } | null>(null);
@@ -80,6 +83,7 @@ export function SettingsView({
   }, [address, network, agentClean, agentValid]);
 
   const budgetUgnot = gnotToUgnot(budgetAmount);
+  const gasUgnot = gnotToUgnot(gasAmount);
   // The realm rejects expiries past MaxBlocks (1,000,000 blocks ≈ 46 days
   // at ~4s/block) — chips stay under it and the clamp guarantees it.
   const expiryBlocks = Math.min(blocksForDuration(budgetDays * 86400), 1_000_000);
@@ -283,6 +287,35 @@ export function SettingsView({
                 }}
               >
                 Approve budget
+              </button>
+            </span>
+          ) : null}
+        </div>
+
+        <div className="settings__row">
+          <div>
+            <h3>Agent gas money</h3>
+            <p>Gas is paid by your agent's key, not your budget. Send it a little GNOT so it can sign — no faucet needed.</p>
+          </div>
+          {address ? (
+            <span className="settings__agent-form">
+              <input
+                value={gasAmount}
+                onChange={(e) => setGasAmount(e.target.value)}
+                inputMode="decimal"
+                aria-label="Gas money in GNOT"
+                className="settings__amount"
+              />
+              <span className="detail__unit">GNOT</span>
+              <button
+                type="button"
+                className="btn btn--outline btn--small"
+                disabled={!agentValid || gasUgnot === null}
+                onClick={() => {
+                  if (gasUgnot !== null) onFundAgent(agentClean, gasUgnot);
+                }}
+              >
+                Send gas money
               </button>
             </span>
           ) : null}

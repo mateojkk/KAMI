@@ -410,6 +410,9 @@ function Shell() {
               onApproveAgent={(agent: string, amountUgnot: number, expiresBlocks: number) => {
                 void transact("Approve agent", "ApproveAgent", [agent, String(expiresBlocks)], amountUgnot);
               }}
+              onFundAgent={(agent: string, amountUgnot: number) => {
+                void transact("Send gas money", "FundAgent", [agent], amountUgnot);
+              }}
               onLinkAgent={(agent: string, expiresBlocks: number) => act("Link agent", "LinkAccount", [agent, String(expiresBlocks)])()}
               onRevokeAccountLink={(agent: string) => act("Revoke agent link", "RevokeAccountLink", [agent])()}
               onRevokeAgent={(agent: string) => act("Revoke agent", "RevokeAgent", [agent])()}

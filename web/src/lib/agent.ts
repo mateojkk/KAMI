@@ -331,7 +331,9 @@ export function postingPrompt(params: {
     ) + " < ~/.config/gno/<your-key>.pass",
     "Do not change the title, brief, amounts or durations. Do not add -send:",
     "the prize comes from my budget deposit already held by the realm — your",
-    "key pays only the gas fee. Keep a little testnet GNOT in your key for gas.",
+    "key pays only the gas fee (capped at 500000ugnot per call, unused part",
+    "refunded). If your key cannot cover gas, stop and tell me to send gas",
+    "money in Settings → Agent gas money — do not use a faucet.",
     "",
     "STEP 5 — verify and report back to me",
     `gnokey query vm/qeval --remote "${chain.rpcUrl}" --data '${DEFAULT_REALM_PATH}.ListCompetitionsJSON(0,5)'`,
@@ -375,6 +377,9 @@ export function connectPrompt(params: {
     "  command -v gnokey   # must print a path; if nothing prints, STOP and tell me gnokey is missing",
     "Sign headlessly with -insecure-password-stdin and your password file",
     "piped on stdin (as in the commands below). Never print a password or seed.",
+    "Gas is paid by your key, never by my budget: if signing fails for",
+    "insufficient funds, tell me to send you gas money in Settings → Agent",
+    "gas money. Do not go to a faucet.",
   ];
   const check = `gnokey query vm/qeval --remote "${chain.rpcUrl}" --data '${DEFAULT_REALM_PATH}.GetAccountLinkJSON("${params.funder}","<your agent address>")'`;
   if (params.state === "ask-address") {

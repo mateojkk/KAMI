@@ -1,6 +1,6 @@
 import type { CompetitionRecord, EntryRecord, PayholdStats } from "../types/payhold";
 
-export const DEFAULT_REALM_PATH = "gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/payhold/v9";
+export const DEFAULT_REALM_PATH = "gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/payhold/v10";
 
 export type NetworkId = "local" | "onyx";
 
@@ -418,7 +418,9 @@ export function buildGnokeyCallCmd(params: {
   const argFlags = params.args.map((arg) => `-args ${JSON.stringify(arg)}`).join(" ");
   const sendFlag =
     params.sendUgnot && params.sendUgnot > 0 ? ` -send "${params.sendUgnot}ugnot"` : "";
-  return `gnokey maketx call -pkgpath "${params.realmPath}" -func "${params.func}" ${argFlags}${sendFlag} -gas-fee 1000000ugnot -gas-wanted 10000000 -chainid "${params.chainId}" -remote "${params.remote}" <KEY_NAME>`;
+  // 500k fee cap: the signer only needs this much upfront balance (the
+  // unused part is refunded), not the old 1 GNOT.
+  return `gnokey maketx call -pkgpath "${params.realmPath}" -func "${params.func}" ${argFlags}${sendFlag} -gas-fee 500000ugnot -gas-wanted 10000000 -chainid "${params.chainId}" -remote "${params.remote}" <KEY_NAME>`;
 }
 
 function realmRoute(): string {

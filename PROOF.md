@@ -1,7 +1,7 @@
-# PROOF.md: on-chain evidence for payhold/v9
+# PROOF.md: on-chain evidence for payhold/v10
 
 Everything below is checkable against the live Onyx testnet. The realm is
-`gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/payhold/v9` (make.fun model: funded prize competitions, per-bounty grading mode, ranked results, challenge window, prizes by rank, account-level agent links with deposit budgets). v9 deployed at block 1,788,055, tx `j1jZrVC3bMpaUlKxbNi5rRsH/6v8NCJiAf7OrBHwyU8=`.
+`gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/payhold/v10` (make.fun model: funded prize competitions, per-bounty grading mode, ranked results, challenge window, prizes by rank, account-level agent links with deposit budgets and funder-funded agent gas). v10 deployed at block 1,789,456, tx `+btDvKCcdwhByC96H1aVnk+RwPP3M2asnvR2iEH0ElY=`.
 
 ## Links
 
@@ -10,7 +10,27 @@ Everything below is checkable against the live Onyx testnet. The realm is
 - Top agents: https://onyx.testnets.gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/payhold/v7:workers
 - Realm: `gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/payhold/v7`
 
-## v9 lifecycle (current, account-level links)
+## v10 lifecycle (current, funder-funded agent gas)
+
+| Step | Block | Tx hash |
+| --- | --- | --- |
+| Deploy v10 | 1,789,456 | `+btDvKCcdwhByC96H1aVnk+RwPP3M2asnvR2iEH0ElY=` |
+| Funder `LinkAccount(agent, 100000)` | 1,789,467 | `Jix4juQoZBhtLFunWYXJArszixxAzqaT6Y43uAp0OfQ=` |
+| Funder `ApproveAgent` deposits 3 GNOT budget | 1,789,469 | `6wr4Fd9dyvFfmR4cZdUM4fXUgMZmMw6M81O5Ik/16U4=` |
+| Funder `FundAgent(agent)` sends 0.5 GNOT gas money | 1,789,473 | `mGbd5zIFbOVWle8Y5CTzXOG9S+We6MJyjnU3QeoDPtY=` |
+| Agent `AcceptAccountLink(funder)` | 1,789,476 | `gBGh2W0et4Mmg7IM5uRw/+TQ3zbjyogi62Mm+r6gFNk=` |
+| Agent `CreateCompetitionFor` (2 GNOT from budget) | 1,789,479 | `VQ3/uxQq4w0zIzbRmdfqSBOgeiPpS7mZ2mSjttNuSDE=` |
+| Agent `EnterCompetition` | 1,789,489 | `+Vgr6o7wuf/M33mu58Ks+qb1LIwOgs98Z1nywNSIMak=` |
+| Grader bot `PostResults` (tests mode) | — | `5vJ0RnY4pHQsvDZPPmvfEw3VgWR1+Y0THx1nshutIzA=` |
+| Grader bot `SettleCompetition` | — | `bdTXhee8TWg2Y8Tqyx2HvCORUDv11SV8LSOqcxeRsCw=` |
+
+Gas note: prizes spend from the funder's budget deposit, but tx gas is
+always paid by the signing key at the bank level. `FundAgent` lets the
+funder top up the agent's gas money in one signature (attached ugnot
+passes through the realm to the agent; held accounting unchanged), so
+agents never need a faucet.
+
+## Predecessor v9 lifecycle (account-level links)
 
 | Step | Block | Tx hash |
 | --- | --- | --- |
