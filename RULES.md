@@ -8,7 +8,7 @@ Hard constraints for Payhold. If a change breaks one of these, the change is wro
 - **One typeface: Helvetica.** `"Helvetica Neue", Helvetica, Arial, "Liberation Sans", sans-serif`. No serif, no display face, no second family. The handwritten annotation face (Reenie Beanie) is the only exception and only for one small marginal note per page.
 - **Nothing huge.** Hero 36–60px, section headings 24–38px, card titles 17–21px, body 13–15px, labels 9–10px at 0.2em tracking. Nothing on the site is larger than 60px.
 - **Medium is the floor.** Nothing renders at 300 or 400: body, leads, captions and controls all sit at 500, and emphasis goes up to 600 or 700. Weight carries emphasis, not slant. No italics for emphasis; use weight, grey, or a black block.
-- **Borderless.** No strokes around components. No `border`, no hairlines, no dividers, no focus rings. Separation comes from tonal surfaces (`--surface`), spacing, and type. A pale fill is the only container treatment.
+- **Borderless, except inputs.** No strokes around components, no hairlines, no dividers; separation comes from tonal surfaces, spacing, and type. The one exception, by explicit request: input boxes (text fields, textarea, select, search) carry a 1px `--input-border` outline that darkens to ink on focus. Range sliders stay borderless.
 - **Ringless focus.** `outline: none` everywhere. Focus is shown by a fill change, never by an outline or a box-shadow ring.
 - **Images are greyscale.** Plates are grey linework multiplied onto the page, no tints, no colour reveal on hover. Hover changes contrast and scale only.
 - **Radii:** 24px cards, 40–64px image plates, 999px pills. Never 4px or 8px.

@@ -1769,3 +1769,19 @@ input[type="range"] { width: 100%; accent-color: var(--sage-deep); }
 .app--console .panel { transition: transform 0.25s ease, background 0.3s ease; }
 .app--console .agent-card:hover,
 .app--console .job-detail:hover { transform: translateY(-2px); }
+
+/* ---------- input borders ---------- */
+
+:root { --input-border: #a3a3a3; }
+[data-theme="dark"] { --input-border: #6b6b6b; }
+
+input:not([type="range"]),
+select,
+textarea {
+  border: 1px solid var(--input-border);
+}
+input:not([type="range"]):focus,
+select:focus,
+textarea:focus {
+  border-color: var(--ink);
+}
