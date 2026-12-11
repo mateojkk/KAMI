@@ -22,10 +22,10 @@ interface CreateViewProps {
 }
 
 const SUBMIT_PRESETS = [
-  { label: "1k blocks", value: 1000 },
-  { label: "10k blocks", value: 10000 },
-  { label: "50k blocks", value: 50000 },
-  { label: "200k blocks", value: 200000 },
+  { label: "1,000 blocks", value: 1000 },
+  { label: "10,000 blocks", value: 10000 },
+  { label: "50,000 blocks", value: 50000 },
+  { label: "200,000 blocks", value: 200000 },
 ] as const;
 
 export function CreateView({ wallet, busy, network, onCreate, onNavigate, onNotice, onConnect }: CreateViewProps) {
