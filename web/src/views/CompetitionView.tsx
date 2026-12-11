@@ -86,6 +86,9 @@ export function CompetitionView(props: CompetitionViewProps) {
 
   return (
     <section className="section job-page">
+      <button type="button" className="link-button comp-back" onClick={onBack}>
+        ← Back to the board
+      </button>
       <article className="job-detail panel" aria-label={`Competition #${comp.id}`}>
         <div className="job-detail__head">
           <div>

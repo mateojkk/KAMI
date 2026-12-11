@@ -1956,8 +1956,6 @@ button.hall__row { width: 100%; text-align: left; cursor: pointer; }
   --hand: "Geist", system-ui, sans-serif;
 }
 
-/* ---------- notifications dropdown modal ---------- */
-
 .notif__trigger {
   display: inline-flex;
   align-items: center;
@@ -2161,3 +2159,21 @@ button.hall__row { width: 100%; text-align: left; cursor: pointer; }
 /* No outline rings on focus — soft background shift only. */
 .app--console :focus-visible { outline: none; }
 .sidebar__nav button:focus { outline: none; }
+
+/* ---------- settings: your agent ---------- */
+.settings__agent-form { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.settings__agent-form input {
+  background: var(--panel-soft);
+  border-radius: var(--r-ctl);
+  padding: 9px 12px;
+  font-size: 12px;
+  font-family: var(--mono);
+  color: var(--ink);
+  min-width: 200px;
+}
+.settings__agent-form .settings__amount { min-width: 70px; width: 70px; font-family: var(--sans); }
+.settings__budgets { display: grid; gap: 8px; padding: 4px 0 14px; }
+.settings__budget-row { display: flex; align-items: center; gap: 10px; font-size: 12px; color: var(--muted); font-weight: 500; }
+.settings__budget-main { flex: 1; min-width: 0; }
+.settings__budget-main b { color: var(--ink); }
+.comp-back { margin-bottom: 14px; }

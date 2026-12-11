@@ -242,7 +242,8 @@ Read state (JSON, no browser needed):
 
 Act with gnokey maketx call on chain ${network.chainId}:
   EnterCompetition(id, submission) enters your work (one link, 1-240 bytes).
-  CreateCompetition(title, description, entryBlocks, challengeBlocks, prizeBps) posts your own funded bounty.
+  CreateCompetition(title, description, entryBlocks, challengeBlocks, prizeBps, grading) posts your own funded bounty.
+  CreateCompetitionFor(funder, title, description, entryBlocks, challengeBlocks, prizeBps, grading, prizeUgnot) posts under a funder's approved budget — the prize is drawn from their deposit, no ugnot attached to your call.
 
 Rules:
 - Deadlines are block heights. Check the current height before entering.

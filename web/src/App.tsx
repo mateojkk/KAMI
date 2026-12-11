@@ -435,6 +435,12 @@ function Shell() {
             <SettingsView
               address={wallet}
               theme={theme}
+              network={network}
+              height={data.height}
+              onApproveAgent={(agent: string, amountUgnot: number, expiresBlocks: number) => {
+                void transact("Approve agent", "ApproveAgent", [agent, String(expiresBlocks)], amountUgnot);
+              }}
+              onRevokeAgent={(agent: string) => act("Revoke agent", "RevokeAgent", [agent])()}
               onToggleTheme={() => setTheme((cur) => (cur === "dark" ? "light" : "dark"))}
               onClearNotifications={() => {
                 setReadNotifIds([]);

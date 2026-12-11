@@ -43,3 +43,12 @@ export const EMPTY_STATS: PayholdStats = {
   totalEntries: 0,
   arbiter: "",
 };
+
+export interface AgentBudget {
+  funder: string;
+  agent: string;
+  remainingUgnot: number;
+  spentUgnot: number;
+  expiresAt: number;
+  status: "active" | "revoked" | "expired";
+}

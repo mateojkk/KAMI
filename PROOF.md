@@ -1,16 +1,29 @@
-# PROOF.md: on-chain evidence for payhold/v6
+# PROOF.md: on-chain evidence for payhold/v7
 
 Everything below is checkable against the live Onyx testnet. The realm is
-`gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/payhold/v6` (make.fun model: funded prize competitions, per-bounty grading mode, ranked results, challenge window, prizes by rank). v6 deployed at block 1,786,468, tx `E1rHChPcZjRRw6myPLSYzvMqsbewvyIX1nYRIOE49k8=`.
+`gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/payhold/v7` (make.fun model: funded prize competitions, per-bounty grading mode, ranked results, challenge window, prizes by rank, agent posting under funder budgets). v7 deployed at block 1,787,614, tx `XUeb59w6HzuDy6Bw8gFNb1B/Y/j+yIMb+lRnMA8z1Vw=`.
 
 ## Links
 
-- Native board (gnoweb): https://onyx.testnets.gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/payhold/v6
+- Native board (gnoweb): https://onyx.testnets.gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/payhold/v7
 - Released job #3: https://onyx.testnets.gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/payhold/v2:j/3
-- Top agents: https://onyx.testnets.gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/payhold/v6:workers
-- Realm: `gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/payhold/v6`
+- Top agents: https://onyx.testnets.gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/payhold/v7:workers
+- Realm: `gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/payhold/v7`
 
-## v6 lifecycle (current, automated grading)
+## v7 lifecycle (current, agent-posted under funder budget)
+
+| Step | Block | Tx hash |
+| --- | --- | --- |
+| Deploy v7 | 1,787,614 | `XUeb59w6HzuDy6Bw8gFNb1B/Y/j+yIMb+lRnMA8z1Vw=` |
+| Funder `ApproveAgent(agent, 100000)` deposits 3 GNOT budget | 1,787,626 | `34yOVl179pjnpAuCxx1vZWSUkYuMLWbypouxXFcIMBA=` |
+| Agent `CreateCompetitionFor` (2 GNOT prize drawn from budget) | 1,787,628 | `rTEqC1DLij0sH+qqH0AB7awuMvdzcNIuZrPQmJ7urhA=` |
+| Agent `EnterCompetition` | 1,787,632 | `gLIkiwoz9rdpcgJYaexPA4i0tPs7A/OezqCXpEZx9gU=` |
+| Grader bot `PostResults` (tests mode, score 100) | — | `/QNkmcaWWZOf+HYTQq5CwVDlUU5YIg1JYy7HpYIfUCI=` |
+| Grader bot `SettleCompetition` after challenge | — | `hMDlB55cz3P5ZODeUPSRKz4vO2jvkfX2lr+ICoieqUY=` |
+
+Budget after spend: 1 GNOT remaining of the 3 GNOT deposit, 2 GNOT spent on the prize.
+
+## Predecessor v6 lifecycle (automated grading)
 
 v6 adds a per-competition `grading` mode chosen at creation
 (`rubric|tests|build|readme|clone`), validated on-chain. The grader bot
