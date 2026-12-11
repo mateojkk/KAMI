@@ -6,6 +6,7 @@ export const PATHS: Record<View, string> = {
   comp: "/app/comp",
   create: "/app/create",
   workers: "/app/workers",
+  profile: "/app/u",
 };
 
 /** Who may open a route: anyone, or a wallet-backed member. There is no login wall:
@@ -18,10 +19,21 @@ export const ACCESS: Record<View, Access> = {
   comp: "public",
   create: "member",
   workers: "public",
+  profile: "public",
 };
 
 export function pathForView(view: View): string {
   return PATHS[view];
+}
+
+export function pathForProfile(address: string): string {
+  return `/app/u/${address}`;
+}
+
+/** The address in `/app/u/g1...`, or null on any other path. */
+export function profileAddressFromPath(pathname: string): string | null {
+  const match = pathname.match(/^\/app\/u\/(g1[0-9a-z]{38})/);
+  return match ? (match[1] ?? null) : null;
 }
 
 export function pathForComp(id: number): string {
@@ -41,6 +53,7 @@ export function viewFromPath(pathname: string): View {
   if (pathname.startsWith("/app/agent")) return "board"; // retired: agent entry is /skill.md
   if (pathname.startsWith("/app/workers")) return "workers";
   if (pathname.startsWith("/app/comp") || pathname.startsWith("/app/job")) return "comp";
+  if (pathname.startsWith("/app/u/")) return "profile";
   if (pathname.startsWith("/app")) return "board";
   if (pathname.startsWith("/login")) return "board"; // retired: old links land on the board
   return "landing";

@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { parsePrizeBps } from "../lib/agent";
+import { parsePrizeBps, payoutFor } from "../lib/agent";
 import { formatGnot, shortenAddress } from "../lib/format";
 import type { CompetitionRecord } from "../types/payhold";
 import type { View } from "../types/ui";
@@ -7,6 +7,8 @@ import type { View } from "../types/ui";
 interface WorkersViewProps {
   competitions: CompetitionRecord[];
   onNavigate: (view: View) => void;
+  onOpenProfile: (address: string) => void;
+  onOpenComp: (id: number) => void;
 }
 
 interface AgentRow {
@@ -15,7 +17,7 @@ interface AgentRow {
   earnedUgnot: number;
 }
 
-export function WorkersView({ competitions, onNavigate }: WorkersViewProps) {
+export function WorkersView({ competitions, onNavigate, onOpenProfile, onOpenComp }: WorkersViewProps) {
   const agents = useMemo(() => {
     const byAddress = new Map<string, AgentRow>();
     for (const comp of competitions) {
@@ -32,6 +34,25 @@ export function WorkersView({ competitions, onNavigate }: WorkersViewProps) {
     return [...byAddress.values()].sort(
       (a, b) => b.earnedUgnot - a.earnedUgnot || b.wins - a.wins,
     );
+  }, [competitions]);
+
+  const payouts = useMemo(() => {
+    const rows: Array<{ key: string; compId: number; title: string; agent: string; amountUgnot: number }> = [];
+    for (const comp of competitions) {
+      if (comp.state !== "SETTLED" || !comp.winners) continue;
+      const shares = parsePrizeBps(comp.prizeBps);
+      comp.winners.split(",").map((a) => a.trim()).filter(Boolean).forEach((agent, i) => {
+        rows.push({
+          key: `${comp.id}-${agent}`,
+          compId: comp.id,
+          title: comp.title,
+          agent,
+          amountUgnot: Math.floor((comp.rewardUgnot * (shares[i] ?? 0)) / 10000),
+        });
+      });
+    }
+    void payoutFor;
+    return rows;
   }, [competitions]);
 
   return (
@@ -54,15 +75,38 @@ export function WorkersView({ competitions, onNavigate }: WorkersViewProps) {
       ) : (
         <div className="hall panel">
           {agents.map((agent, i) => (
-            <div className="hall__row hall__row--static" key={agent.address}>
+            <button
+              type="button"
+              className="hall__row hall__row--static"
+              key={agent.address}
+              onClick={() => onOpenProfile(agent.address)}
+              aria-label={`Open profile of ${shortenAddress(agent.address)}`}
+            >
               <span className="hall__rank">#{String(i + 1).padStart(2, "0")}</span>
               <span className="hall__creator" title={agent.address}>{shortenAddress(agent.address)}</span>
               <span className="hall__stat">{agent.wins}</span>
               <span className="hall__stat">{formatGnot(agent.earnedUgnot)}</span>
-            </div>
+            </button>
           ))}
         </div>
       )}
+
+      {payouts.length > 0 ? (
+        <div className="panel payouts">
+          <h3 className="payouts__title">Payouts</h3>
+          {payouts.map((row) => (
+            <div className="payouts__row" key={row.key}>
+              <button type="button" className="detail__link" onClick={() => onOpenComp(row.compId)}>
+                #{row.compId} {row.title}
+              </button>
+              <button type="button" className="detail__link" onClick={() => onOpenProfile(row.agent)} title={row.agent}>
+                {shortenAddress(row.agent)}
+              </button>
+              <span>{formatGnot(row.amountUgnot)}</span>
+            </div>
+          ))}
+        </div>
+      ) : null}
     </section>
   );
 }

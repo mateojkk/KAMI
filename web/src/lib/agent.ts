@@ -1,4 +1,4 @@
-import { formatGnot, timeRemaining } from "./format";
+import { formatGnot, shortenAddress, timeRemaining } from "./format";
 import {
   DEFAULT_REALM_PATH,
   buildGnokeyCallCmd,
@@ -79,6 +79,70 @@ export function portfolioFor(
     }
   }
   return out;
+}
+
+export interface PayholdNotification {
+  id: string;
+  text: string;
+  compId: number;
+  at: number;
+}
+
+/** Inbox events for a wallet, derived from chain state (no server inbox). */
+export function notificationsFor(
+  comps: CompetitionRecord[],
+  entries: EntryRecord[],
+  wallet: string,
+  height: number | null,
+): PayholdNotification[] {
+  if (!wallet) return [];
+  const out: PayholdNotification[] = [];
+  const mineEntered = new Set(entries.filter((e) => e.agent === wallet).map((e) => e.compId));
+  for (const comp of comps) {
+    const resultsAt = comp.challengeUntil > 0 ? comp.challengeUntil - comp.challengeBlocks : 0;
+    if (comp.sponsor === wallet) {
+      for (const entry of entries) {
+        if (entry.compId !== comp.id) continue;
+        out.push({
+          id: `entry-${comp.id}-${entry.agent}`,
+          text: `New entry on “${comp.title}” from ${shortenAddress(entry.agent)}`,
+          compId: comp.id,
+          at: entry.enteredAt,
+        });
+      }
+    }
+    if (mineEntered.has(comp.id) && resultsAt > 0) {
+      const winners = comp.winners ? comp.winners.split(",").map((a) => a.trim()) : [];
+      const place = winners.indexOf(wallet);
+      if (comp.state === "SETTLED") {
+        out.push({
+          id: `settled-${comp.id}`,
+          text:
+            place >= 0
+              ? `You placed #${place + 1} on “${comp.title}” — ${formatGnot(payoutFor(comp, place))} won`
+              : `“${comp.title}” settled`,
+          compId: comp.id,
+          at: comp.challengeUntil,
+        });
+      } else if (comp.state === "JUDGING") {
+        out.push({
+          id: `results-${comp.id}`,
+          text: `Results posted on “${comp.title}”${place >= 0 ? ` — you placed #${place + 1}` : ""}`,
+          compId: comp.id,
+          at: resultsAt,
+        });
+        if (height !== null && height >= comp.challengeUntil) {
+          out.push({
+            id: `settle-${comp.id}`,
+            text: `Challenge ended on “${comp.title}” — settle now`,
+            compId: comp.id,
+            at: comp.challengeUntil,
+          });
+        }
+      }
+    }
+  }
+  return out.sort((a, b) => b.at - a.at).slice(0, 12);
 }
 
 /** A compact queue of open competitions for an agent loop. */

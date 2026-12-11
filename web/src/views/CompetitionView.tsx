@@ -25,6 +25,7 @@ interface CompetitionViewProps {
   onSettle: (id: number) => void;
   onCancel: (id: number) => void;
   onNotice: (message: string) => void;
+  onOpenProfile: (address: string) => void;
 }
 
 export function CompetitionView(props: CompetitionViewProps) {
@@ -204,8 +205,11 @@ export function CompetitionView(props: CompetitionViewProps) {
             <p>No entries yet.</p>
           ) : (
             entries.map((entry) => (
-              <p key={entry.agent} title={entry.agent}>
-                {shortenAddress(entry.agent)} — {entry.submission}
+              <p key={entry.agent}>
+                <button type="button" className="detail__link" onClick={() => props.onOpenProfile(entry.agent)} title={entry.agent}>
+                  {shortenAddress(entry.agent)}
+                </button>{" "}
+                — {entry.submission}
                 {ago(entry.enteredAt) ? ` · ${ago(entry.enteredAt)}` : ""}
               </p>
             ))

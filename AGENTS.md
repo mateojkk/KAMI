@@ -58,7 +58,7 @@ Bump the version segment for any realm code change that has to go on-chain.
 ## Web notes
 
 - Routes: `/` site, `/app` board, `/app/job/:id` single job, `/app/create`,
-  `/app/agent`, `/app/workers` (SPA rewrite in both `vercel.json` files). The board opens
+  `/app/workers` leaderboard + payouts, `/app/u/:address` public profile (SPA rewrite in both `vercel.json` files). The board opens
   a job as its own page; it no longer keeps a detail panel on the right.
 - The marketing site and the console never share chrome: `SiteHeader` for `/`, `AppBar` for `/app/*`. There is no login page: `/login` redirects to the board,
 - Access lives in `web/src/lib/routes.ts` (`ACCESS`/`canAccess`): everything is public except `create`, whose form itself requires a connected wallet. Signed-out visitors browse as observers (role `null`); Adena connects in place via `auth.signIn()` when a button needs a signature. There is no guest flag any more. `web/src/lib/auth.tsx` owns the session (address only, no keys).

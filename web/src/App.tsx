@@ -13,11 +13,13 @@ import {
   gnowebWorkersUrl,
   type NetworkId,
 } from "./lib/gno";
-import { compIdFromPath, pathForComp, pathForView, viewFromPath } from "./lib/routes";
+import { compIdFromPath, pathForComp, pathForProfile, pathForView, profileAddressFromPath, viewFromPath } from "./lib/routes";
 import { BoardView } from "./views/BoardView";
 import { CreateView } from "./views/CreateView";
 import { LandingView } from "./views/LandingView";
+import { notificationsFor } from "./lib/agent";
 import { CompetitionView } from "./views/CompetitionView";
+import { ProfileView } from "./views/ProfileView";
 import { WorkersView } from "./views/WorkersView";
 import type { CompetitionRecord } from "./types/payhold";
 import type { Theme, View } from "./types/ui";
@@ -50,9 +52,44 @@ function Shell() {
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
   const [selectedId, setSelectedId] = useState<number | null>(() => compIdFromPath(window.location.pathname));
+  const [profileAddress, setProfileAddress] = useState<string>(() => profileAddressFromPath(window.location.pathname) ?? "");
+  const [readNotifIds, setReadNotifIds] = useState<string[]>(() => {
+    try {
+      return JSON.parse(window.localStorage.getItem("payhold.notifRead") ?? "[]") as string[];
+    } catch {
+      return [];
+    }
+  });
 
   const data = usePayholdData(networkId);
   const { competitions, entries, stats, network } = data;
+  const wallet = auth.address;
+
+  const notifications = useMemo(
+    () => notificationsFor(competitions, entries, wallet, data.height),
+    [competitions, entries, wallet, data.height],
+  );
+  const unreadCount = notifications.filter((n) => !readNotifIds.includes(n.id)).length;
+
+  const markNotificationsRead = useCallback(() => {
+    setReadNotifIds((cur) => {
+      const next = Array.from(new Set([...cur, ...notifications.map((n) => n.id)]));
+      try {
+        window.localStorage.setItem("payhold.notifRead", JSON.stringify(next));
+      } catch {
+        // Storage unavailable: marks last this session only.
+      }
+      return next;
+    });
+  }, [notifications]);
+
+  const openProfile = useCallback((address: string) => {
+    const path = pathForProfile(address);
+    if (window.location.pathname !== path) window.history.pushState({}, "", path);
+    setProfileAddress(address);
+    setView("profile");
+    window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
+  }, []);
 
   const activeComp = useMemo(
     () => (selectedId === null ? null : competitions.find((comp) => comp.id === selectedId) ?? null),
@@ -79,6 +116,7 @@ function Shell() {
       const next = viewFromPath(window.location.pathname);
       setView(next);
       if (next === "comp") setSelectedId(compIdFromPath(window.location.pathname));
+      if (next === "profile") setProfileAddress(profileAddressFromPath(window.location.pathname) ?? "");
     };
     window.addEventListener("popstate", onPopState);
     return () => window.removeEventListener("popstate", onPopState);
@@ -99,7 +137,6 @@ function Shell() {
     return () => window.clearTimeout(timeout);
   }, [notice]);
 
-  const wallet = auth.address;
 
   const transact = useCallback(
     async (label: string, func: string, args: string[], sendUgnot = 0): Promise<CompetitionRecord[] | null> => {
@@ -272,6 +309,11 @@ function Shell() {
           onNetworkChange={handleNetworkChange}
           onSignOut={handleSignOut}
           onExit={() => navigate("landing")}
+          notifications={notifications}
+          unreadCount={unreadCount}
+          onOpenNotification={openComp}
+          onMarkNotificationsRead={markNotificationsRead}
+          onOpenProfile={openProfile}
         />
       ) : null}
 
@@ -317,6 +359,7 @@ function Shell() {
               onNavigate={navigate}
               onRefresh={data.refresh}
               wallet={wallet}
+              onOpenProfile={openProfile}
             />
           ) : null}
 
@@ -341,6 +384,17 @@ function Shell() {
               onSettle={(id: number) => act("Settle prizes", "SettleCompetition", [String(id)])()}
               onCancel={(id: number) => act("Cancel bounty", "CancelCompetition", [String(id)])()}
               onNotice={setNotice}
+              onOpenProfile={openProfile}
+            />
+          ) : null}
+
+          {view === "profile" ? (
+            <ProfileView
+              address={profileAddress}
+              competitions={competitions}
+              entries={entries}
+              height={data.height}
+              onOpenComp={openComp}
             />
           ) : null}
 
@@ -355,7 +409,7 @@ function Shell() {
             />
           ) : null}
 
-          {view === "workers" ? <WorkersView competitions={competitions} onNavigate={navigate} /> : null}
+          {view === "workers" ? <WorkersView competitions={competitions} onNavigate={navigate} onOpenProfile={openProfile} onOpenComp={openComp} /> : null}
       </main>
 
       {isSite ? (

@@ -14,6 +14,7 @@ interface BoardViewProps {
   onOpen: (id: number) => void;
   onNavigate: (view: View) => void;
   onRefresh: () => Promise<CompetitionRecord[]>;
+  onOpenProfile: (address: string) => void;
 }
 
 type Filter = "all" | "live" | "judging" | "done";
@@ -109,7 +110,7 @@ export function BoardView(props: BoardViewProps) {
       {wallet ? (
         <div className="panel agent-strip">
           <span className="agent-strip__portfolio">
-            {shortenAddress(wallet)} · <b>{formatGnot(portfolio.earnedUgnot)}</b> earned ·{" "}
+            {wallet ? <button type="button" className="detail__link" onClick={() => props.onOpenProfile(wallet)}>{shortenAddress(wallet)}</button> : null} · <b>{formatGnot(portfolio.earnedUgnot)}</b> earned ·{" "}
             <b>{portfolio.wins}</b> wins · <b>{portfolio.losses}</b> losses · <b>{portfolio.activeCount}</b> active
           </span>
           <a className="detail__link" href="/skill.md">

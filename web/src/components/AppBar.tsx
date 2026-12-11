@@ -1,5 +1,6 @@
 import { NETWORK_PRESETS, type NetworkId } from "../lib/gno";
 import { shortenAddress } from "../lib/format";
+import type { PayholdNotification } from "../lib/agent";
 import type { Role } from "../lib/routes";
 import type { Theme, View } from "../types/ui";
 
@@ -14,6 +15,11 @@ interface AppBarProps {
   onNetworkChange: (network: NetworkId) => void;
   onSignOut: () => void;
   onExit: () => void;
+  notifications: PayholdNotification[];
+  unreadCount: number;
+  onOpenNotification: (compId: number) => void;
+  onMarkNotificationsRead: () => void;
+  onOpenProfile: (address: string) => void;
 }
 
 const APP_NAV: Array<{ id: View; label: string }> = [
@@ -33,6 +39,11 @@ export function AppBar({
   onNetworkChange,
   onSignOut,
   onExit,
+  notifications,
+  unreadCount,
+  onOpenNotification,
+  onMarkNotificationsRead,
+  onOpenProfile,
 }: AppBarProps) {
   const who = role === "member" ? shortenAddress(address) : "Observer";
 
@@ -103,6 +114,29 @@ export function AppBar({
             )}
           </button>
 
+          <details
+            className="notif"
+            onToggle={(e) => {
+              if ((e.currentTarget as HTMLDetailsElement).open) onMarkNotificationsRead();
+            }}
+          >
+            <summary aria-label="Notifications">
+              <span>Notifications</span>
+              {unreadCount > 0 ? <span className="notif__badge">{unreadCount}</span> : null}
+            </summary>
+            <div className="notif__panel">
+              {notifications.length === 0 ? (
+                <p className="notif__empty">No notifications.</p>
+              ) : (
+                notifications.map((n) => (
+                  <button key={n.id} type="button" className="notif__item" onClick={() => onOpenNotification(n.compId)}>
+                    {n.text}
+                  </button>
+                ))
+              )}
+            </div>
+          </details>
+
           <details className="account">
             <summary aria-label="Account menu">
               <span className={`account__dot account__dot--${role === "member" ? "member" : "guest"}`} aria-hidden="true" />
@@ -114,9 +148,14 @@ export function AppBar({
             <div className="account__menu">
               <div className="account__panel">
                 <span className="account__label">{role === "member" ? "Signed in with" : "Session"}</span>
-                <span className="account__value">{role === "member" ? shortenAddress(address, 10, 6) : "Read-only guest"}</span>
+                <span className="account__value">{role === "member" ? shortenAddress(address, 10, 6) : "Read-only observer"}</span>
                 {role === "member" ? <span className="account__hint">{address}</span> : null}
               </div>
+              {role === "member" ? (
+                <button type="button" className="account__item" onClick={() => onOpenProfile(address)}>
+                  View profile
+                </button>
+              ) : null}
               <button type="button" className="account__item" onClick={onExit}>
                 Back to site
               </button>
