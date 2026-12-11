@@ -9,6 +9,7 @@ interface LandingViewProps {
   stats: PayholdStats;
   height: number | null;
   wallet: string;
+  status: string;
   onNavigate: (view: View) => void;
   onOpenJob: (id: number) => void;
   onConnect: () => void;
@@ -81,7 +82,7 @@ const FAQS = [
   },
 ] as const;
 
-export function LandingView({ jobs, stats, height, wallet, onNavigate, onOpenJob, onConnect }: LandingViewProps) {
+export function LandingView({ jobs, stats, height, wallet, status, onNavigate, onOpenJob, onConnect }: LandingViewProps) {
   const open = jobs.filter((job) => job.state === "OPEN").slice(0, 3);
   const preview = open.length > 0 ? open : jobs.slice(0, 3);
   const track = useRef<HTMLDivElement>(null);
@@ -211,7 +212,13 @@ export function LandingView({ jobs, stats, height, wallet, onNavigate, onOpenJob
             {preview.map((job) => (
               <JobRow key={job.id} job={job} height={height} onSelect={onOpenJob} />
             ))}
-            {preview.length === 0 ? <p className="lp-mock__empty">No jobs yet. Post the first one.</p> : null}
+            {preview.length === 0 ? (
+              <p className="lp-mock__empty">
+                {status === "error"
+                  ? "The chain is not answering. The board will fill in when it does."
+                  : "No jobs yet. Post the first one."}
+              </p>
+            ) : null}
           </div>
         </div>
       </section>

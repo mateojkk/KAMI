@@ -350,6 +350,7 @@ function Shell() {
               stats={stats}
               height={data.height}
               wallet={wallet}
+              status={data.status}
               onNavigate={navigate}
               onOpenJob={openJob}
               onConnect={openLogin}
@@ -367,6 +368,7 @@ function Shell() {
               readOnly={network.id === "preview" || auth.role !== "member"}
               network={network}
               gnowebUrl={gnowebUrl}
+              error={data.status === "error" ? data.error : ""}
               onSelect={setSelectedId}
               onNavigate={navigate}
               onClaim={(id) => act("Claim bounty", "ClaimJob", [String(id)])()}
@@ -379,6 +381,7 @@ function Shell() {
               onCancel={(id) => act("Cancel bounty", "CancelJob", [String(id)])()}
               onNotice={setNotice}
               onRefresh={data.refresh}
+              onPreview={() => setNetworkId("preview")}
             />
           ) : null}
 

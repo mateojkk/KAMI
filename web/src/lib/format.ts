@@ -63,7 +63,13 @@ export function validateTitle(raw: string): string | null {
 }
 
 export function errorMessage(error: unknown): string {
-  if (error instanceof Error) return error.message;
+  if (error instanceof Error) {
+    if (/failed to fetch|networkerror|load failed|fetch failed/i.test(error.message)) {
+      return "The chain RPC is not answering. Retrying.";
+    }
+    if (error.name === "AbortError") return "The chain RPC timed out. Retrying.";
+    return error.message;
+  }
   if (typeof error === "string") return error;
   return "Unknown error";
 }

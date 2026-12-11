@@ -139,24 +139,41 @@ function parseGnoStringResult(raw: string): string {
  * Current Onyx nodes put the result in `ResponseBase.Data`; older nodes used
  * `Value`. Both are kept so the studio works on local gnodev as well.
  */
-export async function queryEval(rpcUrl: string, expression: string): Promise<string> {
-  const response = await fetch(rpcUrl, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      jsonrpc: "2.0",
-      id: Date.now(),
-      method: "abci_query",
-      params: {
-        path: "vm/qeval",
-        data: toBase64(expression),
-      },
-    }),
-  });
-
-  if (!response.ok) {
-    throw new Error(`RPC HTTP ${response.status}`);
+/** POST to the node with a deadline and one retry; the RPC can stall. */
+async function rpcPost(rpcUrl: string, body: unknown, attempts = 2, timeoutMs = 5_000): Promise<Response> {
+  let lastError: unknown = new Error("RPC unreachable");
+  for (let attempt = 0; attempt < attempts; attempt += 1) {
+    if (attempt > 0) await new Promise((resolve) => setTimeout(resolve, 700));
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => controller.abort(), timeoutMs);
+    try {
+      const response = await fetch(rpcUrl, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+        signal: controller.signal,
+      });
+      if (!response.ok) throw new Error(`RPC HTTP ${response.status}`);
+      return response;
+    } catch (cause) {
+      lastError = cause;
+    } finally {
+      window.clearTimeout(timer);
+    }
   }
+  throw lastError instanceof Error ? lastError : new Error("RPC unreachable");
+}
+
+export async function queryEval(rpcUrl: string, expression: string): Promise<string> {
+  const response = await rpcPost(rpcUrl, {
+    jsonrpc: "2.0",
+    id: Date.now(),
+    method: "abci_query",
+    params: {
+      path: "vm/qeval",
+      data: toBase64(expression),
+    },
+  });
 
   const payload = (await response.json()) as {
     error?: { message?: string };
@@ -229,11 +246,12 @@ export async function fetchJobRecord(
 /** Latest chain height for deadline countdowns (ABCI status). */
 export async function fetchChainHeight(rpcUrl: string): Promise<number | null> {
   try {
-    const response = await fetch(rpcUrl, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "status", params: [] }),
-    });
+    const response = await rpcPost(
+      rpcUrl,
+      { jsonrpc: "2.0", id: 1, method: "status", params: [] },
+      2,
+      5_000,
+    );
     const payload = (await response.json()) as {
       result?: { sync_info?: { latest_block_height?: string } };
     };

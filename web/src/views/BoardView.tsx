@@ -44,6 +44,8 @@ interface BoardViewProps {
   readOnly: boolean;
   network: NetworkPreset;
   gnowebUrl: string;
+  error: string;
+  onPreview: () => void;
   onSelect: (id: number) => void;
   onNavigate: (view: View) => void;
   onClaim: (id: number) => void;
@@ -59,7 +61,7 @@ interface BoardViewProps {
 }
 
 export function BoardView(props: BoardViewProps) {
-  const { jobs, stats, selected, height, onSelect, onNavigate, onRefresh } = props;
+  const { jobs, stats, selected, height, error, onSelect, onNavigate, onRefresh, onPreview } = props;
   const [filter, setFilter] = useState<Filter>("all");
   const [query, setQuery] = useState("");
 
@@ -123,10 +125,17 @@ export function BoardView(props: BoardViewProps) {
           {visible.length === 0 ? (
             <div className="empty">
               <span className="empty__mark">◆</span>
-              <h3>No jobs here.</h3>
-              <p>Post the first job in this category. It takes a minute.</p>
+              <h3>{error ? "The chain is not answering." : "No jobs here."}</h3>
+              <p>{error ? error : "Post the first job in this category. It takes a minute."}</p>
               <div className="empty__actions">
-                <button type="button" className="btn btn--primary" onClick={() => onNavigate("create")}>Post a job</button>
+                {error ? (
+                  <>
+                    <button type="button" className="btn btn--primary" onClick={() => void onRefresh()}>Try again</button>
+                    <button type="button" className="btn btn--outline" onClick={onPreview}>Open offline preview</button>
+                  </>
+                ) : (
+                  <button type="button" className="btn btn--primary" onClick={() => onNavigate("create")}>Post a job</button>
+                )}
               </div>
             </div>
           ) : (
