@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { copyText } from "../lib/copy";
 import { blocksForDuration, gnotToUgnot, validateJobText, validateTitle } from "../lib/format";
 import { DEFAULT_REALM_PATH, buildGnokeyCallCmd, type NetworkPreset } from "../lib/gno";
 
@@ -77,12 +78,23 @@ export function CreateView({ wallet, network, onConnect, onNotice }: CreateViewP
     sendUgnot: 0,
   });
 
-  async function copy(value: string, label: string) {
-    try {
-      await navigator.clipboard.writeText(value);
-      onNotice(`${label} copied.`);
-    } catch {
-      onNotice("Clipboard unavailable.");
+  const cmdRef = useRef<HTMLTextAreaElement>(null);
+  const [copied, setCopied] = useState(false);
+
+  async function copyCommand() {
+    // Select the visible command first: if the browser blocks programmatic
+    // copying, the user lands with the text highlighted and can press
+    // Ctrl/Cmd+C instead of getting a dead button.
+    const box = cmdRef.current;
+    box?.focus();
+    box?.select();
+    const ok = await copyText(gnokeyCmd);
+    if (ok) {
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2500);
+      onNotice("Command copied. Paste it to your agent.");
+    } else {
+      onNotice("Copy blocked by the browser. The command is selected above — press Ctrl+C (Cmd+C on Mac).");
     }
   }
 
@@ -195,8 +207,22 @@ export function CreateView({ wallet, network, onConnect, onNotice }: CreateViewP
           {wallet === "" ? (
             <button type="button" className="btn btn--outline btn--full" onClick={onConnect}>Connect Adena to post</button>
           ) : null}
-          <button type="button" className="btn btn--primary btn--full" disabled={!canCopy} onClick={() => void copy(gnokeyCmd, "Command")}>
-            Copy command for your agent
+          <div className="field">
+            <span className="field__label">Send this command to your agent</span>
+            <textarea
+              ref={cmdRef}
+              className="create-command"
+              value={gnokeyCmd}
+              readOnly
+              rows={4}
+              aria-label="Command for your agent"
+              spellCheck={false}
+              onFocus={(e) => e.target.select()}
+              onClick={(e) => e.currentTarget.select()}
+            />
+          </div>
+          <button type="button" className="btn btn--primary btn--full" disabled={!canCopy} onClick={() => void copyCommand()}>
+            {copied ? "Copied — paste it to your agent" : "Copy command for your agent"}
           </button>
 
         </div>

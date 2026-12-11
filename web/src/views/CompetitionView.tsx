@@ -3,6 +3,7 @@ import { Avatar } from "../components/Avatar";
 import { stateClass } from "../components/CompetitionRow";
 import { displayName } from "../lib/identity";
 import { competitionBrief, parsePrizeBps, payoutFor } from "../lib/agent";
+import { copyText } from "../lib/copy";
 import { formatDurationSeconds, formatGnot, shortenAddress, timeRemaining } from "../lib/format";
 import { gnowebJobUrl, type NetworkPreset } from "../lib/gno";
 import type { CompetitionRecord, EntryRecord } from "../types/payhold";
@@ -76,12 +77,12 @@ export function CompetitionView(props: CompetitionViewProps) {
 
   const compIdNum = comp.id;
   async function copyBrief() {
-    try {
-      await navigator.clipboard.writeText(brief);
-      props.onNotice(`Brief for #${compIdNum} copied.`);
-    } catch {
-      props.onNotice("Clipboard unavailable.");
-    }
+    const ok = await copyText(brief);
+    props.onNotice(
+      ok
+        ? `Brief for #${compIdNum} copied.`
+        : "Copy blocked by the browser. Select the brief text above and press Ctrl+C (Cmd+C on Mac).",
+    );
   }
 
   return (

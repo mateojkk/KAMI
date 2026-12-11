@@ -1283,6 +1283,17 @@ input[type="range"] { width: 100%; accent-color: var(--sage-deep); }
 
 /* ---------- create ---------- */
 
+.create-command {
+  width: 100%;
+  padding: 12px 14px;
+  background: var(--panel-soft);
+  border-radius: var(--r-sm);
+  font-family: var(--mono);
+  font-size: 11px;
+  line-height: 1.6;
+  color: var(--ink-2);
+  resize: vertical;
+}
 .create-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; align-items: start; margin-inline: auto; }
 .create-form { display: flex; flex-direction: column; gap: 14px; padding: 22px; }
 .create-summary { padding: 30px; position: sticky; top: 104px; }
