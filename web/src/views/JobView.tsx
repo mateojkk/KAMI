@@ -32,9 +32,6 @@ export function JobView(props: JobViewProps) {
 
   return (
     <section className="section job-page">
-      <button type="button" className="link-button job-page__back" onClick={onBack}>
-        ← Back to the board
-      </button>
 
       {job ? (
         <JobDetail
