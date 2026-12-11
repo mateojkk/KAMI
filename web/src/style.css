@@ -2150,3 +2150,6 @@ button.hall__row { width: 100%; text-align: left; cursor: pointer; }
 .sidebar.is-collapsed .sidebar__icon { display: inline-flex; }
 .sidebar.is-collapsed .sidebar__initial { display: none; }
 .sidebar.is-collapsed .notif__badge { position: absolute; top: 2px; right: 2px; }
+.sidebar__brand { display: inline-flex; align-items: center; gap: 9px; }
+.site-footer__brand { display: inline-flex; align-items: center; gap: 10px; }
+.logo-mark { flex: none; display: block; }

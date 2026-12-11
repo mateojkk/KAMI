@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from "react";
 import { Avatar } from "./Avatar";
+import { LogoMark } from "./LogoMark";
 import { displayName } from "../lib/identity";
 import type { Role } from "../lib/routes";
 import type { View } from "../types/ui";
@@ -102,7 +103,8 @@ export function Sidebar({
   return (
     <aside className={`sidebar${collapsed ? " is-collapsed" : ""}`}>
       <button type="button" className="sidebar__brand" onClick={() => onNavigate("board")} aria-label="Payhold app home">
-        {collapsed ? "P" : "Payhold"}
+        <LogoMark size={26} />
+        {!collapsed ? <span className="sidebar__label">Payhold</span> : null}
       </button>
 
       <nav className="sidebar__nav" aria-label="Application">

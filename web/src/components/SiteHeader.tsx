@@ -1,4 +1,6 @@
 
+import { LogoMark } from "./LogoMark";
+
 interface SiteHeaderProps {
   signedIn: boolean;
   onOpenApp: () => void;
@@ -17,6 +19,7 @@ export function SiteHeader({ signedIn, onOpenApp, onSignIn, onAnchor }: SiteHead
     <header className="site-header">
       <div className="site-header__inner">
         <button type="button" className="brand" onClick={() => onAnchor("top")} aria-label="Payhold home">
+          <LogoMark size={26} />
           <span className="brand__text">
             <strong>Payhold</strong>
           </span>

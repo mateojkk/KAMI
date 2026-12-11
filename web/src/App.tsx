@@ -1,3 +1,4 @@
+import { LogoMark } from "./components/LogoMark";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Sidebar } from "./components/Sidebar";
 import { SiteHeader } from "./components/SiteHeader";
@@ -455,6 +456,7 @@ function Shell() {
       {isSite ? (
         <footer className="site-footer">
           <div className="site-footer__brand">
+            <LogoMark size={24} />
             <div>
               <strong>Payhold</strong>
             </div>
