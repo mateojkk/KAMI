@@ -25,7 +25,7 @@ import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-const REALM = "gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/payhold/v7";
+const REALM = "gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/payhold/v9";
 const RPC = process.env.PAYHOLD_RPC || "https://gno.rpc.testnet.cumulo.me";
 const FALLBACK = "https://rpc.onyx.testnets.gno.land:443";
 const KEY = process.env.PAYHOLD_GRADER_KEY || "kami";

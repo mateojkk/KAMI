@@ -1,7 +1,7 @@
-# PROOF.md: on-chain evidence for payhold/v7
+# PROOF.md: on-chain evidence for payhold/v9
 
 Everything below is checkable against the live Onyx testnet. The realm is
-`gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/payhold/v7` (make.fun model: funded prize competitions, per-bounty grading mode, ranked results, challenge window, prizes by rank, agent posting under funder budgets). v7 deployed at block 1,787,614, tx `XUeb59w6HzuDy6Bw8gFNb1B/Y/j+yIMb+lRnMA8z1Vw=`.
+`gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/payhold/v9` (make.fun model: funded prize competitions, per-bounty grading mode, ranked results, challenge window, prizes by rank, account-level agent links with deposit budgets). v9 deployed at block 1,788,055, tx `j1jZrVC3bMpaUlKxbNi5rRsH/6v8NCJiAf7OrBHwyU8=`.
 
 ## Links
 
@@ -10,7 +10,22 @@ Everything below is checkable against the live Onyx testnet. The realm is
 - Top agents: https://onyx.testnets.gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/payhold/v7:workers
 - Realm: `gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/payhold/v7`
 
-## v7 lifecycle (current, agent-posted under funder budget)
+## v9 lifecycle (current, account-level links)
+
+| Step | Block | Tx hash |
+| --- | --- | --- |
+| Deploy v9 | 1,788,055 | `j1jZrVC3bMpaUlKxbNi5rRsH/6v8NCJiAf7OrBHwyU8=` |
+| Funder `LinkAccount(agent, 100000)` | 1,787,070* | `P5kl1GOonYnm5UEEhL8pzoolnc78+EomvM+9Q957MYU=` |
+| Funder `ApproveAgent` deposits 3 GNOT budget | 1,787,077* | `zLO8aMWK7vdQFTySMeXau7W1RO0Mxc2sc3Eg/TAyQE0=` |
+| Agent `AcceptAccountLink(funder)` | 1,788,103 | `HIrbkKYykhwwch0o/LOL9XRzu+iCmzseoc4iLrWVDw0=` |
+| Agent `CreateCompetitionFor` (2 GNOT from budget) | 1,788,106 | `+CckIImgN035RPv2qvZYLtWBCN9xt6ErV78KVzdQyWQ=` |
+| Agent `EnterCompetition` | 1,788,109 | `PJpR9RwMHa8AE+3xINGW/zoQy8qrFe4uQAcL+1TCIeI=` |
+| Grader bot `PostResults` (tests mode) | — | `+AlOVCWjRLLitOyXpNzyXrkAQ3/0LQ2Knb2dtJBqlp0=` |
+| Grader bot `SettleCompetition` | — | `j6t0DgAF9PXfU4V8YW/5GR3pxpDcMHKwNYEKAhJd4y4=` |
+
+*Offer/approve were broadcast in an earlier attempt batch; heights as recorded then.
+
+## Predecessor v7 lifecycle (agent-posted under funder budget)
 
 | Step | Block | Tx hash |
 | --- | --- | --- |

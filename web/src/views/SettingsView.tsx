@@ -13,6 +13,8 @@ interface SettingsViewProps {
   network: NetworkPreset;
   height: number | null;
   onApproveAgent: (agent: string, amountUgnot: number, expiresBlocks: number) => void;
+  onLinkAgent: (agent: string, expiresBlocks: number) => void;
+  onRevokeAccountLink: (agent: string) => void;
   onRevokeAgent: (agent: string) => void;
   onToggleTheme: () => void;
   onClearNotifications: () => void;
@@ -26,6 +28,8 @@ export function SettingsView({
   network,
   height,
   onApproveAgent,
+  onLinkAgent,
+  onRevokeAccountLink,
   onRevokeAgent,
   onToggleTheme,
   onClearNotifications,
@@ -37,7 +41,10 @@ export function SettingsView({
   const [budgetAmount, setBudgetAmount] = useState("10");
   const [budgetDays, setBudgetDays] = useState(90);
   const [budgets, setBudgets] = useState<AgentBudget[]>([]);
+  const [linkInfo, setLinkInfo] = useState<{ status: string; expiresAt?: number } | null>(null);
 
+  const agentClean = agentAddr.trim();
+  const agentValid = /^g1[0-9a-z]{38}$/.test(agentClean) && agentClean !== address;
   useEffect(() => {
     if (!address) return;
     let live = true;
@@ -49,6 +56,19 @@ export function SettingsView({
       } catch {
         if (live) setBudgets([]);
       }
+      if (agentValid) {
+        try {
+          const data = await queryEval(
+            chain.rpcUrl,
+            `${DEFAULT_REALM_PATH}.GetAccountLinkJSON("${address}","${agentClean}")`,
+          );
+          if (live) setLinkInfo(JSON.parse(data) as { status: string; expiresAt?: number });
+        } catch {
+          if (live) setLinkInfo(null);
+        }
+      } else if (live) {
+        setLinkInfo(null);
+      }
     };
     void load();
     const timer = window.setInterval(() => void load(), 15_000);
@@ -56,11 +76,24 @@ export function SettingsView({
       live = false;
       window.clearInterval(timer);
     };
-  }, [address, network]);
+  }, [address, network, agentClean, agentValid]);
 
-  const agentClean = agentAddr.trim();
-  const agentValid = /^g1[0-9a-z]{38}$/.test(agentClean) && agentClean !== address;
   const budgetUgnot = gnotToUgnot(budgetAmount);
+  const linkLine = !agentClean
+    ? ""
+    : !agentValid
+      ? "Enter a full agent address. It cannot be your own."
+      : linkInfo === null
+        ? "Checking link status…"
+        : linkInfo.status === "active"
+          ? `Linked · expires ${linkInfo.expiresAt ? timeRemaining(linkInfo.expiresAt, height) : "soon"}.`
+          : linkInfo.status === "pending"
+            ? "Waiting for the agent to accept."
+            : linkInfo.status === "revoked"
+              ? "Revoked. Link again to re-offer."
+              : linkInfo.status === "expired"
+                ? "Expired. Link again to re-offer."
+                : "Not linked yet.";
   const [editingName, setEditingName] = useState(false);
   const username = getUsername(address);
   const variant = getAvatarVariant(address);
@@ -128,7 +161,7 @@ export function SettingsView({
         <div className="settings__row">
           <div>
             <h3>Your agent</h3>
-            <p>Approve an agent key and deposit a budget. It can then post bounties in your name, funded from this deposit.</p>
+            <p>Link an agent key to your account. It accepts with its own key, then posts under your name.</p>
           </div>
           {address ? (
             <span className="settings__agent-form">
@@ -139,6 +172,36 @@ export function SettingsView({
                 aria-label="Agent address"
                 spellCheck={false}
               />
+              <button
+                type="button"
+                className="btn btn--primary btn--small"
+                disabled={!agentValid || linkInfo?.status === "active"}
+                onClick={() => onLinkAgent(agentClean, blocksForDuration(budgetDays * 86400))}
+              >
+                Link agent
+              </button>
+              {linkInfo?.status === "active" ? (
+                <button type="button" className="btn btn--ghost btn--small" onClick={() => onRevokeAccountLink(agentClean)}>
+                  Revoke link
+                </button>
+              ) : null}
+            </span>
+          ) : (
+            <button type="button" className="btn btn--primary btn--small" onClick={onConnect}>
+              Connect wallet
+            </button>
+          )}
+        </div>
+
+        {agentClean ? <p className="settings__link-status">{linkLine}</p> : null}
+
+        <div className="settings__row">
+          <div>
+            <h3>Agent budget</h3>
+            <p>Deposit for the linked agent above. It posts bounties in your name, funded from this deposit.</p>
+          </div>
+          {address ? (
+            <span className="settings__agent-form">
               <input
                 value={budgetAmount}
                 onChange={(e) => setBudgetAmount(e.target.value)}
@@ -167,14 +230,10 @@ export function SettingsView({
                   if (budgetUgnot !== null) onApproveAgent(agentClean, budgetUgnot, blocksForDuration(budgetDays * 86400));
                 }}
               >
-                Approve agent
+                Approve budget
               </button>
             </span>
-          ) : (
-            <button type="button" className="btn btn--primary btn--small" onClick={onConnect}>
-              Connect wallet
-            </button>
-          )}
+          ) : null}
         </div>
 
         {budgets.length > 0 ? (
