@@ -422,8 +422,13 @@ function Shell() {
           {view === "notifications" ? (
             <NotificationsView
               notifications={notifications}
+              unreadIds={readNotifIds}
+              loading={data.status === "loading"}
+              wallet={wallet}
               height={data.height}
               onOpen={openComp}
+              onMarkRead={markNotificationsRead}
+              onConnect={() => void connectWallet()}
             />
           ) : null}
 

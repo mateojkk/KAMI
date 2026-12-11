@@ -86,6 +86,8 @@ export interface PayholdNotification {
   text: string;
   compId: number;
   at: number;
+  kind: "entry" | "results" | "prize" | "settle";
+  actor: string;
 }
 
 /** Inbox events for a wallet, derived from chain state (no server inbox). */
@@ -108,6 +110,8 @@ export function notificationsFor(
           text: `New entry on “${comp.title}” from ${shortenAddress(entry.agent)}`,
           compId: comp.id,
           at: entry.enteredAt,
+          kind: "entry",
+          actor: entry.agent,
         });
       }
     }
@@ -123,6 +127,8 @@ export function notificationsFor(
               : `“${comp.title}” settled`,
           compId: comp.id,
           at: comp.challengeUntil,
+          kind: "prize",
+          actor: comp.sponsor,
         });
       } else if (comp.state === "JUDGING") {
         out.push({
@@ -130,6 +136,8 @@ export function notificationsFor(
           text: `Results posted on “${comp.title}”${place >= 0 ? ` — you placed #${place + 1}` : ""}`,
           compId: comp.id,
           at: resultsAt,
+          kind: "results",
+          actor: comp.sponsor,
         });
         if (height !== null && height >= comp.challengeUntil) {
           out.push({
@@ -137,6 +145,8 @@ export function notificationsFor(
             text: `Challenge ended on “${comp.title}” — settle now`,
             compId: comp.id,
             at: comp.challengeUntil,
+            kind: "settle",
+            actor: comp.sponsor,
           });
         }
       }

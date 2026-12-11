@@ -2116,3 +2116,31 @@ button.hall__row { width: 100%; text-align: left; cursor: pointer; }
   .sidebar.is-collapsed .account__who { display: inline; }
   .sidebar__collapse { display: none; }
 }
+
+/* ---------- notifications page ---------- */
+
+.notif-page { padding: 14px; }
+.notif-page__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 4px 8px 10px;
+}
+.notif-page__count { font-size: 12px; font-weight: 600; color: var(--muted); }
+.notif-page__filters { padding: 0 8px 10px; }
+.notif-page__item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  text-align: left;
+  padding: 12px;
+}
+.notif-page__text { flex: 1; min-width: 0; font-size: 13px; font-weight: 500; color: var(--ink-2); }
+.notif-page__time { font-size: 11px; color: var(--muted); white-space: nowrap; }
+.notif-page__dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ink); flex: none; }
+.notif-page__state { margin: 0; padding: 22px 12px; font-size: 13px; color: var(--muted); }
+.notif-page__guest { display: grid; justify-items: start; gap: 14px; padding: 18px 12px; }
+.notif-page__guest p { margin: 0; font-size: 13px; color: var(--muted); }
+.account__who { flex: 1; min-width: 0; }

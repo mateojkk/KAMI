@@ -95,9 +95,9 @@ export function Sidebar({
           ) : (
             <span className="account__dot account__dot--guest" aria-hidden="true" />
           )}
+          <span className="account__who">{who}</span>
           <details className="account">
           <summary aria-label="Account menu">
-            <span className="account__who">{who}</span>
             <svg viewBox="0 0 12 12" width="9" height="9" aria-hidden="true">
               <path d="M2 4.5 6 8.5l4-4" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
             </svg>
