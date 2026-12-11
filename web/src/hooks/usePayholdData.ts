@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { DEFAULT_REALM_PATH, fetchChainHeight, fetchRealmJobs, getNetwork, type NetworkId } from "../lib/gno";
 import { errorMessage } from "../lib/format";
-import { EMPTY_STATS, PREVIEW_JOBS, PREVIEW_STATS, type JobRecord, type PayholdStats } from "../types/payhold";
+import { EMPTY_STATS, type JobRecord, type PayholdStats } from "../types/payhold";
 
 export type DataStatus = "loading" | "ready" | "error";
 
@@ -29,16 +29,6 @@ export function usePayholdData(networkId: NetworkId): PayholdData {
   const refresh = useCallback(async (quiet = false): Promise<JobRecord[]> => {
     const request = requestId.current + 1;
     requestId.current = request;
-
-    if (network.id === "preview") {
-      setJobs(PREVIEW_JOBS);
-      setStats(PREVIEW_STATS);
-      setStatus("ready");
-      setError("");
-      setUpdatedAt(Date.now());
-      setHeight(null);
-      return PREVIEW_JOBS;
-    }
 
     if (!quiet) setStatus("loading");
     try {
@@ -72,23 +62,22 @@ export function usePayholdData(networkId: NetworkId): PayholdData {
 
   // While the node is unreachable, keep trying instead of sitting on the error.
   useEffect(() => {
-    if (status !== "error" || network.id === "preview") return;
+    if (status !== "error") return;
     const timer = window.setInterval(() => {
       void refresh(true);
     }, 10_000);
     return () => window.clearInterval(timer);
-  }, [status, network.id, refresh]);
+  }, [status, refresh]);
 
   // Keep deadline countdowns fresh without refetching jobs.
   useEffect(() => {
-    if (network.id === "preview") return;
     const timer = window.setInterval(() => {
       void fetchChainHeight(network.rpcUrl).then((h) => {
         if (h !== null) setHeight(h);
       });
     }, 15000);
     return () => window.clearInterval(timer);
-  }, [network.id, network.rpcUrl]);
+  }, [network.rpcUrl]);
 
   return { jobs, stats, status, error, updatedAt, height, network, refresh };
 }

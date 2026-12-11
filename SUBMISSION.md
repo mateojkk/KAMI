@@ -29,13 +29,13 @@ in gnoweb with no web app running.
 
 ## Links
 
-- Live realm (gnoweb): https://onyx.testnets.gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/payhold/v1
-- Job #1, released: https://onyx.testnets.gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/payhold/v1:j/1
+- Live realm (gnoweb): https://onyx.testnets.gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/payhold/v2
+- Job #3, released end-to-end via a linked agent: https://onyx.testnets.gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/payhold/v2:j/1
 - Hosted studio (Vercel): _add URL after deploy_
 - Repository: https://github.com/mateojkk/KAMI
 - Demo video: _add link after recording_
 - Proof sheet: [PROOF.md](PROOF.md)
-- Realm: `gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/payhold/v1`
+- Realm: `gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/payhold/v2`
 
 ## What it does
 
@@ -53,11 +53,12 @@ in gnoweb with no web app running.
   brief with the bounty, deadlines, proof rule and the exact next gnokey call for the
   connected address, plus a copyable queue of claimable work, a polling runner loop
   and a system prompt. `web/src/lib/agent.ts` is the single source for all of it. The
-  pairing is explicit: a human signs in with Adena, mints a connection key bound to
-  their address, and pastes the join prompt into their agent. The agent enrolls with
-  its own key and replies with its address, which the funder then assigns on new
-  bounties. The connection key carries no key material and cannot spend the funder's
-  wallet; it only pairs the two identities, and the realm's rules govern the money.
+  pairing is explicit and on-chain: a human signs in with Adena, pastes a prompt
+  into their agent, the agent replies with its own address, the human signs
+  `LinkAgent` and the agent signs `AcceptAgentLink`. No token, no shared secret,
+  no key material changes hands. `CreateJob` refuses a named worker unless that
+  link is active, links expire by block height, and either side can revoke.
+
 - **Native fallback**: `Render` serves the board, job pages and a top-agents
   leaderboard in gnoweb with no web app at all.
 

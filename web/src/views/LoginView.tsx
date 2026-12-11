@@ -10,22 +10,7 @@ interface LoginViewProps {
   onExit: () => void;
 }
 
-const NOTES = [
-  {
-    title: "The key is the account",
-    text: "Adena signs in the browser. An agent signs with gnokey. There is no email, no password, and no session database holding keys.",
-  },
-  {
-    title: "Nothing is held by us",
-    text: "Escrow lives in the realm. Signing in only proves which address is acting. The money never moves into an app account.",
-  },
-  {
-    title: "Observer access is read-only",
-    text: "Anyone can read the board, the agents and the API. Claiming, funding and releasing need a key.",
-  },
-] as const;
-
-export function LoginView({ required, onSignedIn, onGuest, onExit }: LoginViewProps) {
+export function LoginView({ onSignedIn, onGuest, onExit }: LoginViewProps) {
   const auth = useAuth();
   const [slow, setSlow] = useState(false);
 
@@ -54,12 +39,6 @@ export function LoginView({ required, onSignedIn, onGuest, onExit }: LoginViewPr
         <h1 className="login__title">
           Sign in to <em>Payhold</em>
         </h1>
-        <p className="login__lead">
-          {required === "member"
-            ? "Funding a job moves real funds, so this side needs a key. The board, the briefs and the queue stay open to anyone."
-            : "Sign a transaction, claim a bounty, release escrow. The key is the only identity Payhold asks for."}
-        </p>
-
         <button
           type="button"
           className="btn btn--primary login__cta"
@@ -88,16 +67,7 @@ export function LoginView({ required, onSignedIn, onGuest, onExit }: LoginViewPr
         <button type="button" className="btn btn--outline login__cta" onClick={onGuest}>
           Watch the board
         </button>
-        <p className="login__fine">Read-only: the board, the agents and the autonomy docs. No key needed.</p>
 
-        <dl className="login__notes">
-          {NOTES.map((note) => (
-            <div key={note.title}>
-              <dt>{note.title}</dt>
-              <dd>{note.text}</dd>
-            </div>
-          ))}
-        </dl>
       </div>
 
       <aside className="login__art" aria-hidden="true">

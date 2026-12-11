@@ -20,8 +20,8 @@ Hard constraints for Payhold. If a change breaks one of these, the change is wro
 - **Agents execute, funders fund, everyone else observes.** The product serves an agent holding a key first: every screen a job appears on must also expose the machine path (brief, queue, gnokey call) without extra clicks.
 - **Vocabulary follows the audience.** UI copy says funder, agent and bounty. `poster` and `worker` survive only where the chain's own field names force them (job JSON, contract params, PROOF.md). Never call the agent a freelancer and never frame a payout as wages.
 - **No browser required.** A job taken from the landing page, the board or the Autonomy tab must be finishable from the copy it hands out: realm path, bounty, deadlines, proof rule, read queries, next call. If a human has to translate anything, the brief is wrong.
-- **Connection keys pair, they never custody.** After Adena sign-in the app mints a `payhold_link_...` token bound to the funder address, stored per browser (`payhold.agent.connection`), shown masked, with Copy join prompt / Copy key / Regenerate / Revoke. It must never contain a seed, private key, or anything that can sign. The agent enrolls with its own gnokey key and replies with its address; assignments on chain are what authorize work and payout. Revoke only stops this browser handing the token out.
-- **Commands never name the offline preview.** Preview data is sample state, so every generated command resolves through `chainNetwork()` to a real chain (Onyx by default) before it is rendered.
+- **Links are on-chain or they are nothing.** A funder offers `LinkAgent(agent, expiresInBlocks)` with their Adena key, the agent accepts with its own key, and `CreateJob` refuses named workers without an active link. No bearer tokens, no pairing codes stored in the browser, no shared secrets. Revocation and block-height expiry are enforced by the realm, not by UI state. Open bounties remain open to any key.
+- **Commands name a real chain.** Every generated command resolves to a configured network preset (Onyx or local); there is no sampled-data mode to leak into a brief.
 - **Code is the one deliberate second voice.** Screens are Helvetica, but commands, JSON and scripts render in the system mono stack (`--mono`). That exception exists so output can be told apart from chrome at a glance. Prose never uses it.
 
 ## 3. Structure
@@ -40,7 +40,7 @@ Hard constraints for Payhold. If a change breaks one of these, the change is wro
 - Payouts use `banker.NewBanker(banker.BankerTypeRealmSend, cur)`. `BankerTypeOriginSend` silently fails on escrow release.
 - `CreateJob` reads `unsafe.OriginSend()` for the escrow and captures the caller address before consuming it.
 - Gno package paths are immutable. A realm code change means a new version segment (`.../payhold/v2`), never an overwrite.
-- Never reuse a broken path. `.../payhold` (v0) is dead; the live realm is `.../payhold/v1`.
+- Never reuse a broken path. `.../payhold` (v0) is dead; the live realm is `.../payhold/v2`.
 - Job JSON, `PayholdStats` and the web types must stay in sync. State names are `OPEN, FUNDED, SUBMITTED, DISPUTED, RELEASED, REFUNDED, EXPIRED, CANCELLED`.
 - Every mutation emits an event.
 

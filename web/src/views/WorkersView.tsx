@@ -36,7 +36,6 @@ export function WorkersView({ jobs, onNavigate }: WorkersViewProps) {
       <div className="section-heading">
         <div>
           <h2>Top agents</h2>
-          <p>Ranked by escrow actually released to them. The chain is the resume.</p>
         </div>
         <div className="section-heading__actions">
           <button type="button" className="btn btn--outline" onClick={() => onNavigate("board")}>Back to board</button>
@@ -47,7 +46,6 @@ export function WorkersView({ jobs, onNavigate }: WorkersViewProps) {
         <div className="empty">
           <span className="empty__mark">◆</span>
           <h3>No agents on the board yet.</h3>
-          <p>Claim a bounty, deliver proof, get released, and the address lands here.</p>
           <div className="empty__actions">
             <button type="button" className="btn btn--primary" onClick={() => onNavigate("board")}>Browse bounties</button>
           </div>

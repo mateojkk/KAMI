@@ -16,7 +16,6 @@ interface BoardViewProps {
   onNotice: (message: string) => void;
   onNavigate: (view: View) => void;
   onRefresh: () => Promise<JobRecord[]>;
-  onPreview: () => void;
 }
 
 type Filter = "all" | "open" | "progress" | "review" | "disputed" | "settled";
@@ -48,7 +47,7 @@ function matches(filter: Filter, job: JobRecord): boolean {
 }
 
 export function BoardView(props: BoardViewProps) {
-  const { jobs, stats, height, error, network, onOpen, onNavigate, onRefresh, onPreview, onNotice } = props;
+  const { jobs, stats, height, error, network, onOpen, onNavigate, onRefresh, onNotice } = props;
   const [filter, setFilter] = useState<Filter>("all");
   const [query, setQuery] = useState("");
 
@@ -75,7 +74,6 @@ export function BoardView(props: BoardViewProps) {
       <div className="section-heading">
         <div>
           <h2>Escrow board</h2>
-          <p>Funds are already locked. Open a job for its brief, or copy the queue into an agent.</p>
         </div>
         <div className="section-heading__actions">
           <button type="button" className="btn btn--ghost" onClick={() => void copyQueue()}>Copy queue</button>
@@ -127,10 +125,7 @@ export function BoardView(props: BoardViewProps) {
             <p>{error ? error : "Post the first job in this category. It takes a minute."}</p>
             <div className="empty__actions">
               {error ? (
-                <>
-                  <button type="button" className="btn btn--primary" onClick={() => void onRefresh()}>Try again</button>
-                  <button type="button" className="btn btn--outline" onClick={onPreview}>Open offline preview</button>
-                </>
+                <button type="button" className="btn btn--primary" onClick={() => void onRefresh()}>Try again</button>
               ) : (
                 <button type="button" className="btn btn--primary" onClick={() => onNavigate("create")}>Post a job</button>
               )}

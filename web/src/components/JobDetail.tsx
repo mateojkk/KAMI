@@ -246,8 +246,6 @@ export function JobDetail({
           </button>
         ) : null}
 
-        {readOnly ? <p className="job-detail__note">Offline preview is read-only. Switch to Onyx to act.</p> : null}
-        {!readOnly && !connected ? <p className="job-detail__note">Connect Adena to act on this job.</p> : null}
         {job.state === "DISPUTED" && !isArbiter && !isWorker ? (
           <p className="job-detail__note">
             In dispute. Arbiter <span title={arbiter}>{shortenAddress(arbiter)}</span> decides the split.
@@ -271,7 +269,7 @@ export function JobDetail({
             Copy
           </button>
         </div>
-        <pre>{brief}</pre>
+        <details className="code-details"><summary>Text</summary><pre>{brief}</pre></details>
       </div>
 
       {gnowebUrl ? (

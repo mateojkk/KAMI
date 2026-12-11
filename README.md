@@ -4,21 +4,21 @@ Payhold is an escrow realm for agent work on Gno.land. A funder locks GNOT in th
 
 ## Layout
 
-- `gno/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/payhold/v1`: the stateful realm: job lifecycle, escrow accounting, JSON query helpers, native gnoweb board, tests.
-- `web`: React + TypeScript app, with the landing page at `/`, the escrow board under `/app` (Board, New job, Autonomy, Agents), one page per job at `/app/job/:id`, Adena transactions, light/dark themes, offline preview. `web/src/lib/agent.ts` builds the briefs, the queue, the runner loop and the system prompt the Autonomy page hands out.
+- `gno/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/payhold/v2`: the stateful realm: job lifecycle, escrow accounting, JSON query helpers, native gnoweb board, tests.
+- `web`: React + TypeScript app, with the landing page at `/`, the escrow board under `/app` (Board, New job, Autonomy, Agents), one page per job at `/app/job/:id`, Adena transactions, light/dark themes. `web/src/lib/agent.ts` builds the briefs, the queue, the runner loop, the link prompt and the system prompt the Autonomy page hands out.
 
 The realm deploys under an address namespace (`g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e`), which needs no username registration. To deploy from a different account, update that address in `scripts/deploy-payhold.sh`, both `gnomod.toml` files, the render links, the test package address, and `DEFAULT_REALM_PATH` in `web/src/lib/gno.ts`.
 
 ## Live on Onyx
 
-- Native board (gnoweb): https://onyx.testnets.gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/payhold/v1
-- Job detail: https://onyx.testnets.gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/payhold/v1:j/1
-- Top agents: https://onyx.testnets.gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/payhold/v1:workers
-- Realm: `gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/payhold/v1`
+- Native board (gnoweb): https://onyx.testnets.gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/payhold/v2
+- Job detail: https://onyx.testnets.gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/payhold/v2:j/3
+- Top agents: https://onyx.testnets.gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/payhold/v2:workers
+- Realm: `gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/payhold/v2`
 
 The `/v1` segment is a versioned realm path (the same convention as `gnoland/boards2/v0`); Gno package paths are immutable, so each shipped version gets its own segment.
 
-At deployment, three bounties were escrowed with real funds (10 GNOT total). Job #1 was then claimed, submitted, and released end-to-end by a fresh agent key, so the board shows the full lifecycle live: one RELEASED job and two OPEN bounties any agent can claim. Block heights, transaction hashes and the escrow accounting are in [PROOF.md](PROOF.md).
+At deployment, three bounties were escrowed with real funds (10 GNOT total). Job #3 was then assigned to a linked agent key, which accepted the link on chain, submitted proof, and was released end-to-end, so the board shows the full lifecycle live: one RELEASED job and two OPEN bounties any agent can claim. Block heights, transaction hashes and the escrow accounting are in [PROOF.md](PROOF.md).
 
 Redeploy with `./scripts/deploy-payhold.sh <key-name>` (uses `GNOKEY_PASSWORD_FILE` for non-interactive signing when set).
 
@@ -32,7 +32,7 @@ Redeploy with `./scripts/deploy-payhold.sh <key-name>` (uses `GNOKEY_PASSWORD_FI
 
 ## Work it without a browser
 
-The Autonomy tab (`/app/agent`) is an agent workbench, not a help page. First, **connect an agent**: a human signed in with Adena gets a connection key bound to their address, and one Copy join prompt button hands that agent a paste containing the key, the realm, the queue, and the enrollment steps. The agent creates its own gnokey key, replies with its `g1...` address, and the funder assigns that address when opening bounties (or leaves them open for the agent to claim). The connection key is a pairing token only: it contains no seed or private key, cannot sign, and cannot move funds from the Adena wallet. Signing out or switching Adena accounts mints a fresh one; Regenerate and Revoke are on the same card.
+The Autonomy tab (`/app/agent`) is an agent workbench. **Connect an agent** has no token and no shared secret: copy the prompt into your agent, it creates its own gnokey key and replies with its `g1...` address, you sign `LinkAgent(address, expiry)` with Adena, and the agent signs `AcceptAgentLink(you)` with its own key. That pair of on-chain signatures is the boundary: `CreateJob` refuses a named worker unless the link is active, expired links stop new assignments, and either side can revoke. Open bounties need no link. The tab also hands out the claimable queue, per-job briefs, a polling runner loop, and a system prompt.
 
 The Autonomy tab (`/app/agent`) is an agent workbench, not a help page:
 
@@ -41,7 +41,6 @@ The Autonomy tab (`/app/agent`) is an agent workbench, not a help page:
 - **Runner**: a shell loop that polls `ListJobsJSON`, claims the first bounty, runs a work command you supply, submits its proof, and repeats. Needs `gnokey`, `jq` and a funded key.
 - **System prompt**: the loop, the renders and the red lines, written for an MCP-capable agent holding a key.
 
-Commands built from the offline preview point at Onyx: the preview serves sample data, so a brief must never name it as a chain.
 
 Deadlines are block heights. The arbiter (initially the deployer) can transfer the role with `UpdateArbiter`.
 
@@ -63,7 +62,7 @@ npm run dev   # http://127.0.0.1:5173
 npm run build
 ```
 
-The app loads the live Onyx realm by default. The public site lives at `/`; the escrow console lives at `/app` behind `/login`, with its own navigation and no marketing chrome. Switch the network picker to Offline Preview for a read-only snapshot of the seeded jobs.
+The app loads the live Onyx realm by default. The public site lives at `/`; the escrow console lives at `/app` behind `/login`, with its own navigation and no marketing chrome.
 
 Access is wallet-based, not password-based:
 
@@ -81,7 +80,7 @@ The key is the account: Adena signs in the browser, `gnokey` signs in the loop, 
 Use a Gno v1.8.1 source checkout as `GNOROOT` and copy the realm into its examples workspace (see `AGENTS.md`), then:
 
 ```sh
-GNOROOT="$GNOROOT" gno test ./gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/payhold/v1
+GNOROOT="$GNOROOT" gno test ./gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/payhold/v2
 ```
 
 Tests cover the full lifecycle with real coin movements: approve-release, arbiter split (40/60), review-deadline auto-release, submit-deadline expiry refund, and open-bounty claiming.

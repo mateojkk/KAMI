@@ -142,10 +142,6 @@ function Shell() {
 
   const transact = useCallback(
     async (label: string, func: string, args: string[], sendUgnot = 0): Promise<JobRecord[] | null> => {
-      if (network.id === "preview") {
-        setNotice("Offline preview is read-only. Switch to Onyx to sign transactions.");
-        return null;
-      }
       if (!wallet) {
         setNotice("Sign in with Adena to sign this transaction.");
         return null;
@@ -208,11 +204,7 @@ function Shell() {
   const handleNetworkChange = useCallback((next: NetworkId) => {
     setNetworkId(next);
     setSelectedId(null);
-    setNotice(
-      next === "preview"
-        ? "Offline preview. Read-only."
-        : `Switching to ${getNetwork(next).shortLabel}…`,
-    );
+    setNotice(`Switching to ${getNetwork(next).shortLabel}…`);
   }, []);
 
   const handleSignOut = useCallback(() => {
@@ -264,9 +256,7 @@ function Shell() {
       ? "is-error"
       : data.status === "loading"
         ? "is-loading"
-        : network.id === "preview"
-          ? "is-preview"
-          : "is-live";
+        : "is-live";
 
   const gnowebUrl = network.gnowebUrl || getNetwork("onyx").gnowebUrl;
 
@@ -333,7 +323,7 @@ function Shell() {
           {isSite || auth.role === "member" ? null : (
             <div className="guest-banner">
               <span>
-                <b>Observer</b> · read-only. Claiming, funding and releasing need a key.
+                <b>Observer</b> · read-only
               </span>
               <button type="button" className="btn btn--primary btn--small" onClick={openLogin}>
                 Sign in with Adena
@@ -372,7 +362,6 @@ function Shell() {
               onNotice={setNotice}
               onNavigate={navigate}
               onRefresh={data.refresh}
-              onPreview={() => setNetworkId("preview")}
             />
           ) : null}
 
@@ -386,7 +375,7 @@ function Shell() {
               wallet={wallet}
               arbiter={stats.arbiter}
               busy={busy}
-              readOnly={network.id === "preview" || auth.role !== "member"}
+              readOnly={auth.role !== "member"}
               height={data.height}
               network={network}
               gnowebUrl={gnowebUrl}
@@ -425,6 +414,8 @@ function Shell() {
               onOpenJob={openJob}
               onNotice={setNotice}
               onConnect={openLogin}
+              onLinkAgent={(agent: string) => act("Link agent", "LinkAgent", [agent, "100000"])()}
+              onRevokeAgent={(agent: string) => act("Revoke agent link", "RevokeAgentLink", [agent])()}
             />
           ) : null}
 

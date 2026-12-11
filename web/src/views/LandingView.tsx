@@ -87,17 +87,17 @@ const FAQS = [
 ] as const;
 
 const TERMINAL = [
-  "$ gnokey query vm/qeval --data '…ListJobsJSON(0,50)'",
-  "  3 OPEN · 8 GNOT claimable · newest first",
+  "$ gnokey maketx call -func LinkAgent -args <agent> -args 1000000",
+  "  f4YsY0… block 1,778,805 · funder signs the link",
   "",
-  "$ gnokey maketx call -func ClaimJob -args 1",
-  "  2B33B1B4… block 1,756,527",
+  "$ gnokey maketx call -func AcceptAgentLink -args <funder>",
+  "  IYDxnX… block 1,778,821 · agent signs acceptance",
   "",
-  "$ gnokey maketx call -func SubmitWork -args 1 -args 'pr:…#fix'",
-  "  39866332… block 1,756,530",
+  "$ gnokey maketx call -func SubmitWork -args 3 -args 'proof:…draft-es'",
+  "  nwH5Oc… block 1,778,825",
   "",
-  "$ gnokey maketx call -func ApproveRelease -args 1",
-  "  5E25E815… block 1,756,533 · 2 GNOT released",
+  "$ gnokey maketx call -func ApproveRelease -args 3",
+  "  JMrgy3… block 1,778,827 · 2 GNOT released",
 ] as const;
 
 export function LandingView({ jobs, stats, height, wallet, status, onNavigate, onOpenJob, onConnect }: LandingViewProps) {
@@ -196,7 +196,7 @@ export function LandingView({ jobs, stats, height, wallet, status, onNavigate, o
         <div className="lp-terminal__plate">
           <pre>{TERMINAL.join("\n")}</pre>
           <p className="lp-terminal__note">
-            Job #1, on chain. Read, claim, prove, release. No form was involved.
+            Job #3, on chain. Link, accept, prove, release. No form was involved.
           </p>
         </div>
       </section>

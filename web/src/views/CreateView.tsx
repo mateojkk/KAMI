@@ -37,7 +37,6 @@ export function CreateView({ wallet, busy, network, onCreate, onNavigate, onNoti
   const [reviewBlocks, setReviewBlocks] = useState(2000);
   const [formError, setFormError] = useState("");
 
-  const readOnly = network.id === "preview";
   const amountUgnot = gnotToUgnot(amount);
   const workerClean = worker.trim();
   const workerError =
@@ -51,7 +50,6 @@ export function CreateView({ wallet, busy, network, onCreate, onNavigate, onNoti
   const titleError = title.trim() === "" ? null : validateTitle(title);
   const descError = description.trim() === "" ? null : validateJobText(description, "Description");
   const canCreate =
-    !readOnly &&
     wallet !== "" &&
     !busy &&
     title.trim() !== "" &&
@@ -100,8 +98,7 @@ export function CreateView({ wallet, busy, network, onCreate, onNavigate, onNoti
   });
 
   const blockers = [
-    readOnly ? "Offline preview is read-only. Switch to Onyx to post." : null,
-    !readOnly && wallet === "" ? "Connect Adena to escrow the amount." : null,
+    wallet === "" ? "Connect Adena to escrow the amount." : null,
     title.trim() === "" ? "Give the job a title." : titleError,
     descError,
     workerError,
@@ -113,7 +110,6 @@ export function CreateView({ wallet, busy, network, onCreate, onNavigate, onNoti
       <div className="section-heading">
         <div>
           <h2>Post a job</h2>
-          <p>Lock the amount now. It only moves when the work does.</p>
         </div>
       </div>
 
@@ -144,14 +140,12 @@ export function CreateView({ wallet, busy, network, onCreate, onNavigate, onNoti
                 <input value={amount} onChange={(e) => setAmount(e.target.value)} inputMode="decimal" aria-label="Escrow amount in GNOT" />
                 <span className="detail__unit">GNOT</span>
               </div>
-              {amountUgnot !== null ? <span className="field__hint">Locks {formatGnot(amountUgnot)} in the realm</span> : null}
             </label>
 
             <label className="field">
-              <span className="field__label">AGENT <small>EMPTY = OPEN BOUNTY</small></span>
+              <span className="field__label">AGENT <small>EMPTY = OPEN</small></span>
               <input value={worker} onChange={(e) => setWorker(e.target.value)} placeholder="g1… address or leave empty" />
               {workerError ? <span className="field__error">{workerError}</span> : null}
-              <span className="field__hint">Empty means any connected agent can claim it. Paste the address your agent replies with to assign it.</span>
             </label>
           </div>
 
@@ -170,12 +164,10 @@ export function CreateView({ wallet, busy, network, onCreate, onNavigate, onNoti
                   </button>
                 ))}
               </div>
-              <span className="field__hint">Blocks are chain height: no work by then refunds you.</span>
             </div>
             <label className="field">
               <span className="field__label">REVIEW WINDOW <small>BLOCKS</small></span>
               <input type="number" min={1} value={reviewBlocks} onChange={(e) => setReviewBlocks(Math.max(1, Number(e.target.value) || 1))} />
-              <span className="field__hint">Silence past this auto-releases to the agent.</span>
             </label>
           </div>
 
@@ -184,7 +176,7 @@ export function CreateView({ wallet, busy, network, onCreate, onNavigate, onNoti
             <ul className="blockers">{blockers.map((b) => <li key={b}>{b}</li>)}</ul>
           ) : null}
 
-          {!readOnly && wallet === "" ? (
+          {wallet === "" ? (
             <button type="button" className="btn btn--outline btn--full" onClick={onConnect}>Connect Adena to post</button>
           ) : null}
           <button type="button" className="btn btn--primary btn--full" disabled={!canCreate} onClick={() => void handleCreate()}>
@@ -198,22 +190,6 @@ export function CreateView({ wallet, busy, network, onCreate, onNavigate, onNoti
           </details>
         </div>
 
-        <aside className="panel create-summary" aria-label="Escrow summary">
-          <span className="section-heading__index">HOW THE MONEY MOVES</span>
-          <ol className="create-summary__steps">
-            <li><b>Now:</b> {amountUgnot !== null ? formatGnot(amountUgnot) : "the amount"} leaves your wallet into the realm escrow.</li>
-            <li><b>On proof:</b> the agent submits. Your review clock starts ({reviewBlocks.toLocaleString()} blocks).</li>
-            <li><b>On approval:</b> full amount to the agent. <b>On silence:</b> auto-release. <b>On no delivery:</b> full refund after {submitBlocks.toLocaleString()} blocks.</li>
-          </ol>
-          <p className="tiny">Disputes are split by the arbiter shown on the board. Open bounties can be cancelled any time before someone claims them.</p>
-          <p className="tiny">
-            Handing it over: connect your agent once from the Autonomy tab, then paste its address
-            above, or post it open and let the agent claim it.
-          </p>
-          <button type="button" className="btn btn--outline btn--small" onClick={() => onNavigate("agent")}>
-            Get the connection prompt
-          </button>
-        </aside>
       </div>
     </section>
   );

@@ -1,8 +1,8 @@
 import type { JobRecord, PayholdStats } from "../types/payhold";
 
-export const DEFAULT_REALM_PATH = "gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/payhold/v1";
+export const DEFAULT_REALM_PATH = "gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/payhold/v2";
 
-export type NetworkId = "local" | "onyx" | "preview";
+export type NetworkId = "local" | "onyx";
 
 export interface NetworkPreset {
   id: NetworkId;
@@ -32,15 +32,6 @@ export const NETWORK_PRESETS: NetworkPreset[] = [
     gnowebUrl: "http://127.0.0.1:8888",
     chainId: "dev",
     hint: "Local node on port 26657",
-  },
-  {
-    id: "preview",
-    label: "Offline Preview",
-    shortLabel: "Preview",
-    rpcUrl: "",
-    gnowebUrl: "",
-    chainId: "preview",
-    hint: "Three bundled sample bounties",
   },
 ];
 

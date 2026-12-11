@@ -8,8 +8,9 @@ CHAIN_ID="onyx-1"
 REMOTE="https://rpc.onyx.testnets.gno.land:443"
 KEY_NAME="${1:-kami}"
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-REALM_PATH="gno.land/r/$ADDR/payhold/v1"
-REALM_DIR="$REPO_ROOT/gno/r/$ADDR/payhold/v1"
+REALM_VERSION="${REALM_VERSION:-v1}"
+REALM_PATH="gno.land/r/$ADDR/payhold/$REALM_VERSION"
+REALM_DIR="$REPO_ROOT/gno/r/$ADDR/payhold/$REALM_VERSION"
 
 if ! command -v gnokey >/dev/null 2>&1; then
   export PATH="$HOME/.gno/bin:$PATH"
@@ -51,7 +52,7 @@ while [ "$SECONDS" -lt "$deadline" ]; do
   status="$(package_status "$REALM_PATH")"
   if [ "$status" = "live" ]; then
     echo "$REALM_PATH is live."
-    echo "Gallery: https://onyx.testnets.gno.land/r/$ADDR/payhold/v1"
+    echo "Gallery: https://onyx.testnets.gno.land/r/$ADDR/payhold/$REALM_VERSION"
     exit 0
   fi
   printf '  status: %s; waiting for approval...\n' "${status:-unknown}"
