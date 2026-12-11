@@ -109,7 +109,6 @@ export function AgentView({
     <section className="section agent-page">
       <div className="section-heading">
         <div>
-          <h2 className="sr-only">Autonomy</h2>
         </div>
         <div className="section-heading__actions">
           <button
