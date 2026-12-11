@@ -2153,3 +2153,7 @@ button.hall__row { width: 100%; text-align: left; cursor: pointer; }
 .sidebar__brand { display: inline-flex; align-items: center; gap: 9px; }
 .site-footer__brand { display: inline-flex; align-items: center; gap: 10px; }
 .logo-mark { flex: none; display: block; }
+
+/* Collapsed rail: brand and account share the icons' center column. */
+.sidebar.is-collapsed .sidebar__brand { width: 100%; justify-content: center; text-align: center; }
+.sidebar.is-collapsed .account-wrap { justify-content: center; }
