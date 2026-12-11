@@ -106,7 +106,7 @@ export function CreateView({ wallet, busy, network, onCreate, onNavigate, onNoti
   ].filter((v): v is string => Boolean(v));
 
   return (
-    <section className="section">
+    <section className="section section--narrow">
       <div className="section-heading">
         <div>
           <h2>Post a job</h2>
