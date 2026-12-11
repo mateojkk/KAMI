@@ -1157,6 +1157,31 @@ a { color: inherit; }
 .job-detail__submit, .job-detail__resolve { display: grid; gap: 10px; }
 .job-detail__note { margin: 6px 0 0; font-size: 11px; line-height: 1.6; color: var(--soft); }
 
+/* ---------- submit an entry (make.fun-style 4 steps) ---------- */
+.enter-panel { background: var(--panel-soft); border-radius: var(--r-sm); padding: 20px; margin-bottom: 18px; }
+.enter-panel h3 { margin: 0; font-size: 15px; font-weight: 600; }
+.enter-panel__note { margin: 6px 0 0; font-size: 12px; color: var(--muted); }
+.enter-steps { list-style: none; margin: 18px 0 0; padding: 0; display: grid; gap: 20px; }
+.enter-steps li { display: flex; gap: 12px; align-items: flex-start; }
+.enter-steps li > div { flex: 1; min-width: 0; }
+.enter-steps b { font-size: 13px; font-weight: 600; }
+.enter-steps p { margin: 6px 0 0; font-size: 12px; line-height: 1.6; color: var(--muted); }
+.enter-steps .btn { margin-top: 12px; }
+.enter-step__num {
+  flex: none;
+  width: 22px; height: 22px;
+  display: grid; place-items: center;
+  border-radius: 999px;
+  background: var(--bg);
+  font-size: 11px; font-weight: 700;
+  margin-top: 1px;
+}
+.enter-status { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 6px; }
+.enter-status li { display: flex; justify-content: space-between; gap: 12px; font-size: 12px; }
+.enter-status li span:first-child { color: var(--ink-2); }
+.enter-status li span:last-child { color: var(--muted); font-weight: 500; }
+.enter-status__as { font-weight: 600; color: var(--ink-2); }
+
 .job-detail__brief { margin-top: 26px; background: var(--panel-soft); border-radius: var(--r-sm); padding: 16px; }
 .job-detail__brief-head {
   display: flex;

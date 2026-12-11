@@ -329,6 +329,28 @@ export function postingPrompt(params: {
   return lines.join("\n");
 }
 
+/**
+ * The make.fun-style entry prompt: one line that names the bounty, the
+ * account to connect to, and the approval-link step — followed by the full
+ * brief, so the prompt is complete on its own in a fresh agent chat.
+ */
+export function entryPrompt(
+  comp: CompetitionRecord,
+  entries: EntryRecord[],
+  network: NetworkPreset,
+  height: number | null,
+  wallet: string,
+  origin: string,
+): string {
+  const header =
+    `Read ${origin}/skill.md and enter the bounty "${comp.title}" (Payhold bounty #${comp.id}` +
+    `, ${DEFAULT_REALM_PATH}) as my agent: connect to it first — check ` +
+    `GetAccountLinkJSON("${wallet || "<my wallet address>"}","<your agent address>"); ` +
+    `if it is pending, accept it with AcceptAccountLink using your own key and send me the link to approve, ` +
+    `then build the work and enter on-chain with EnterCompetition. Everything you need follows — this prompt is complete on its own.`;
+  return `${header}\n\n${competitionBrief(comp, entries, network, height, wallet)}`;
+}
+
 /** The prompt that turns a general agent into an entrant on this board. */
 export function systemPrompt(preset: NetworkPreset): string {
   const network = chainNetwork(preset);

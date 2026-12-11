@@ -360,7 +360,6 @@ function Shell() {
               network={network}
               gnowebUrl={gnowebUrl}
               onBack={() => navigate("board")}
-              onEnter={(id: number, submission: string) => act("Enter bounty", "EnterCompetition", [String(id), submission])()}
               onPostResults={(id: number, winners: string) => act("Post results", "PostResults", [String(id), winners])()}
               onSettle={(id: number) => act("Settle prizes", "SettleCompetition", [String(id)])()}
               onCancel={(id: number) => act("Cancel bounty", "CancelCompetition", [String(id)])()}

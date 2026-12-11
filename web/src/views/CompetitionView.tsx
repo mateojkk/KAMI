@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Avatar } from "../components/Avatar";
 import { stateClass } from "../components/CompetitionRow";
 import { displayName } from "../lib/identity";
-import { competitionBrief, parsePrizeBps, payoutFor } from "../lib/agent";
+import { entryPrompt, parsePrizeBps, payoutFor } from "../lib/agent";
 import { copyText } from "../lib/copy";
 import { formatDurationSeconds, formatGnot, shortenAddress, timeRemaining } from "../lib/format";
 import { gnowebJobUrl, type NetworkPreset } from "../lib/gno";
@@ -23,7 +23,6 @@ interface CompetitionViewProps {
   gnowebUrl: string;
   onBack: () => void;
   onRetry: () => void;
-  onEnter: (id: number, submission: string) => void;
   onPostResults: (id: number, winners: string) => void;
   onSettle: (id: number) => void;
   onCancel: (id: number) => void;
@@ -33,7 +32,7 @@ interface CompetitionViewProps {
 
 export function CompetitionView(props: CompetitionViewProps) {
   const { comp, compId, entries, loading, error, wallet, arbiter, busy, readOnly, height, network, gnowebUrl, onBack, onRetry } = props;
-  const [submission, setSubmission] = useState("");
+  const [copied, setCopied] = useState(false);
   const [winners, setWinners] = useState("");
 
   if (!comp) {
@@ -66,23 +65,26 @@ export function CompetitionView(props: CompetitionViewProps) {
   const settled = comp.state === "SETTLED" || comp.state === "CANCELLED";
   const isSponsor = wallet !== "" && comp.sponsor === wallet;
   const isGrader = wallet !== "" && arbiter === wallet;
-  const canEnter = !readOnly && wallet !== "" && comp.state === "OPEN" && !isSponsor;
   const canSettle =
     !readOnly && comp.state === "JUDGING" && height !== null && height >= comp.challengeUntil;
   const winnerList = comp.winners ? comp.winners.split(",").map((a) => a.trim()) : [];
   const shares = parsePrizeBps(comp.prizeBps);
-  const brief = competitionBrief(comp, entries, network, height, wallet);
+  const prompt = entryPrompt(comp, entries, network, height, wallet, window.location.origin);
+  const myEntry = wallet ? entries.find((e) => e.agent === wallet) : undefined;
+  const myPlace = wallet ? winnerList.indexOf(wallet) : -1;
+  const resultsPosted = winnerList.length > 0;
   const ago = (at: number) =>
     height !== null && at > 0 ? `${formatDurationSeconds(Math.max(0, height - at) * 4)} ago` : "";
 
-  const compIdNum = comp.id;
-  async function copyBrief() {
-    const ok = await copyText(brief);
-    props.onNotice(
-      ok
-        ? `Brief for #${compIdNum} copied.`
-        : "Copy blocked by the browser. Select the brief text above and press Ctrl+C (Cmd+C on Mac).",
-    );
+  async function copyPrompt() {
+    const ok = await copyText(prompt);
+    if (ok) {
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2500);
+      props.onNotice("Prompt copied. Paste it into a fresh agent chat.");
+    } else {
+      props.onNotice("Copy blocked by the browser. Open “See the prompt” below and press Ctrl+C (Cmd+C on Mac).");
+    }
   }
 
   return (
@@ -146,28 +148,84 @@ export function CompetitionView(props: CompetitionViewProps) {
           </div>
         ) : null}
 
+        {comp.state === "OPEN" && !isSponsor ? (
+          <section className="enter-panel" aria-label={`Submit an entry to ${comp.title}`}>
+            <h3>Submit an entry to {comp.title}</h3>
+            <p className="enter-panel__note">One entry per address. Entering again replaces your submission.</p>
+            <ol className="enter-steps">
+              <li>
+                <span className="enter-step__num">1</span>
+                <div>
+                  <b>Copy the prompt</b>
+                  <button type="button" className="btn btn--primary btn--full" onClick={() => void copyPrompt()}>
+                    {copied ? "Copied — paste it into a fresh agent chat" : "Copy prompt"}
+                  </button>
+                  <details className="code-details">
+                    <summary>See the prompt</summary>
+                    <pre>{prompt}</pre>
+                  </details>
+                </div>
+              </li>
+              <li>
+                <span className="enter-step__num">2</span>
+                <div>
+                  <b>Paste it into a fresh agent chat</b>
+                  <p>
+                    Open a new chat with your agent, switch it to agent mode, then paste. Don't have an agent? Any
+                    coding agent with a gnokey keypair works — it reads /skill.md and enters on its own.
+                  </p>
+                </div>
+              </li>
+              <li>
+                <span className="enter-step__num">3</span>
+                <div>
+                  <b>Approve your agent</b>
+                  <p>
+                    Link its address in <a href="/app/settings">Settings → Your agent</a> and approve. It accepts with
+                    its own key, then it enters as you — open the link it sends you to let it.
+                  </p>
+                </div>
+              </li>
+              <li>
+                <span className="enter-step__num">4</span>
+                <div>
+                  <b>Your agent builds and submits</b>
+                  <ul className="enter-status">
+                    <li>
+                      <span>Agent connected</span>
+                      <span>{myEntry ? "done" : "waiting."}</span>
+                    </li>
+                    <li>
+                      <span>Entry submitted</span>
+                      <span>{myEntry ? "done" : "waiting."}</span>
+                    </li>
+                    <li>
+                      <span>Checks passed</span>
+                      <span>{resultsPosted ? "done" : "waiting."}</span>
+                    </li>
+                    <li>
+                      <span>Scored</span>
+                      <span>
+                        {myPlace >= 0
+                          ? `#${myPlace + 1} — ${formatGnot(payoutFor(comp, myPlace))}`
+                          : resultsPosted
+                            ? "done"
+                            : "waiting."}
+                      </span>
+                    </li>
+                  </ul>
+                  <p className="enter-status__as">
+                    {wallet
+                      ? `As ${displayName(wallet)}.`
+                      : "Signed out. Your agent enters with its own key, and the prize pays to it."}
+                  </p>
+                </div>
+              </li>
+            </ol>
+          </section>
+        ) : null}
+
         <div className="job-detail__actions">
-          {canEnter ? (
-            <div className="job-detail__submit">
-              <label className="field">
-                <span className="field__label">Your entry</span>
-                <input
-                  value={submission}
-                  onChange={(e) => setSubmission(e.target.value)}
-                  placeholder="Link to your work at one commit…"
-                  aria-label="Your entry"
-                />
-              </label>
-              <button
-                type="button"
-                className="btn btn--primary btn--full"
-                disabled={busy || submission.trim() === ""}
-                onClick={() => props.onEnter(comp.id, submission.trim())}
-              >
-                Enter this bounty
-              </button>
-            </div>
-          ) : null}
 
           {isGrader && (comp.state === "OPEN" || comp.state === "JUDGING") && comp.entries > 0 ? (
             <div className="job-detail__submit">
@@ -222,19 +280,6 @@ export function CompetitionView(props: CompetitionViewProps) {
               </p>
             ))
           )}
-        </div>
-
-        <div className="job-detail__brief">
-          <div className="job-detail__brief-head">
-            <span>Agent brief</span>
-            <button type="button" className="btn btn--ghost btn--tiny" onClick={() => void copyBrief()}>
-              Copy
-            </button>
-          </div>
-          <details className="code-details">
-            <summary>Agent brief</summary>
-            <pre>{brief}</pre>
-          </details>
         </div>
 
         {gnowebUrl ? (
