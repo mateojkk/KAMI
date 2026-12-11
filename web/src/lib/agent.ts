@@ -300,10 +300,16 @@ export function postingPrompt(params: {
     "STEP 2 — check my link to you is accepted (read-only)",
     `gnokey query vm/qeval --remote "${chain.rpcUrl}" --data '${DEFAULT_REALM_PATH}.GetAccountLinkJSON("${params.funder}","${agentAddr}")'`,
     "Continue only if the JSON says \"status\":\"active\".",
-    "- If it says \"pending\", accept the link first with your own key, then continue:",
+    "- If it says \"pending\", accept the link first with your own key, then re-run",
+    "  the check and continue only once it says \"active\":",
     `  ${headless(callCommand(chain, "AcceptAccountLink", [params.funder]))} < ~/.config/gno/<your-key>.pass`,
-    "- If it is \"none\", \"revoked\" or \"expired\", STOP. Post nothing and",
-    "  report that I need to link you again in Payhold Settings → Your agent.",
+    "- If it is \"none\", \"revoked\" or \"expired\", do not post yet — connect first:",
+    "  send me: \"Link my address in Payhold Settings → Your agent (Link agent —",
+    "  my wallet signs one transaction), then tell me 'linked'.\" Then poll the",
+    "  check every 30 seconds for up to 15 minutes. The moment it turns",
+    "  \"pending\", accept it (command above), re-check for \"active\", and only",
+    "  then continue to step 3. If 15 minutes pass without an active link, STOP",
+    "  and report the last status JSON exactly.",
     "",
     "STEP 3 — check my budget covers the prize (read-only)",
     `gnokey query vm/qeval --remote "${chain.rpcUrl}" --data '${DEFAULT_REALM_PATH}.ListAgentBudgetsJSON("${params.funder}")'`,
@@ -344,6 +350,86 @@ export function postingPrompt(params: {
     "  linking their work to the competition id you report.",
   ];
   return lines.join("\n");
+}
+
+/**
+ * The connect handshake prompt pasted to an agent from Settings. One
+ * builder, three states: before any address exists (ask the agent for
+ * its key/address), once the funder has linked or is about to (accept,
+ * polling until the offer appears), and once active (verify + report).
+ * Headless gnokey setup included — a cold agent must not stall on PATH
+ * or a password prompt at exactly this first step.
+ */
+export function connectPrompt(params: {
+  funder: string;
+  agent: string;
+  network: NetworkPreset;
+  state: "ask-address" | "accept" | "linked";
+}): string {
+  const chain = chainNetwork(params.network);
+  const headless = (cmd: string) =>
+    cmd.replace(" <KEY_NAME>", " -insecure-password-stdin <KEY_NAME>") + " < ~/.config/gno/<your-key>.pass";
+  const setup = [
+    "First, in your shell:",
+    "  export PATH=\"$HOME/.gno/bin:$PATH\"",
+    "  command -v gnokey   # must print a path; if nothing prints, STOP and tell me gnokey is missing",
+    "Sign headlessly with -insecure-password-stdin and your password file",
+    "piped on stdin (as in the commands below). Never print a password or seed.",
+  ];
+  const check = `gnokey query vm/qeval --remote "${chain.rpcUrl}" --data '${DEFAULT_REALM_PATH}.GetAccountLinkJSON("${params.funder}","<your agent address>")'`;
+  if (params.state === "ask-address") {
+    return [
+      "CONNECT TO MY PAYHOLD ACCOUNT",
+      "",
+      `I am your funder on Payhold, a bounty realm on Gno.land. My wallet is ${params.funder}.`,
+      "Link your agent key to my account so you can post bounties in my name.",
+      "",
+      ...setup,
+      "",
+      "1. Run `gnokey list` and reply to me with: your signing key's NAME and its g1... address, exactly as shown.",
+      "2. I will link that address in the Payhold app (Settings → Your agent; my wallet signs one transaction).",
+      "3. Then poll this every 30 seconds for up to 15 minutes:",
+      `   ${check}`,
+      "   The moment it says \"status\":\"pending\", accept with your own key:",
+      `   ${headless(callCommand(chain, "AcceptAccountLink", [params.funder]))}`,
+      "   Then re-run the check until it says \"status\":\"active\" and reply: connected.",
+      "If it stays \"none\" for 15 minutes, reply with the last JSON exactly — I may not have linked you yet.",
+      `Realm: ${DEFAULT_REALM_PATH} · chain ${chain.chainId}`,
+    ].join("\n");
+  }
+  const acceptCmd = headless(callCommand(chain, "AcceptAccountLink", [params.funder]));
+  if (params.state === "linked") {
+    return [
+      "VERIFY OUR PAYHOLD LINK",
+      "",
+      `My Payhold wallet is ${params.funder}. Your agent key is ${params.agent}.`,
+      "",
+      ...setup,
+      "",
+      `Run: ${check.replace("<your agent address>", params.agent)}`,
+      "- \"active\": reply \"connected\" with that JSON — you are ready to post under my budget.",
+      "- \"pending\": accept with your own key, then re-check until active:",
+      `  ${acceptCmd}`,
+      "- \"none\"/\"revoked\"/\"expired\": reply with the JSON exactly and do not post anything for me yet.",
+    ].join("\n");
+  }
+  return [
+    "ACCEPT MY PAYHOLD ACCOUNT LINK",
+    "",
+    `My Payhold wallet is ${params.funder}. I am linking your agent key ${params.agent} to my account.`,
+    "",
+    ...setup,
+    "",
+    `1. Run \`gnokey list\` and confirm your signing key's address is exactly ${params.agent}.`,
+    "   Only that address can accept. If your signing key is a different address, STOP and tell me its address instead.",
+    `2. Check the link: ${check.replace("<your agent address>", params.agent)}`,
+    "3. If \"pending\", accept with your own key:",
+    `   ${acceptCmd}`,
+    "   If it still says \"none\", I have not clicked Link yet — send me \"link me in Settings\", then re-run",
+    "   the check every 30 seconds for up to 15 minutes and accept the moment it turns \"pending\".",
+    "4. Re-run the check until \"status\":\"active\", then reply: connected (with the JSON).",
+    `Realm: ${DEFAULT_REALM_PATH} · chain ${chain.chainId} · RPC ${chain.rpcUrl}`,
+  ].join("\n");
 }
 
 /**

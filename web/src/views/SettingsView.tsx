@@ -1,8 +1,9 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Avatar } from "../components/Avatar";
 import { UsernamePrompt } from "../components/UsernamePrompt";
 import { displayName, getAvatarVariant, getUsername, setAvatarVariant } from "../lib/identity";
-import { chainNetwork } from "../lib/agent";
+import { chainNetwork, connectPrompt } from "../lib/agent";
+import { copyText } from "../lib/copy";
 import { blocksForDuration, formatGnot, gnotToUgnot, timeRemaining } from "../lib/format";
 import { DEFAULT_REALM_PATH, queryEval, type NetworkPreset } from "../lib/gno";
 import type { AgentBudget } from "../types/payhold";
@@ -71,7 +72,7 @@ export function SettingsView({
       }
     };
     void load();
-    const timer = window.setInterval(() => void load(), 15_000);
+    const timer = window.setInterval(() => void load(), 8_000);
     return () => {
       live = false;
       window.clearInterval(timer);
@@ -94,6 +95,25 @@ export function SettingsView({
               : linkInfo.status === "expired"
                 ? "Expired. Link again to re-offer."
                 : "Not linked yet.";
+  const connectState = !agentValid ? "ask-address" : linkInfo?.status === "active" ? "linked" : "accept";
+  const agentPrompt = connectPrompt({
+    funder: address || "<your wallet address>",
+    agent: agentClean,
+    network,
+    state: connectState,
+  });
+  const promptRef = useRef<HTMLTextAreaElement>(null);
+  const [promptCopied, setPromptCopied] = useState(false);
+
+  async function copyAgentPrompt() {
+    promptRef.current?.focus();
+    promptRef.current?.select();
+    if (await copyText(agentPrompt)) {
+      setPromptCopied(true);
+      window.setTimeout(() => setPromptCopied(false), 2500);
+    }
+  }
+
   const [editingName, setEditingName] = useState(false);
   const username = getUsername(address);
   const variant = getAvatarVariant(address);
@@ -176,7 +196,10 @@ export function SettingsView({
                 type="button"
                 className="btn btn--primary btn--small"
                 disabled={!agentValid || linkInfo?.status === "active"}
-                onClick={() => onLinkAgent(agentClean, blocksForDuration(budgetDays * 86400))}
+                onClick={() => {
+                  onLinkAgent(agentClean, blocksForDuration(budgetDays * 86400));
+                  setLinkInfo({ status: "pending" });
+                }}
               >
                 Link agent
               </button>
@@ -194,6 +217,32 @@ export function SettingsView({
         </div>
 
         {agentClean ? <p className="settings__link-status">{linkLine}</p> : null}
+
+        {address ? (
+          <div className="field settings__connect-box">
+            <span className="field__label">
+              {connectState === "linked"
+                ? "Your agent is connected. Send this to verify in a fresh chat"
+                : connectState === "accept"
+                  ? "Send this to your agent so it accepts the link"
+                  : "Send this to your agent to start the connection"}
+            </span>
+            <textarea
+              ref={promptRef}
+              className="create-command"
+              value={agentPrompt}
+              readOnly
+              rows={10}
+              aria-label="Prompt for your agent"
+              spellCheck={false}
+              onFocus={(e) => e.target.select()}
+              onClick={(e) => e.currentTarget.select()}
+            />
+            <button type="button" className="btn btn--primary" onClick={() => void copyAgentPrompt()}>
+              {promptCopied ? "Copied — paste it to your agent" : "Copy prompt for your agent"}
+            </button>
+          </div>
+        ) : null}
 
         <div className="settings__row">
           <div>

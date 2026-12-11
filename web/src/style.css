@@ -2231,3 +2231,5 @@ button.hall__row { width: 100%; text-align: left; cursor: pointer; }
 .settings__link { margin: 0; font-family: var(--mono); font-size: 11px; color: var(--muted); overflow-wrap: anywhere; }
 .settings__connect-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .settings__link-status { margin: -4px 0 6px; font-size: 12px; font-weight: 500; color: var(--muted); }
+.settings__connect-box { padding: 4px 0 20px; }
+.settings__connect-box .btn { margin-top: 10px; }
