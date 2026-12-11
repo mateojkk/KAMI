@@ -93,7 +93,7 @@ body {
   color: var(--ink);
   font-family: var(--sans);
   font-size: 15px;
-  font-weight: 400;
+  font-weight: 500;
   line-height: 1.6;
   letter-spacing: -0.005em;
   -webkit-font-smoothing: antialiased;
@@ -207,10 +207,10 @@ a { color: inherit; }
   background: none;
   padding: 10px 0;
   font-size: 10px;
-  font-weight: 500;
+  font-weight: 600;
   letter-spacing: 0.2em;
   text-transform: uppercase;
-  color: var(--muted);
+  color: var(--ink-2);
   white-space: nowrap;
   transition: color 0.35s ease;
 }
@@ -418,7 +418,7 @@ a { color: inherit; }
 }
 
 .lp-hero__title .sh-line { display: block; }
-.lp-hero__title .sh-line--italic { font-weight: 400; color: var(--muted); }
+.lp-hero__title .sh-line--italic { font-weight: 500; color: var(--muted); }
 .lp-hero__title .sh-mark { position: relative; display: inline-block; }
 .lp-hero__title .sh-mark svg {
   position: absolute;
@@ -440,7 +440,7 @@ a { color: inherit; }
   max-width: 650px;
   margin: clamp(24px, 3vw, 34px) 0 0;
   font-size: clamp(17px, 1.7vw, 24px);
-  font-weight: 300;
+  font-weight: 500;
   line-height: 1.5;
   color: var(--ink-2);
   animation: rise 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.2s both;
@@ -755,7 +755,7 @@ a { color: inherit; }
   letter-spacing: -0.03em;
 }
 .lp-philosophy h2 em { font-style: normal; color: var(--soft); }
-.lp-philosophy p { margin: 22px 0 0; max-width: 46ch; font-size: 15px; line-height: 1.75; color: var(--ink-2); font-weight: 300; }
+.lp-philosophy p { margin: 22px 0 0; max-width: 46ch; font-size: 15px; line-height: 1.75; color: var(--ink-2); font-weight: 500; }
 
 .lp-phil-card {
   background: var(--ink);
@@ -769,7 +769,7 @@ a { color: inherit; }
 .lp-phil-card blockquote {
   margin: 76px 0 0;
   font-family: var(--sans);
-  font-weight: 400;
+  font-weight: 500;
   font-size: clamp(17px, 1.7vw, 21px);
   line-height: 1.45;
   letter-spacing: -0.015em;
@@ -819,7 +819,7 @@ a { color: inherit; }
   content: "+";
   font-family: var(--sans);
   font-size: 20px;
-  font-weight: 300;
+  font-weight: 500;
   color: var(--muted);
   flex: none;
 }
@@ -1547,7 +1547,7 @@ input[type="range"] { width: 100%; accent-color: var(--sage-deep); }
   letter-spacing: -0.032em;
 }
 .login__title em { font-style: normal; color: var(--money); }
-.login__lead { margin: 22px 0 30px; max-width: 46ch; font-size: 15px; font-weight: 400; line-height: 1.7; color: var(--ink-2); }
+.login__lead { margin: 22px 0 30px; max-width: 46ch; font-size: 15px; font-weight: 500; line-height: 1.7; color: var(--ink-2); }
 .login__cta { width: 100%; justify-content: center; }
 .login__error {
   width: 100%;
@@ -1651,4 +1651,21 @@ input[type="range"] { width: 100%; accent-color: var(--sage-deep); }
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* ---------- control labels ----------
+   Body text sits at 500; anything you click or read as navigation goes one
+   step heavier so it holds at 9-11px with wide tracking. */
+
+.btn,
+.nav button,
+.appbar__nav button,
+.board-filters button,
+.chip,
+.wallet,
+.account summary,
+.status-chip,
+.link-button,
+.lp-gallery__nav button {
+  font-weight: 600;
 }
