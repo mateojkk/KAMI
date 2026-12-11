@@ -40,7 +40,7 @@ export function SettingsView({
   const [tick, setTick] = useState(0);
   const [agentAddr, setAgentAddr] = useState("");
   const [budgetAmount, setBudgetAmount] = useState("10");
-  const [budgetDays, setBudgetDays] = useState(90);
+  const [budgetDays, setBudgetDays] = useState(30);
   const [budgets, setBudgets] = useState<AgentBudget[]>([]);
   const [linkInfo, setLinkInfo] = useState<{ status: string; expiresAt?: number } | null>(null);
 
@@ -80,6 +80,9 @@ export function SettingsView({
   }, [address, network, agentClean, agentValid]);
 
   const budgetUgnot = gnotToUgnot(budgetAmount);
+  // The realm rejects expiries past MaxBlocks (1,000,000 blocks ≈ 46 days
+  // at ~4s/block) — chips stay under it and the clamp guarantees it.
+  const expiryBlocks = Math.min(blocksForDuration(budgetDays * 86400), 1_000_000);
   const linkLine = !agentClean
     ? ""
     : !agentValid
@@ -197,7 +200,7 @@ export function SettingsView({
                 className="btn btn--primary btn--small"
                 disabled={!agentValid || linkInfo?.status === "active"}
                 onClick={() => {
-                  onLinkAgent(agentClean, blocksForDuration(budgetDays * 86400));
+                  onLinkAgent(agentClean, expiryBlocks);
                   setLinkInfo({ status: "pending" });
                 }}
               >
@@ -260,7 +263,7 @@ export function SettingsView({
               />
               <span className="detail__unit">GNOT</span>
               <span className="chip-row">
-                {[30, 90, 365].map((days) => (
+                {[7, 30, 45].map((days) => (
                   <button
                     key={days}
                     type="button"
@@ -276,7 +279,7 @@ export function SettingsView({
                 className="btn btn--primary btn--small"
                 disabled={!agentValid || budgetUgnot === null}
                 onClick={() => {
-                  if (budgetUgnot !== null) onApproveAgent(agentClean, budgetUgnot, blocksForDuration(budgetDays * 86400));
+                  if (budgetUgnot !== null) onApproveAgent(agentClean, budgetUgnot, expiryBlocks);
                 }}
               >
                 Approve budget
