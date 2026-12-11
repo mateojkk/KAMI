@@ -9,8 +9,6 @@ interface SidebarProps {
   role: Role;
   address: string;
   onNavigate: (view: View) => void;
-  onSignOut: () => void;
-  onExit: () => void;
   unreadCount: number;
   onOpenProfile: (address: string) => void;
 }
@@ -29,8 +27,6 @@ export function Sidebar({
   role,
   address,
   onNavigate,
-  onSignOut,
-  onExit,
   unreadCount,
   onOpenProfile,
 }: SidebarProps) {
@@ -65,7 +61,7 @@ export function Sidebar({
             key={item.id}
             type="button"
             className={view === item.id ? "is-active" : ""}
-            onClick={() => onNavigate(item.id)}
+            onClick={() => (item.id === "profile" ? address && onOpenProfile(address) : onNavigate(item.id))}
             aria-current={view === item.id ? "page" : undefined}
           >
             <span className="sidebar__initial" aria-hidden="true">{item.label.charAt(0)}</span>
@@ -96,31 +92,6 @@ export function Sidebar({
             <span className="account__dot account__dot--guest" aria-hidden="true" />
           )}
           <span className="account__who">{who}</span>
-          <details className="account">
-          <summary aria-label="Account menu">
-            <svg viewBox="0 0 12 12" width="9" height="9" aria-hidden="true">
-              <path d="M2 4.5 6 8.5l4-4" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
-            </svg>
-          </summary>
-          <div className="account__menu">
-            <div className="account__panel">
-              <span className="account__label">{role === "member" ? "Signed in with" : "Session"}</span>
-              <span className="account__value">{role === "member" ? displayName(address, 10, 6) : "Read-only observer"}</span>
-              {role === "member" ? <span className="account__hint">{address}</span> : null}
-            </div>
-            {role === "member" ? (
-              <button type="button" className="account__item" onClick={() => onOpenProfile(address)}>
-                View profile
-              </button>
-            ) : null}
-            <button type="button" className="account__item" onClick={onExit}>
-              Back to site
-            </button>
-            <button type="button" className="account__item account__item--danger" onClick={onSignOut}>
-              Sign out
-            </button>
-          </div>
-        </details>
         </div>
       </div>
     </aside>

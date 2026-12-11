@@ -311,8 +311,6 @@ function Shell() {
           role={auth.role}
           address={auth.address}
           onNavigate={navigate}
-          onSignOut={handleSignOut}
-          onExit={() => navigate("landing")}
           unreadCount={unreadCount}
           onOpenProfile={openProfile}
         />
