@@ -2157,3 +2157,7 @@ button.hall__row { width: 100%; text-align: left; cursor: pointer; }
 /* Collapsed rail: brand and account share the icons' center column. */
 .sidebar.is-collapsed .sidebar__brand { width: 100%; justify-content: center; text-align: center; }
 .sidebar.is-collapsed .account-wrap { justify-content: center; }
+
+/* No outline rings on focus — soft background shift only. */
+.app--console :focus-visible { outline: none; }
+.sidebar__nav button:focus { outline: none; }
