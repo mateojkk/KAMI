@@ -18,7 +18,6 @@ interface AppBarProps {
 
 const APP_NAV: Array<{ id: View; label: string }> = [
   { id: "board", label: "Board" },
-  { id: "agent", label: "Autonomy" },
   { id: "workers", label: "Agents" },
 ];
 

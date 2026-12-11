@@ -322,8 +322,8 @@ export function LandingView({ jobs, stats, height, wallet, status, onNavigate, o
           <button type="button" className="btn btn--primary" onClick={() => onNavigate("create")}>
             Fund a job
           </button>
-          <button type="button" className="btn btn--outline" onClick={() => onNavigate("agent")}>
-            Read the brief
+          <button type="button" className="btn btn--outline" onClick={() => onNavigate("board")}>
+            Read the board
           </button>
         </div>
       </section>

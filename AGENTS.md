@@ -6,7 +6,7 @@ review-deadline auto-release, refunded on submit-deadline expiry, and split by a
 arbiter on dispute. Deadlines are block heights. It ships as two parts:
 
 - `gno/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/payhold/v3`: stateful realm with escrow lifecycle, JSON queries, native gnoweb board, tests.
-- `web`: React + TypeScript app. Public site at `/`, authenticated console under `/app` (Board, New job, Autonomy, Agents), Adena sessions, light/dark themes.
+- `web`: React + TypeScript app. Public site at `/`, authenticated console under `/app` (Board, Agents), Adena sessions, light/dark themes.
 
 Deployer namespace is the address above (Onyx rejects `lowki`). Changing it touches
 the `gnomod.toml`, render links, test package address, `scripts/deploy-payhold.sh`,
@@ -74,7 +74,7 @@ Bump the version segment for any realm code change that has to go on-chain.
   refuses named workers without an active link. There is no token, no
   browser-stored credential, and no shared secret. `chainNetwork()` in that
   file resolves a preset with an empty RPC to Onyx so generated commands
-  always name a real chain. Both the job page and the Autonomy tab render from it, so a rule
+  always name a real chain. Both the job page brief and the Board agent strip render from it, so a rule
   change lands in one place. Code blocks are the one mono exception to the
   Helvetica-only rule in `RULES.md`.
 - `queryEval` reads `result.response.ResponseBase.Data` (legacy `Value` fallback kept).

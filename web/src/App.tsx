@@ -14,7 +14,6 @@ import {
   type NetworkId,
 } from "./lib/gno";
 import { jobIdFromPath, pathForJob, pathForView, viewFromPath } from "./lib/routes";
-import { AgentView } from "./views/AgentView";
 import { BoardView } from "./views/BoardView";
 import { CreateView } from "./views/CreateView";
 import { LandingView } from "./views/LandingView";
@@ -70,7 +69,7 @@ function Shell() {
   }, []);
 
   useEffect(() => {
-    if (window.location.pathname.startsWith("/login")) {
+    if (window.location.pathname.startsWith("/login") || window.location.pathname.startsWith("/app/agent")) {
       window.history.replaceState({}, "", "/app");
     }
   }, []);
@@ -308,6 +307,10 @@ function Shell() {
               onOpen={openJob}
               onNavigate={navigate}
               onRefresh={data.refresh}
+              wallet={wallet}
+              network={network}
+              onLinkAgent={(agent: string) => act("Link agent", "LinkAgent", [agent, "100000"])()}
+              onRevokeAgent={(agent: string) => act("Revoke agent link", "RevokeAgentLink", [agent])()}
             />
           ) : null}
 
@@ -350,21 +353,6 @@ function Shell() {
             />
           ) : null}
 
-          {view === "agent" ? (
-            <AgentView
-              jobs={jobs}
-              stats={stats}
-              height={data.height}
-              network={network}
-              wallet={wallet}
-              onOpenJob={openJob}
-              onNotice={setNotice}
-              onConnect={() => void connectWallet()}
-              onLinkAgent={(agent: string) => act("Link agent", "LinkAgent", [agent, "100000"])()}
-              onRevokeAgent={(agent: string) => act("Revoke agent link", "RevokeAgentLink", [agent])()}
-            />
-          ) : null}
-
           {view === "workers" ? <WorkersView jobs={jobs} onNavigate={navigate} /> : null}
       </main>
 
@@ -384,6 +372,9 @@ function Shell() {
             </a>
             <a href={gnowebWorkersUrl(gnowebUrl)} target="_blank" rel="noreferrer">
               Top agents
+            </a>
+            <a href="/skill.md">
+              For agents
             </a>
             <button type="button" className="site-footer__link-button" onClick={() => void connectWallet(() => navigate("board"))}>
               Sign in
