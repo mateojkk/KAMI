@@ -19,7 +19,7 @@ export const NETWORK_PRESETS: NetworkPreset[] = [
     id: "onyx",
     label: "Onyx testnet",
     shortLabel: "Onyx",
-    rpcUrl: "https://rpc.onyx.testnets.gno.land:443",
+    rpcUrl: "https://gno.rpc.testnet.cumulo.me",
     gnowebUrl: "https://onyx.testnets.gno.land",
     chainId: "onyx-1",
     hint: "Live Gno.land testnet",
@@ -136,31 +136,41 @@ function parseGnoStringResult(raw: string): string {
 // coin flip, so reads retry through to the healthy backend: 502s fail in
 // under a second, making extra attempts cheap when they matter most.
 async function rpcPost(rpcUrl: string, body: unknown, attempts = 5, timeoutMs = 5_000): Promise<Response> {
+  // The official Onyx RPC sits behind an ALB whose targets flap between fast
+  // 502s and full hangs, so the default preset now points at Cumulo's public
+  // onyx-1 node (measured: same chain, ~1s qeval). The official endpoint
+  // stays as an automatic fallback if the primary ever dies.
+  const endpoints =
+    rpcUrl.includes("cumulo") && !rpcUrl.includes("onyx")
+      ? [rpcUrl, "https://rpc.onyx.testnets.gno.land:443"]
+      : [rpcUrl];
   let lastError: unknown = new Error("RPC unreachable");
-  let hangs = 0;
-  for (let attempt = 0; attempt < attempts; attempt += 1) {
-    // A hung backend eats the full deadline per attempt. Two hangs in a row
-    // means both targets are wedged; stop early and let the caller's own
-    // retry loop (with backoff) try again later. Fast 502s stay cheap, so
-    // they still get every attempt.
-    if (hangs >= 2) break;
-    if (attempt > 0) await new Promise((resolve) => setTimeout(resolve, 400 * attempt));
-    const controller = new AbortController();
-    const timer = window.setTimeout(() => controller.abort(), timeoutMs);
-    try {
-      const response = await fetch(rpcUrl, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(body),
-        signal: controller.signal,
-      });
-      if (!response.ok) throw new Error(`RPC HTTP ${response.status}`);
-      return response;
-    } catch (cause) {
-      lastError = cause;
-      if (cause instanceof DOMException && cause.name === "AbortError") hangs += 1;
-    } finally {
-      window.clearTimeout(timer);
+  for (const endpoint of endpoints) {
+    const tries = endpoint === rpcUrl ? attempts : 2;
+    let hangs = 0;
+    for (let attempt = 0; attempt < tries; attempt += 1) {
+      // A hung backend eats the full deadline per attempt. Two hangs in a row
+      // means that endpoint is wedged; move on instead of burning minutes.
+      // Fast 502s stay cheap, so they still get every attempt.
+      if (hangs >= 2) break;
+      if (attempt > 0) await new Promise((resolve) => setTimeout(resolve, 400 * attempt));
+      const controller = new AbortController();
+      const timer = window.setTimeout(() => controller.abort(), timeoutMs);
+      try {
+        const response = await fetch(endpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body),
+          signal: controller.signal,
+        });
+        if (!response.ok) throw new Error(`RPC HTTP ${response.status}`);
+        return response;
+      } catch (cause) {
+        lastError = cause;
+        if (cause instanceof DOMException && cause.name === "AbortError") hangs += 1;
+      } finally {
+        window.clearTimeout(timer);
+      }
     }
   }
   throw lastError instanceof Error ? lastError : new Error("RPC unreachable");
