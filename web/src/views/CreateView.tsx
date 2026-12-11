@@ -21,11 +21,13 @@ interface CreateViewProps {
   onConnect: () => void;
 }
 
+// The realm enforces deadlines in block heights (deterministic, ungameable);
+// durations are estimates at ~4s/block (measured 3.4-5.3s on Onyx).
 const SUBMIT_PRESETS = [
-  { label: "1,000 blocks", value: 1000 },
-  { label: "10,000 blocks", value: 10000 },
-  { label: "50,000 blocks", value: 50000 },
-  { label: "200,000 blocks", value: 200000 },
+  { label: "1,000 blocks · ~1 hr", value: 1000 },
+  { label: "10,000 blocks · ~11 hrs", value: 10000 },
+  { label: "50,000 blocks · ~2 days", value: 50000 },
+  { label: "200,000 blocks · ~9 days", value: 200000 },
 ] as const;
 
 export function CreateView({ wallet, busy, network, onCreate, onNavigate, onNotice, onConnect }: CreateViewProps) {
