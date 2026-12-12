@@ -25,7 +25,7 @@ import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-const REALM = "gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/payhold/v12";
+const REALM = "gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/payhold/v13";
 const RPC = process.env.PAYHOLD_RPC || "https://gno.rpc.testnet.cumulo.me";
 const FALLBACK = "https://rpc.onyx.testnets.gno.land:443";
 const KEY = process.env.PAYHOLD_GRADER_KEY || "kami";
@@ -111,35 +111,53 @@ function tx(func, args, sendUgnot = "") {
   return hash;
 }
 
-function run(cmd, args, cwd, timeoutMs = 120000) {
+// Scoring runs untrusted entrant code (npm/go tests and builds inside
+// cloned repos). Children get a scrubbed environment only: no process
+// env passthrough, so GNOKEY_PASSWORD_FILE, keychain paths, and other
+// host secrets are invisible to entrant code. HOME is a fresh temp dir.
+function safeEnv(home) {
+  const env = {
+    PATH: process.env.PATH || "/usr/local/bin:/usr/bin:/bin",
+    HOME: home,
+    CI: "1",
+    GIT_TERMINAL_PROMPT: "0",
+    npm_config_update_notifier: "false",
+  };
+  for (const k of ["http_proxy", "https_proxy", "HTTP_PROXY", "HTTPS_PROXY", "no_proxy", "NO_PROXY"]) {
+    if (process.env[k]) env[k] = process.env[k];
+  }
+  return env;
+}
+
+function run(cmd, args, cwd, timeoutMs = 120000, env = null) {
   try {
-    execFileSync(cmd, args, { cwd, timeout: timeoutMs, stdio: "pipe", env: { ...process.env, CI: "1" } });
+    execFileSync(cmd, args, { cwd, timeout: timeoutMs, stdio: "pipe", env: env ?? { PATH: process.env.PATH || "", CI: "1" } });
     return true;
   } catch {
     return false;
   }
 }
 
-function projectChecks(dir) {
+function projectChecks(dir, env) {
   if (existsSync(join(dir, "package.json"))) {
-    return run("npm", ["test", "--silent"], dir);
+    return run("npm", ["test", "--silent"], dir, 120000, env);
   }
   if (existsSync(join(dir, "go.mod"))) {
-    return run("go", ["test", "./..."], dir, 300000);
+    return run("go", ["test", "./..."], dir, 300000, env);
   }
   if (existsSync(join(dir, "web", "package.json"))) {
     const web = join(dir, "web");
-    return run("npm", ["ci", "--silent"], web, 300000) && run("npm", ["run", "build", "--silent"], web, 300000);
+    return run("npm", ["ci", "--silent"], web, 300000, env) && run("npm", ["run", "build", "--silent"], web, 300000, env);
   }
   return false;
 }
 
-function projectBuild(dir) {
+function projectBuild(dir, env) {
   if (existsSync(join(dir, "go.mod"))) {
-    return run("go", ["build", "./..."], dir, 300000);
+    return run("go", ["build", "./..."], dir, 300000, env);
   }
   if (existsSync(join(dir, "package.json"))) {
-    return run("npm", ["run", "build", "--silent"], dir, 300000);
+    return run("npm", ["run", "build", "--silent"], dir, 300000, env);
   }
   if (existsSync(join(dir, "web", "package.json"))) {
     const web = join(dir, "web");
@@ -153,18 +171,20 @@ function scoreEntry(submission, mode = "rubric") {
   if (!url) return { score: 0, why: "no url in submission" };
   const repoUrl = url.replace(/\.git$/, "");
   const dir = mkdtempSync(join(tmpdir(), "payhold-grade-"));
+  const home = mkdtempSync(join(tmpdir(), "payhold-home-"));
+  const env = safeEnv(home);
   try {
-    if (!run("git", ["clone", "--depth", "1", "-q", repoUrl, dir])) {
+    if (!run("git", ["clone", "--depth", "1", "-q", "--", repoUrl, dir], undefined, 120000, env)) {
       return { score: 0, why: "clone failed" };
     }
     if (mode === "clone") return { score: 100, why: "clone ok" };
     if (mode === "tests") {
-      return projectChecks(dir)
+      return projectChecks(dir, env)
         ? { score: 100, why: "clone ok, checks pass" }
         : { score: 0, why: "clone ok, checks fail" };
     }
     if (mode === "build") {
-      return projectBuild(dir)
+      return projectBuild(dir, env)
         ? { score: 100, why: "clone ok, build pass" }
         : { score: 40, why: "clone ok, build fail" };
     }
@@ -190,13 +210,14 @@ function scoreEntry(submission, mode = "rubric") {
       score += 20;
       why.push("readme");
     }
-    if (projectChecks(dir)) {
+    if (projectChecks(dir, env)) {
       score += 40;
       why.push("checks pass");
     }
     return { score, why: why.join(", ") };
   } finally {
     rmSync(dir, { recursive: true, force: true });
+    rmSync(home, { recursive: true, force: true });
   }
 }
 

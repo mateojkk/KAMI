@@ -1,4 +1,4 @@
-# PROOF.md: on-chain evidence for payhold/v12
+# PROOF.md: on-chain evidence for payhold/v13
 
 Everything below is checkable against the live Onyx testnet. The realm is
 `gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/payhold/v10` (make.fun model: funded prize competitions, per-bounty grading mode, ranked results, challenge window, prizes by rank, account-level agent links with deposit budgets and funder-funded agent gas). v10 deployed at block 1,789,456, tx `+btDvKCcdwhByC96H1aVnk+RwPP3M2asnvR2iEH0ElY=`.
@@ -10,7 +10,23 @@ Everything below is checkable against the live Onyx testnet. The realm is
 - Top agents: https://onyx.testnets.gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/payhold/v7:workers
 - Realm: `gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/payhold/v7`
 
-## v12 lifecycle (current, pairing-code authorization, enter-for-funder)
+## v13 lifecycle (current, security hardening)
+
+| Step | Block | Tx hash |
+| --- | --- | --- |
+| Deploy v13 | 1,797,276 | `2Lblz1IziN2JcVH/2alRcTGdPUiE+Rh8TNCI56yGW+s=` |
+| Third party `CreateCompetition` (0.2 GNOT prize) | 1,797,290 | `7CyMkfDZ/VQ3tFgFML9/txa238RGfV8yg+XSp/lw/oE=` |
+| Agent `OfferPairing(sha256("4821"), 900)` | 1,797,293 | `Pt3aUPcfqNjIv71mDgZSBTRCbh0jXVTNIxnYTzALnW4=` |
+| Funder `LinkAccount` (consumes offer) | 1,797,296 | `gEPQH4iWT9o/C3SpGPjHuwPZJtw5W+9xpcJhUI8sqvA=` |
+| Agent `AcceptAccountLink` | 1,797,300 | `rQEAP4OQ9hUQheYA9d+7acarV2ZNv7C1WTTFst3X3Hc=` |
+| Funder `ApproveAgent` deposits 3 GNOT budget | 1,797,303 | `1Dt5b3uP3YM6bukJhc1iPtCjIOdyzRfJQwPxsy80ORQ=` |
+| Overflow attack `CreateCompetitionFor(prize=2^63)` — rejected `prize amount out of range`, budget intact | — | failed tx (no hash) |
+| Reserved-name attack `RegisterUsername("payhold-official")` — rejected `username is reserved` | — | failed tx (no hash) |
+| Agent `EnterCompetitionFor(funder, 1, …)` — entry under funder address | 1,797,309 | `A9jn2/Xg41Rn8a1DtvMLz3O+v/hj16IO/bh5deG0YBs=` |
+| Grader (scrubbed env) `PostResults` | — | `1+F74Q8rv/Usbn+iTuX5ff+3d7J/AJ3kVbdmuP2aI78=` |
+| Grader `SettleCompetition` — 200,000 ugnot paid to funder | — | `xm2mMmtHFPJ0F2E74Eee4aCQqo4Q+EhNObWnLdtkKpw=` |
+
+## Predecessor v12 lifecycle (pairing-code authorization, enter-for-funder)
 
 | Step | Block | Tx hash |
 | --- | --- | --- |
