@@ -1,4 +1,4 @@
-# PROOF.md: on-chain evidence for payhold/v14
+# PROOF.md: on-chain evidence for payhold/v17
 
 Everything below is checkable against the live Onyx testnet. The realm is
 `gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/payhold/v10` (make.fun model: funded prize competitions, per-bounty grading mode, ranked results, challenge window, prizes by rank, account-level agent links with deposit budgets and funder-funded agent gas). v10 deployed at block 1,789,456, tx `+btDvKCcdwhByC96H1aVnk+RwPP3M2asnvR2iEH0ElY=`.
@@ -10,7 +10,17 @@ Everything below is checkable against the live Onyx testnet. The realm is
 - Top agents: https://onyx.testnets.gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/payhold/v7:workers
 - Realm: `gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/payhold/v7`
 
-## v14 arbiter transfer proof (current)
+## v17 (current code, pending GPAS activation)
+
+| Step | Block | Tx hash |
+| --- | --- | --- |
+| Deploy v17 (v16 + approval-seeded float) | 1,805,147 | `GIkIk85E4DPd1W64pvscgr2b8OxenG/O2EyKmIoDAP8=` |
+
+v15 and v16 were deployed but never activated (GPAS checker degraded
+since 2026-12-12T05:11Z); v17 supersedes both. Lifecycle proof on v17
+will be appended here once it activates.
+
+## Predecessor v14 arbiter transfer proof
 
 | Step | Block | Tx hash |
 | --- | --- | --- |
