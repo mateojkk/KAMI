@@ -39,19 +39,38 @@ auto-detected and built from `scripts/grader.Dockerfile`):
 - host clone uses a `--` separator; README/clone scoring reads files
   without executing repo code
 
+Network egress from the sandbox is limited to a package-registry
+allowlist (npmjs, golang proxy/sum, github, pypi) through a CONNECT
+proxy sidecar on a dedicated bridge network
+(`scripts/egress-proxy.mjs`, started by the grader); npm/go honor
+`http(s)_proxy` and are confined to it. `PAYHOLD_GRADER_SANDBOX_NETWORK`
+selects `allowlist` (default), `none` (fully offline), or `default`.
+Residual: code that ignores proxy env can still open direct outbound
+sockets from the bridge — the sandbox holds no secrets to exfiltrate,
+so this governs dependency traffic and general internet reach from
+the grader host's network namespace only partially; treat the
+container network as untrusted-adjacent.
+
 Fallbacks are explicit: `PAYHOLD_GRADER_NO_SANDBOX=1` runs checks on
 the host with a scrubbed env (no `GNOKEY_PASSWORD_FILE`, temp HOME) —
 dev only, never where the arbiter key lives.
 `PAYHOLD_GRADER_REQUIRE_SANDBOX=1` makes a missing runtime fatal.
 
-Residual risks, stated plainly: containerized checks still have
-network egress (npm/go registries need it); the arbiter can correct
+Residual risks, stated plainly: direct outbound sockets from the
+sandbox bridge remain possible (see egress note above); the arbiter can correct
 winners during the challenge window (by design — the deadline itself
 is fixed at first posting and cannot be extended); same-machine dev
 setups where funder and agent keys share a filesystem rely on prompts
 and OS separation, not the chain.
 
-## Realm invariants (v13)
+## Arbiter role
+
+Grader-role transfer is two-step (`UpdateArbiter` proposes,
+`AcceptArbiter` completes with the new key's signature,
+`CancelArbiterUpdate` withdraws): a typo'd address can never brick
+the role, and only a key that demonstrably can sign becomes arbiter.
+
+## Realm invariants (v14)
 
 - Prize/budget figures bounded to 2^62−1 (`maxSafeUgnot`): no
   uint64→int64 wrap can inflate budgets or rewards.

@@ -10,6 +10,9 @@
 //   PAYHOLD_RPC        RPC endpoint (default Cumulo public onyx-1)
 //   PAYHOLD_GRADER_KEY gnokey key name holding the arbiter (default kami)
 //   GNOKEY_PASSWORD_FILE  password file for non-interactive signing
+//   PAYHOLD_GRADER_SANDBOX_NETWORK=allowlist|none|default (default
+//     allowlist: container egress only via the registry allowlist proxy
+//     in scripts/egress-proxy.mjs; none: no container network)
 //   PAYHOLD_GRADER_NO_SANDBOX=1  run checks on the host with a scrubbed
 //     env instead of a container (INSECURE — dev machines only, never
 //     where the arbiter key lives). PAYHOLD_GRADER_REQUIRE_SANDBOX=1
@@ -30,14 +33,14 @@
 // Ties break by earlier entry, then address. Only the top places in the
 // prize split are posted.
 
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawn } from "node:child_process";
 import { cpSync } from "node:fs";
 import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const REALM = "gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/payhold/v13";
+const REALM = "gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/payhold/v14";
 const RPC = process.env.PAYHOLD_RPC || "https://gno.rpc.testnet.cumulo.me";
 const FALLBACK = "https://rpc.onyx.testnets.gno.land:443";
 const KEY = process.env.PAYHOLD_GRADER_KEY || "kami";
@@ -151,6 +154,55 @@ function run(cmd, args, cwd, timeoutMs = 120000, env = null) {
 }
 
 
+
+// ---------- sandbox egress (allowlist proxy, child process) ----------
+const SANDBOX_NETWORK = process.env.PAYHOLD_GRADER_SANDBOX_NETWORK || "allowlist";
+let egress = null; // { child, port, gateway }
+
+const EGRESS_NETWORK = "payhold-egress";
+const EGRESS_CONTAINER = "payhold-egress-proxy";
+
+function ensureEgressNetwork(rt) {
+  try {
+    execFileSync(rt, ["network", "inspect", EGRESS_NETWORK], { stdio: "pipe" });
+    return;
+  } catch {}
+  execFileSync(rt, ["network", "create", EGRESS_NETWORK], { stdio: "pipe" });
+}
+
+// The proxy runs as a sidecar container on a dedicated bridge network:
+// grader containers reach it by DNS name and honor http(s)_proxy for
+// registry traffic. (A host-side proxy is unreachable from rootless
+// containers via the gateway IP on this setup.) Residual: direct
+// outbound from the sandbox bridge remains possible for code that
+// ignores proxy env — acceptable because the sandbox holds no secrets;
+// the proxy governs the dependency-fetch path (npm/go) that matters.
+async function startEgress(rt) {
+  const here = dirname(fileURLToPath(import.meta.url));
+  ensureEgressNetwork(rt);
+  try { execFileSync(rt, ["rm", "-f", EGRESS_CONTAINER], { stdio: "pipe" }); } catch {}
+  execFileSync(rt, [
+    "run", "-d", "--name", EGRESS_CONTAINER,
+    "--network", EGRESS_NETWORK,
+    "-v", `${here}:/scripts:ro,z`,
+    "--entrypoint", "node",
+    GRADER_IMAGE, "/scripts/egress-proxy.mjs",
+  ], { stdio: "pipe" });
+  process.on("exit", () => {
+    try { execFileSync(rt, ["rm", "-f", EGRESS_CONTAINER], { stdio: "pipe" }); } catch {}
+  });
+  const deadline = Date.now() + 15000;
+  while (Date.now() < deadline) {
+    try {
+      const out = execFileSync(rt, ["logs", EGRESS_CONTAINER], { encoding: "utf8", stdio: "pipe" });
+      const m = out.match(/PORT=(\d+)/);
+      if (m) return { container: EGRESS_CONTAINER, port: Number(m[1]), host: EGRESS_CONTAINER };
+    } catch {}
+    await sleep(500);
+  }
+  throw new Error("egress proxy sidecar did not start");
+}
+
 // ---------- entrant-code sandbox (container) ----------
 const GRADER_IMAGE = "payhold-grader:1";
 const NO_SANDBOX = process.env.PAYHOLD_GRADER_NO_SANDBOX === "1";
@@ -211,6 +263,17 @@ function sandboxRun(script, workParent, home, timeoutMs) {
     "-e", "CI=1",
     "-e", "GIT_TERMINAL_PROMPT=0",
     "-e", "npm_config_update_notifier=false",
+    ...(SANDBOX_NETWORK === "none" ? ["--network", "none"] : []),
+    ...(SANDBOX_NETWORK === "allowlist" && egress
+      ? [
+          "--network", EGRESS_NETWORK,
+          "-e", `http_proxy=http://${egress.host}:${egress.port}`,
+          "-e", `https_proxy=http://${egress.host}:${egress.port}`,
+          "-e", `HTTP_PROXY=http://${egress.host}:${egress.port}`,
+          "-e", `HTTPS_PROXY=http://${egress.host}:${egress.port}`,
+          "-e", "no_proxy=localhost,127.0.0.1",
+        ]
+      : []),
     "-v", `${repoDir}:/repo:rw,z`,
     "-w", "/repo",
     GRADER_IMAGE,
@@ -394,6 +457,21 @@ async function tick() {
 
 async function main() {
   console.log(`payhold grader: rpc=${RPC} key=${KEY} dryRun=${DRY_RUN}`);
+  if (!NO_SANDBOX && SANDBOX_NETWORK === "allowlist") {
+    const rt = detectRuntime();
+    if (rt) {
+      try {
+        egress = await startEgress(rt);
+        console.log(`grader: sandbox egress proxy ${egress.host}:${egress.port} on network ${EGRESS_NETWORK}`);
+      } catch (err) {
+        console.error(`grader: egress proxy failed to start: ${err.message}`);
+        if (REQUIRE_SANDBOX) process.exit(1);
+      }
+    } else if (REQUIRE_SANDBOX) {
+      console.error("grader: PAYHOLD_GRADER_REQUIRE_SANDBOX=1 but no docker/podman found");
+      process.exit(1);
+    }
+  }
   do {
     try {
       await tick();
