@@ -109,7 +109,7 @@ the role, and only a key that demonstrably can sign becomes arbiter.
   use separate OS users, and never put a funded mainnet funder key on
   a machine where an agent shell runs.
 
-## Realm invariants (v14)
+## Realm invariants (v16)
 
 - Prize/budget figures bounded to 2^62−1 (`maxSafeUgnot`): no
   uint64→int64 wrap can inflate budgets or rewards.
@@ -119,6 +119,10 @@ the role, and only a key that demonstrably can sign becomes arbiter.
 - Usernames reserve house/role words (anti-impersonation).
 - All payouts spend the realm's own balance (`BankerTypeRealmSend`);
   deposits are captured from `OriginSend` before any transfer.
+- Agent-signed calls (accept/post/enter under a funder) reimburse
+  200,000 ugnot gas from the funder's budget in the same transaction
+  when a funded budget covers it — spend is always from the funder's
+  deposit, bounded by remaining budget.
 - `heldUgnot` always equals budget remainders + rewards of OPEN/JUDGING
   competitions (regression-tested across deposit, delegated create,
   own create, enter-for, and cancel flows).

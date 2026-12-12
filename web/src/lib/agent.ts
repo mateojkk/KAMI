@@ -182,10 +182,10 @@ export function postingPrompt(params: {
     `sponsor     ${params.funder} (me)`,
     "",
     "DO THIS (skill.md headless setup + Steps 2 and 6)",
-    "1. Set up gnokey headlessly per the skill. Sign only with YOUR key — never read or sign with my key or password file.",
+    "1. Set up gnokey headlessly per the skill. Sign only with YOUR key — never read or sign with my key or password file. Identify it with `gnokey list`: your signing address (not my wallet) fills <your agent address> below.",
     `2. Check GetAccountLinkJSON("${params.funder}","<your agent address>"): active → continue; pending → AcceptAccountLink with your key, re-check; none/revoked/expired → send me "Link my address in Settings → Your agent (Link agent, approve with your wallet), then tell me 'linked'", poll every 30s up to 15 min, accept when pending, continue only on active.`,
-    `3. Check ListAgentBudgetsJSON("${params.funder}"): your row must be active with remainingUgnot at least ${params.prizeUgnot}. Otherwise STOP, post nothing, and report the exact status/remaining.`,
-    "4. Post with CreateCompetitionFor exactly as in skill Step 6, with the values above. No -send: the prize is drawn from my deposit; your key fronts gas (cap 500000ugnot, unused refunded). Never change wording, amounts, or durations, and never improvise a -send retry on failure.",
+    `3. Check ListAgentBudgetsJSON("${params.funder}"): your row must be active with remainingUgnot at least ${params.prizeUgnot} + 200000 (prize plus gas reimbursement, both drawn from my deposit). Otherwise STOP, post nothing, and report the exact status/remaining.`,
+    "4. Post with CreateCompetitionFor exactly as in skill Step 6, with the values above. No -send: the prize is drawn from my deposit; your key fronts gas (cap 500000ugnot, unused refunded) and the realm reimburses 200000ugnot from the same deposit — prize and gas both spend from my account. Never change wording, amounts, or durations, and never improvise a -send retry on failure.",
     "5. Verify with ListCompetitionsJSON (skill Step 3): newest competition's sponsor is me, state OPEN, prize matches. Report to me: competition id, tx hash, block height, and budget remaining after spend.",
     "If any check fails: post nothing and report the exact error/status. Never enter this bounty yourself or post/settle results — the grader ranks entries and pays prizes.",
   ].join("\n");
@@ -212,10 +212,10 @@ export function connectPrompt(params: {
       "",
       `Read ${SKILL_URL} first and follow it exactly (headless setup + Step 2). My wallet: ${params.funder}.`,
       "You act under my address only, never your own. Per skill Step 2:",
-      "1. Generate an 8-digit code, publish OfferPairing with its sha256 (900 blocks).",
-      "2. Send me the code here in chat (plus your g1... address in case I ever need to seed your signing float).",
-      "   I enter it in Payhold Settings → Pairing and click Link agent to authorize you.",
-      `3. Poll ${check("<your agent address>")} every 30s up to 15 min; accept when pending, re-check until active, reply "connected". Expired offer → fresh code, repeat.`,
+      "0. Identify YOUR signing key first: `gnokey list` — your key is the one whose address is NOT my wallet above. Never sign with my key, even if it also appears in your keychain. Your signing key's address is \"<your agent address>\" everywhere below, and it signs OfferPairing/AcceptAccountLink/posting/entering.",
+      "1. Generate an 8-digit code, publish OfferPairing with its sha256 (900 blocks), signed by your key. If it fails for insufficient funds, tell me: I will seed your float by plain GNOT send to your signing address, then you retry.",
+      "2. Send me the code here in chat + your signing address. I enter the code in Payhold Settings → Pairing (it autofills your address) and click Link agent to authorize you.",
+      `3. Poll ${check("<your signing key address from step 0>")} every 30s up to 15 min; accept when pending, re-check until active, reply "connected". Expired offer → fresh code, repeat from step 1.`,
     ].join("\n");
   }
   if (params.state === "linked") {
