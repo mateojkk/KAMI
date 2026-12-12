@@ -36,8 +36,11 @@ auto-detected and built from `scripts/grader.Dockerfile`):
 - only a disposable copy of the clone bind-mounted; no host env, HOME,
   keychain, or password files inside (verified: host passfile not
   visible, no `GNO*` env)
-- host clone uses a `--` separator; README/clone scoring reads files
-  without executing repo code
+- host clone uses a `--` separator and an https-only URL guard (no
+  credentials, no loopback/private/link-local hosts — entries are
+  untrusted input); README/clone scoring reads files without
+  executing repo code. The egress proxy only tunnels ports 443
+  (CONNECT) and 80 (plain HTTP) to allowlisted hosts.
 
 Network egress from the sandbox is closed by construction: grader
 containers attach only to an `--internal` bridge network (no route

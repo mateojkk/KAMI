@@ -64,7 +64,7 @@ export function startEgressProxy() {
         res.writeHead(400);
         return res.end();
       }
-      if (!hostAllowed(target.hostname)) {
+      if (!hostAllowed(target.hostname) || Number(target.port || 80) !== 80) {
         res.writeHead(403);
         return res.end("egress denied\n");
       }
@@ -90,7 +90,7 @@ export function startEgressProxy() {
     server.on("connect", (req, socket, head) => {
       const [host, portStr] = String(req.url).split(":");
       const port = Number(portStr || 443);
-      if (!hostAllowed(host)) {
+      if (!hostAllowed(host) || port !== 443) {
         socket.write("HTTP/1.1 403 Forbidden\r\n\r\n");
         socket.destroy();
         return;

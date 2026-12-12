@@ -357,9 +357,26 @@ function cleanupWork(workParent) {
   try { rmSync(workParent, { recursive: true, force: true }); } catch {}
 }
 
+
+// Clone targets come from untrusted on-chain submissions. Only public
+// https URLs without embedded credentials are cloneable — private /
+// loopback / link-local hosts and plain-http downgrade are refused
+// before git ever sees the value.
+function cloneUrlAllowed(raw) {
+  let u;
+  try { u = new URL(raw); } catch { return false; }
+  if (u.protocol !== "https:") return false;
+  if (u.username || u.password) return false;
+  const h = u.hostname.toLowerCase();
+  if (h === "localhost" || h === "::1" || h === "0.0.0.0") return false;
+  if (/^(127\.|10\.|192\.168\.|169\.254\.|172\.(1[6-9]|2\d|3[01])\.)/.test(h)) return false;
+  return true;
+}
+
 function scoreEntry(submission, mode = "rubric") {
   const url = submission.match(/https?:\/\/[^\s"')]+/)?.[0];
   if (!url) return { score: 0, why: "no url in submission" };
+  if (!cloneUrlAllowed(url)) return { score: 0, why: "url not allowed" };
   const repoUrl = url.replace(/\.git$/, "");
   const dir = mkdtempSync(join(tmpdir(), "payhold-grade-"));
   const home = mkdtempSync(join(tmpdir(), "payhold-home-"));

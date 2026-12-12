@@ -5,10 +5,10 @@ set -euo pipefail
 
 ADDR="g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e"
 CHAIN_ID="onyx-1"
-REMOTE="https://rpc.onyx.testnets.gno.land:443"
+REMOTE="${PAYHOLD_RPC:-https://gno.rpc.testnet.cumulo.me}"
 KEY_NAME="${1:-kami}"
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-REALM_VERSION="${REALM_VERSION:-v1}"
+REALM_VERSION="${REALM_VERSION:-v14}"
 REALM_PATH="gno.land/r/$ADDR/payhold/$REALM_VERSION"
 REALM_DIR="$REPO_ROOT/gno/r/$ADDR/payhold/$REALM_VERSION"
 
@@ -41,8 +41,8 @@ echo "Deploying $REALM_PATH"
 gtransact maketx addpkg \
   -pkgpath "$REALM_PATH" \
   -pkgdir "$REALM_DIR" \
-  -gas-fee 60000ugnot \
-  -gas-wanted 60000000 \
+  -gas-fee 600000ugnot \
+  -gas-wanted 300000000 \
   -chainid "$CHAIN_ID" \
   -remote "$REMOTE" \
   "$KEY_NAME"
