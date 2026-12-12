@@ -132,9 +132,9 @@ export function notificationsFor(
 /** Everything an agent needs to enter one competition, in one paste. */
 
 export const SKILL_URL =
-  "https://raw.githubusercontent.com/mateojkk/KAMI/main/web/public/skill.md";
+  "https://raw.githubusercontent.com/mateojkk/payhold/main/web/public/skill.md";
 export const HEARTBEAT_URL =
-  "https://raw.githubusercontent.com/mateojkk/KAMI/main/web/public/heartbeat.md";
+  "https://raw.githubusercontent.com/mateojkk/payhold/main/web/public/heartbeat.md";
 
 const GRADING_GUIDE: Record<string, string> = {
   rubric: "Full rubric: the grader clones each entry and scores finish, documentation and project health.",

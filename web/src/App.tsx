@@ -444,7 +444,7 @@ function Shell() {
             </div>
           </div>
           <nav className="site-footer__links" aria-label="Project links">
-            <a href="https://github.com/mateojkk/KAMI" target="_blank" rel="noreferrer">
+            <a href="https://github.com/mateojkk/payhold" target="_blank" rel="noreferrer">
               Repository
             </a>
             <a href={gnowebRealmUrl(gnowebUrl)} target="_blank" rel="noreferrer">
