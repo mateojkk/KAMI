@@ -74,7 +74,7 @@ export function CompetitionView(props: CompetitionViewProps) {
     !readOnly && comp.state === "JUDGING" && height !== null && height >= comp.challengeUntil;
   const winnerList = comp.winners ? comp.winners.split(",").map((a) => a.trim()) : [];
   const shares = parsePrizeBps(comp.prizeBps);
-  const prompt = entryPrompt(comp, entries, network, height, wallet, window.location.origin);
+  const prompt = entryPrompt(comp, wallet);
   const myEntry = wallet ? entries.find((e) => e.agent === wallet) : undefined;
   const myPlace = wallet ? winnerList.indexOf(wallet) : -1;
   const resultsPosted = winnerList.length > 0;
