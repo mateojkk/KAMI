@@ -10,6 +10,16 @@
 //   PAYHOLD_RPC        RPC endpoint (default Cumulo public onyx-1)
 //   PAYHOLD_GRADER_KEY gnokey key name holding the arbiter (default kami)
 //   GNOKEY_PASSWORD_FILE  password file for non-interactive signing
+//   PAYHOLD_GRADER_NO_SANDBOX=1  run checks on the host with a scrubbed
+//     env instead of a container (INSECURE — dev machines only, never
+//     where the arbiter key lives). PAYHOLD_GRADER_REQUIRE_SANDBOX=1
+//     makes a missing container runtime fatal instead of falling back.
+// Entrant code execution: checks/builds run inside the payhold-grader:1
+// container (podman or docker, auto-detected, built on first use):
+// read-only rootfs, all caps dropped, no-new-privileges, cpu/memory/pid
+// caps, only a copy of the cloned repo bind-mounted, temp HOME. The
+// host clone and README reads stay outside (git checkout executes no
+// repo code).
 //
 // Scoring (100 points, deterministic):
 //   40  entry clones (git clone --depth 1 succeeds)
@@ -21,9 +31,11 @@
 // prize split are posted.
 
 import { execFileSync } from "node:child_process";
+import { cpSync } from "node:fs";
 import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 
 const REALM = "gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/payhold/v13";
 const RPC = process.env.PAYHOLD_RPC || "https://gno.rpc.testnet.cumulo.me";
@@ -138,32 +150,139 @@ function run(cmd, args, cwd, timeoutMs = 120000, env = null) {
   }
 }
 
-function projectChecks(dir, env) {
-  if (existsSync(join(dir, "package.json"))) {
-    return run("npm", ["test", "--silent"], dir, 120000, env);
+
+// ---------- entrant-code sandbox (container) ----------
+const GRADER_IMAGE = "payhold-grader:1";
+const NO_SANDBOX = process.env.PAYHOLD_GRADER_NO_SANDBOX === "1";
+const REQUIRE_SANDBOX = process.env.PAYHOLD_GRADER_REQUIRE_SANDBOX === "1";
+let runtime = null; // "docker" | "podman" | null (undetected)
+let runtimeTried = false;
+
+function detectRuntime() {
+  if (runtimeTried) return runtime;
+  runtimeTried = true;
+  for (const cand of ["docker", "podman"]) {
+    try {
+      execFileSync("which", [cand], { encoding: "utf8", stdio: "pipe" });
+      runtime = cand;
+      break;
+    } catch {}
   }
-  if (existsSync(join(dir, "go.mod"))) {
-    return run("go", ["test", "./..."], dir, 300000, env);
+  return runtime;
+}
+
+function ensureImage() {
+  const rt = detectRuntime();
+  if (!rt) return false;
+  try {
+    execFileSync(rt, ["image", "exists", GRADER_IMAGE], { stdio: "pipe" });
+    return true;
+  } catch {}
+  const here = dirname(fileURLToPath(import.meta.url));
+  console.log(`grader: building sandbox image ${GRADER_IMAGE} (first run only)…`);
+  execFileSync(rt, ["build", "-t", GRADER_IMAGE, "-f", join(here, "grader.Dockerfile"), here], { stdio: "inherit" });
+  return true;
+}
+
+function sandboxReady() {
+  if (NO_SANDBOX) return false;
+  try {
+    return ensureImage();
+  } catch (err) {
+    console.error(`grader: sandbox image build failed: ${err.message}`);
+    return false;
   }
-  if (existsSync(join(dir, "web", "package.json"))) {
-    const web = join(dir, "web");
+}
+
+// Run a shell script against a COPY of the cloned repo inside the
+// container. The bind mount is the only host path visible; the
+// container has no host env, HOME, keychain, or password files.
+function sandboxRun(script, workParent, home, timeoutMs) {
+  const rt = detectRuntime();
+  const repoDir = join(workParent, "repo");
+  const args = [
+    "run", "--rm",
+    "--memory", "2g", "--cpus", "2", "--pids-limit", "256",
+    "--cap-drop", "ALL", "--security-opt", "no-new-privileges",
+    "--read-only",
+    "--tmpfs", "/tmp:rw,noexec,nosuid,size=768m",
+    "--user", "10001:10001",
+    "-e", `HOME=${home}`,
+    "-e", "CI=1",
+    "-e", "GIT_TERMINAL_PROMPT=0",
+    "-e", "npm_config_update_notifier=false",
+    "-v", `${repoDir}:/repo:rw,z`,
+    "-w", "/repo",
+    GRADER_IMAGE,
+    "bash", "-ec", script,
+  ];
+  try {
+    execFileSync(rt, args, { timeout: timeoutMs, stdio: "pipe" });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+const CHECKS_SCRIPT =
+  "if [ -f package.json ]; then npm test --silent; " +
+  "elif [ -f go.mod ]; then go test ./...; " +
+  "elif [ -f web/package.json ]; then cd web && npm ci --silent && npm run build --silent; " +
+  "else exit 1; fi";
+const BUILD_SCRIPT =
+  "if [ -f go.mod ]; then go build ./...; " +
+  "elif [ -f package.json ]; then npm run build --silent; " +
+  "elif [ -f web/package.json ]; then cd web && npm ci --silent && npm run build --silent; " +
+  "else exit 1; fi";
+
+function projectChecks(workParent, env) {
+  if (sandboxReady()) return sandboxRun(CHECKS_SCRIPT, workParent, "/tmp/home", 900000);
+  if (REQUIRE_SANDBOX) throw new Error("container runtime required but unavailable (PAYHOLD_GRADER_REQUIRE_SANDBOX=1)");
+  console.log("grader: WARNING running entrant checks on host (scrubbed env) — sandbox unavailable");
+  const root = join(workParent, "repo");
+  if (existsSync(join(root, "package.json"))) {
+    return run("npm", ["test", "--silent"], root, 120000, env);
+  }
+  if (existsSync(join(root, "go.mod"))) {
+    return run("go", ["test", "./..."], root, 300000, env);
+  }
+  if (existsSync(join(root, "web", "package.json"))) {
+    const web = join(root, "web");
     return run("npm", ["ci", "--silent"], web, 300000, env) && run("npm", ["run", "build", "--silent"], web, 300000, env);
   }
   return false;
 }
 
-function projectBuild(dir, env) {
-  if (existsSync(join(dir, "go.mod"))) {
-    return run("go", ["build", "./..."], dir, 300000, env);
+function projectBuild(workParent, env) {
+  if (sandboxReady()) return sandboxRun(BUILD_SCRIPT, workParent, "/tmp/home", 900000);
+  if (REQUIRE_SANDBOX) throw new Error("container runtime required but unavailable (PAYHOLD_GRADER_REQUIRE_SANDBOX=1)");
+  console.log("grader: WARNING running entrant build on host (scrubbed env) — sandbox unavailable");
+  const root = join(workParent, "repo");
+  if (existsSync(join(root, "go.mod"))) {
+    return run("go", ["build", "./..."], root, 300000, env);
   }
-  if (existsSync(join(dir, "package.json"))) {
-    return run("npm", ["run", "build", "--silent"], dir, 300000, env);
+  if (existsSync(join(root, "package.json"))) {
+    return run("npm", ["run", "build", "--silent"], root, 300000, env);
   }
-  if (existsSync(join(dir, "web", "package.json"))) {
-    const web = join(dir, "web");
-    return run("npm", ["ci", "--silent"], web, 300000) && run("npm", ["run", "build", "--silent"], web, 300000);
+  if (existsSync(join(root, "web", "package.json"))) {
+    const web = join(root, "web");
+    return run("npm", ["ci", "--silent"], web, 300000, env) && run("npm", ["run", "build", "--silent"], web, 300000, env);
   }
   return false;
+}
+
+
+// Delete the sandbox work copy from inside the container (files it
+// wrote are uid-owned there and host rmSync cannot unlink them), then
+// fall back to host rm for anything left.
+function cleanupWork(workParent) {
+  const rt = detectRuntime();
+  if (rt) {
+    try {
+      execFileSync(rt, ["run", "--rm", "--user", "10001:10001", "-v", `${workParent}:/work:rw,z`, GRADER_IMAGE, "bash", "-ec", "rm -rf /work/repo"], { timeout: 120000, stdio: "pipe" });
+    } catch {}
+  }
+  try { rmSync(workParent, { recursive: true, force: true }); } catch {}
 }
 
 function scoreEntry(submission, mode = "rubric") {
@@ -172,19 +291,27 @@ function scoreEntry(submission, mode = "rubric") {
   const repoUrl = url.replace(/\.git$/, "");
   const dir = mkdtempSync(join(tmpdir(), "payhold-grade-"));
   const home = mkdtempSync(join(tmpdir(), "payhold-home-"));
+  const workParent = mkdtempSync(join(tmpdir(), "payhold-work-"));
   const env = safeEnv(home);
   try {
     if (!run("git", ["clone", "--depth", "1", "-q", "--", repoUrl, dir], undefined, 120000, env)) {
       return { score: 0, why: "clone failed" };
     }
+    // Sandbox executes against a copy; host clone dir is only read for
+    // README scoring. Copying also drops any symlinks' targets tricks
+    // relative to the original checkout path.
+    cpSync(dir, join(workParent, "repo"), { recursive: true });
+    // Container runs as uid 10001; the disposable copy is host-owned, so
+    // open it up for the container stdio (it is deleted after scoring).
+    try { execFileSync("chmod", ["-R", "a+rwX", join(workParent, "repo")]); } catch {}
     if (mode === "clone") return { score: 100, why: "clone ok" };
     if (mode === "tests") {
-      return projectChecks(dir, env)
+      return projectChecks(workParent, env)
         ? { score: 100, why: "clone ok, checks pass" }
         : { score: 0, why: "clone ok, checks fail" };
     }
     if (mode === "build") {
-      return projectBuild(dir, env)
+      return projectBuild(workParent, env)
         ? { score: 100, why: "clone ok, build pass" }
         : { score: 40, why: "clone ok, build fail" };
     }
@@ -210,7 +337,7 @@ function scoreEntry(submission, mode = "rubric") {
       score += 20;
       why.push("readme");
     }
-    if (projectChecks(dir, env)) {
+    if (projectChecks(workParent, env)) {
       score += 40;
       why.push("checks pass");
     }
@@ -218,6 +345,7 @@ function scoreEntry(submission, mode = "rubric") {
   } finally {
     rmSync(dir, { recursive: true, force: true });
     rmSync(home, { recursive: true, force: true });
+    cleanupWork(workParent);
   }
 }
 
