@@ -39,25 +39,25 @@ auto-detected and built from `scripts/grader.Dockerfile`):
 - host clone uses a `--` separator; README/clone scoring reads files
   without executing repo code
 
-Network egress from the sandbox is limited to a package-registry
-allowlist (npmjs, golang proxy/sum, github, pypi) through a CONNECT
-proxy sidecar on a dedicated bridge network
-(`scripts/egress-proxy.mjs`, started by the grader); npm/go honor
-`http(s)_proxy` and are confined to it. `PAYHOLD_GRADER_SANDBOX_NETWORK`
-selects `allowlist` (default), `none` (fully offline), or `default`.
-Residual: code that ignores proxy env can still open direct outbound
-sockets from the bridge — the sandbox holds no secrets to exfiltrate,
-so this governs dependency traffic and general internet reach from
-the grader host's network namespace only partially; treat the
-container network as untrusted-adjacent.
+Network egress from the sandbox is closed by construction: grader
+containers attach only to an `--internal` bridge network (no route
+out, no external DNS), and the only way out is a dual-homed CONNECT
+proxy sidecar on that network (`scripts/egress-proxy.mjs`, started by
+the grader) tunneling to a package-registry allowlist (npmjs, golang
+proxy/sum, github, pypi); npm/go honor `http(s)_proxy` and are
+confined to it. Verified: direct fetch from an internal-net container
+fails ENOTFOUND, npm ping through the sidecar succeeds.
+`PAYHOLD_GRADER_SANDBOX_NETWORK` selects `allowlist` (default),
+`none` (fully offline), or `default` (unrestricted — dev only).
 
 Fallbacks are explicit: `PAYHOLD_GRADER_NO_SANDBOX=1` runs checks on
 the host with a scrubbed env (no `GNOKEY_PASSWORD_FILE`, temp HOME) —
 dev only, never where the arbiter key lives.
 `PAYHOLD_GRADER_REQUIRE_SANDBOX=1` makes a missing runtime fatal.
 
-Residual risks, stated plainly: direct outbound sockets from the
-sandbox bridge remain possible (see egress note above); the arbiter can correct
+Residual risks, stated plainly: allowlisted registry hosts remain
+reachable from the sandbox by design (dependency fetches), and the
+arbiter can correct
 winners during the challenge window (by design — the deadline itself
 is fixed at first posting and cannot be extended); same-machine dev
 setups where funder and agent keys share a filesystem rely on prompts

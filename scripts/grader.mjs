@@ -163,26 +163,34 @@ const EGRESS_NETWORK = "payhold-egress";
 const EGRESS_CONTAINER = "payhold-egress-proxy";
 
 function ensureEgressNetwork(rt) {
+  // The egress network must be INTERNAL (no route out): grader
+  // containers attached to it can only reach the proxy sidecar, and
+  // the sidecar alone is dual-homed onto the default external network.
   try {
-    execFileSync(rt, ["network", "inspect", EGRESS_NETWORK], { stdio: "pipe" });
-    return;
+    const out = execFileSync(rt, ["network", "inspect", EGRESS_NETWORK], { encoding: "utf8", stdio: "pipe" });
+    const nets = JSON.parse(out);
+    const net = Array.isArray(nets) ? nets[0] : nets;
+    if (net && (net.internal === true || net.Internal === true)) return;
+    try { execFileSync(rt, ["rm", "-f", EGRESS_CONTAINER], { stdio: "pipe" }); } catch {}
+    try { execFileSync(rt, ["network", "rm", EGRESS_NETWORK], { stdio: "pipe" }); } catch {}
   } catch {}
-  execFileSync(rt, ["network", "create", EGRESS_NETWORK], { stdio: "pipe" });
+  execFileSync(rt, ["network", "create", "--internal", EGRESS_NETWORK], { stdio: "pipe" });
 }
 
 // The proxy runs as a sidecar container on a dedicated bridge network:
 // grader containers reach it by DNS name and honor http(s)_proxy for
 // registry traffic. (A host-side proxy is unreachable from rootless
-// containers via the gateway IP on this setup.) Residual: direct
-// outbound from the sandbox bridge remains possible for code that
-// ignores proxy env — acceptable because the sandbox holds no secrets;
-// the proxy governs the dependency-fetch path (npm/go) that matters.
+// containers via the gateway IP on this setup.) The network is
+// INTERNAL: grader containers have no route out at all and can only
+// reach the dual-homed sidecar, so direct outbound is blocked at the
+// network layer (verified: direct fetch fails ENOTFOUND).
 async function startEgress(rt) {
   const here = dirname(fileURLToPath(import.meta.url));
   ensureEgressNetwork(rt);
   try { execFileSync(rt, ["rm", "-f", EGRESS_CONTAINER], { stdio: "pipe" }); } catch {}
   execFileSync(rt, [
     "run", "-d", "--name", EGRESS_CONTAINER,
+    "--network", rt === "docker" ? "bridge" : "podman",
     "--network", EGRESS_NETWORK,
     "-v", `${here}:/scripts:ro,z`,
     "--entrypoint", "node",

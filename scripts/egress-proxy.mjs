@@ -11,6 +11,7 @@
 import http from "node:http";
 import { pathToFileURL } from "node:url";
 import net from "node:net";
+import dns from "node:dns";
 
 export const EGRESS_ALLOWLIST = [
   "registry.npmjs.org",
@@ -25,6 +26,28 @@ export const EGRESS_ALLOWLIST = [
   "files.pythonhosted.org",
 ];
 
+// Resolve via explicit public DNS: sandbox-sidecar containers can be
+// dual-homed (internal + external networks) where the system resolver
+// fails external names. The tunnel itself is raw TCP — TLS SNI/Host
+// stay end-to-end — so dialing a resolved IP is safe. Only ever called
+// for allowlisted hosts.
+const upstreamResolver = new dns.promises.Resolver();
+upstreamResolver.setServers(["1.1.1.1", "8.8.8.8"]);
+
+async function connectUpstream(host, port) {
+  let target = host;
+  try {
+    const addrs = await upstreamResolver.resolve4(host);
+    if (addrs.length) target = addrs[0];
+  } catch {
+    try {
+      const addrs6 = await upstreamResolver.resolve6(host);
+      if (addrs6.length) target = addrs6[0];
+    } catch {}
+  }
+  return net.connect(port, target);
+}
+
 export function hostAllowed(hostname) {
   const h = String(hostname || "").toLowerCase();
   return EGRESS_ALLOWLIST.some((d) => h === d || h.endsWith("." + d));
@@ -32,7 +55,7 @@ export function hostAllowed(hostname) {
 
 export function startEgressProxy() {
   return new Promise((resolve, reject) => {
-    const server = http.createServer((req, res) => {
+    const server = http.createServer(async (req, res) => {
       // Plain-HTTP proxy form (absolute URI). HTTPS goes via CONNECT.
       let target;
       try {
@@ -45,7 +68,8 @@ export function startEgressProxy() {
         res.writeHead(403);
         return res.end("egress denied\n");
       }
-      const up = net.connect(Number(target.port || 80), target.hostname, () => {
+      const up = await connectUpstream(target.hostname, Number(target.port || 80));
+      up.once("connect", () => {
         up.write(`${req.method} ${target.pathname}${target.search} HTTP/1.1\r\nHost: ${target.host}\r\nConnection: close\r\n`);
         for (const [k, v] of Object.entries(req.headers)) {
           const lk = k.toLowerCase();
@@ -71,14 +95,18 @@ export function startEgressProxy() {
         socket.destroy();
         return;
       }
-      const up = net.connect(port, host, () => {
-        socket.write("HTTP/1.1 200 Connection Established\r\n\r\n");
-        if (head && head.length) up.write(head);
-        up.pipe(socket);
-        socket.pipe(up);
-      });
-      up.on("error", () => socket.destroy());
-      socket.on("error", () => up.destroy());
+      connectUpstream(host, port)
+        .then((up) => {
+          up.once("connect", () => {
+            socket.write("HTTP/1.1 200 Connection Established\r\n\r\n");
+            if (head && head.length) up.write(head);
+            up.pipe(socket);
+            socket.pipe(up);
+          });
+          up.on("error", () => socket.destroy());
+          socket.on("error", () => up.destroy());
+        })
+        .catch(() => socket.destroy());
     });
 
     server.once("error", reject);
