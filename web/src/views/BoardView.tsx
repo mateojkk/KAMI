@@ -1,10 +1,12 @@
 import { useMemo, useState } from "react";
 import { CompetitionRow } from "../components/CompetitionRow";
+import { useChainUsernames, displayNameResolved } from "../lib/identity";
 import type { CompetitionRecord } from "../types/payhold";
 import type { View } from "../types/ui";
 
 interface BoardViewProps {
   wallet: string;
+  rpcUrl: string;
   competitions: CompetitionRecord[];
   height: number | null;
   error: string;
@@ -36,6 +38,7 @@ function matches(filter: Filter, comp: CompetitionRecord): boolean {
 
 export function BoardView(props: BoardViewProps) {
   const { competitions, height, error, onOpen, onNavigate, onRefresh } = props;
+  const chainNames = useChainUsernames(competitions.map((c) => c.sponsor), props.rpcUrl);
   const [filter, setFilter] = useState<Filter>("live");
   const [query, setQuery] = useState(() => {
     try {
@@ -115,7 +118,7 @@ export function BoardView(props: BoardViewProps) {
           </div>
         ) : (
           visible.map((comp) => (
-            <CompetitionRow key={comp.id} comp={comp} wallet={props.wallet} height={height} onSelect={onOpen} />
+            <CompetitionRow key={comp.id} comp={comp} wallet={props.wallet} sponsorName={displayNameResolved(comp.sponsor, chainNames)} height={height} onSelect={onOpen} />
           ))
         )}
       </div>

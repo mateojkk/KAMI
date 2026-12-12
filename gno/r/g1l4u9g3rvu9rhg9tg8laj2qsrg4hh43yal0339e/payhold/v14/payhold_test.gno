@@ -205,6 +205,50 @@ func TestSingleWinnerKeepsRefundAndDeadlineStable(cur realm, t *testing.T) {
 }
 
 
+
+// Invariant: heldUgnot must always equal (sum of all budget remainders)
+// + (rewards of competitions still OPEN or JUDGING). Exercises budget
+// deposit, delegated creation, own creation, entry-for, and cancel.
+func TestHeldAccountingInvariant(cur realm, t *testing.T) {
+	resetRealm(alice)
+	fund(cur, alice, 20000)
+	ApproveAgent(cross(cur), bobStr, 100000)
+	as(cur, alice)
+	LinkAccount(cross(cur), bobStr, 100000)
+	as(cur, bob)
+	AcceptAccountLink(cross(cur), alice.String())
+	testing.SetOriginSend(nil)
+	delegatedID := CreateCompetitionFor(cross(cur), alice.String(), "Delegated prize", "", 50, 20, "10000", "tests", 4000)
+	as(cur, alice)
+	fund(cur, alice, 3000)
+	ownID := CreateCompetition(cross(cur), "Own prize", "", 50, 20, "10000", "tests")
+	// Carol (not the sponsor) links bob; bob enters alice's competition
+	// under carol's account.
+	as(cur, carol)
+	LinkAccount(cross(cur), bobStr, 100000)
+	as(cur, bob)
+	AcceptAccountLink(cross(cur), carolStr)
+	EnterCompetitionFor(cross(cur), carolStr, ownID, "repo: example.com/bob@x")
+	as(cur, alice)
+	CancelCompetition(cross(cur), delegatedID)
+
+	var expected int64
+	budgets.Iterate("", "", func(_ string, val interface{}) bool {
+		expected += val.(*AgentBudget).Remaining
+		return false
+	})
+	comps.Iterate("", "", func(_ string, val interface{}) bool {
+		c := val.(*Competition)
+		if c.State == stateOpen || c.State == stateJudging {
+			expected += c.Reward
+		}
+		return false
+	})
+	if heldUgnot != expected {
+		t.Fatalf("held accounting invariant broken: held=%d expected=%d", heldUgnot, expected)
+	}
+}
+
 func TestPairingOffer(cur realm, t *testing.T) {
 	resetRealm(alice)
 	// Bob (agent) offers a pairing with code 4821 (hash only on-chain).

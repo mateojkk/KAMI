@@ -16,6 +16,7 @@ interface SettingsViewProps {
   onApproveAgent: (agent: string, amountUgnot: number, expiresBlocks: number) => void;
   onFundAgent: (agent: string, amountUgnot: number) => void;
   onLinkAgent: (agent: string, expiresBlocks: number) => void;
+  onRegisterUsername: (name: string) => void;
   onRevokeAccountLink: (agent: string) => void;
   onRevokeAgent: (agent: string) => void;
   onToggleTheme: () => void;
@@ -32,6 +33,7 @@ export function SettingsView({
   onApproveAgent,
   onFundAgent,
   onLinkAgent,
+  onRegisterUsername,
   onRevokeAccountLink,
   onRevokeAgent,
   onToggleTheme,
@@ -184,6 +186,7 @@ export function SettingsView({
             <UsernamePrompt
               address={address}
               initial={username}
+              onRegister={(name) => onRegisterUsername(name)}
               onSaved={() => {
                 setTick((t) => t + 1);
                 setEditingName(false);

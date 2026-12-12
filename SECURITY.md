@@ -70,6 +70,22 @@ Grader-role transfer is two-step (`UpdateArbiter` proposes,
 `CancelArbiterUpdate` withdraws): a typo'd address can never brick
 the role, and only a key that demonstrably can sign becomes arbiter.
 
+## Web & identity
+
+- Usernames displayed anywhere are resolved from the on-chain
+  registry (`GetUsernameJSON`); device-local names are only a
+  fallback. Saving a username in the app also registers it on-chain
+  (Adena-signed). Reserved house/role names are rejected both in the
+  UI mirror and by the realm.
+- HTTP headers (both `vercel.json`): `nosniff`, frame DENY, referrer
+  and permissions policies, and an enforcing CSP subset
+  (img/font/connect/worker/frame-ancestors/base-uri/form/object).
+  `script-src` is deliberately not restricted by the page CSP because
+  wallet extensions (Adena) inject their provider into the page;
+  React escapes all rendered text (no `dangerouslySetInnerHTML`).
+  RPC `connect-src` is limited to the known endpoints.
+- `npm audit` clean at time of writing.
+
 ## Realm invariants (v14)
 
 - Prize/budget figures bounded to 2^62−1 (`maxSafeUgnot`): no
@@ -80,3 +96,6 @@ the role, and only a key that demonstrably can sign becomes arbiter.
 - Usernames reserve house/role words (anti-impersonation).
 - All payouts spend the realm's own balance (`BankerTypeRealmSend`);
   deposits are captured from `OriginSend` before any transfer.
+- `heldUgnot` always equals budget remainders + rewards of OPEN/JUDGING
+  competitions (regression-tested across deposit, delegated create,
+  own create, enter-for, and cancel flows).

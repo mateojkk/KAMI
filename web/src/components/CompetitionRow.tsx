@@ -5,6 +5,7 @@ import type { CompetitionRecord } from "../types/payhold";
 interface CompetitionRowProps {
   comp: CompetitionRecord;
   wallet?: string;
+  sponsorName?: string;
   selected?: boolean;
   height: number | null;
   onSelect: (id: number) => void;
@@ -23,10 +24,10 @@ export function stateClass(state: string): string {
   }
 }
 
-export function CompetitionRow({ comp, wallet = "", selected = false, height, onSelect }: CompetitionRowProps) {
+export function CompetitionRow({ comp, wallet = "", sponsorName, selected = false, height, onSelect }: CompetitionRowProps) {
   // The sponsor is the poster — even when their agent operated the
   // account, the bounty is theirs. Say "You" for your own.
-  const sponsorLabel = !comp.sponsor ? "unknown" : wallet !== "" && comp.sponsor === wallet ? "You" : displayName(comp.sponsor);
+  const sponsorLabel = !comp.sponsor ? "unknown" : wallet !== "" && comp.sponsor === wallet ? "You" : sponsorName ?? displayName(comp.sponsor);
   const judging = comp.state === "JUDGING";
   const deadline = judging ? comp.challengeUntil : comp.entryDeadline;
   const deadlineLabel = judging ? "settles in" : "entries close";

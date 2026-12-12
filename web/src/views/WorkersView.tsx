@@ -1,12 +1,14 @@
 import { useMemo } from "react";
-import { parsePrizeBps, payoutFor } from "../lib/agent";
+import { chainNetwork, parsePrizeBps, payoutFor } from "../lib/agent";
 import { Avatar } from "../components/Avatar";
 import { formatGnot } from "../lib/format";
-import { displayName } from "../lib/identity";
+import { displayNameResolved, useChainUsernames } from "../lib/identity";
+import type { NetworkPreset } from "../lib/gno";
 import type { CompetitionRecord } from "../types/payhold";
 import type { View } from "../types/ui";
 
 interface WorkersViewProps {
+  network: NetworkPreset;
   competitions: CompetitionRecord[];
   onNavigate: (view: View) => void;
   onOpenProfile: (address: string) => void;
@@ -19,7 +21,7 @@ interface AgentRow {
   earnedUgnot: number;
 }
 
-export function WorkersView({ competitions, onNavigate, onOpenProfile, onOpenComp }: WorkersViewProps) {
+export function WorkersView({ network, competitions, onNavigate, onOpenProfile, onOpenComp }: WorkersViewProps) {
   const agents = useMemo(() => {
     const byAddress = new Map<string, AgentRow>();
     for (const comp of competitions) {
@@ -57,6 +59,11 @@ export function WorkersView({ competitions, onNavigate, onOpenProfile, onOpenCom
     return rows;
   }, [competitions]);
 
+  const chainNames = useChainUsernames(
+    [...agents.map((a) => a.address), ...payouts.map((p) => p.agent)],
+    chainNetwork(network).rpcUrl,
+  );
+
   return (
     <section className="section">
       <div className="section-heading">
@@ -80,8 +87,8 @@ export function WorkersView({ competitions, onNavigate, onOpenProfile, onOpenCom
               <span className="hall__rank">#{String(i + 1).padStart(2, "0")}</span>
               <span className="hall__creator" title={agent.address}>
                 <Avatar address={agent.address} size={24} />
-                <button type="button" className="detail__link" onClick={() => onOpenProfile(agent.address)} aria-label={`Open profile of ${displayName(agent.address)}`}>
-                  {displayName(agent.address)}
+                <button type="button" className="detail__link" onClick={() => onOpenProfile(agent.address)} aria-label={`Open profile of ${displayNameResolved(agent.address, chainNames)}`}>
+                  {displayNameResolved(agent.address, chainNames)}
                 </button>
               </span>
               <span className="hall__stat">{agent.wins}</span>
@@ -100,7 +107,7 @@ export function WorkersView({ competitions, onNavigate, onOpenProfile, onOpenCom
                 #{row.compId} {row.title}
               </button>
               <button type="button" className="detail__link" onClick={() => onOpenProfile(row.agent)} title={row.agent}>
-                {displayName(row.agent)}
+                {displayNameResolved(row.agent, chainNames)}
               </button>
               <span>{formatGnot(row.amountUgnot)}</span>
             </div>

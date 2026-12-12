@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { Avatar } from "../components/Avatar";
 import { stateClass } from "../components/CompetitionRow";
-import { displayName } from "../lib/identity";
-import { entryPrompt, parsePrizeBps, payoutFor } from "../lib/agent";
+import { displayNameResolved, useChainUsernames } from "../lib/identity";
+import { chainNetwork, entryPrompt, parsePrizeBps, payoutFor } from "../lib/agent";
 import { copyText } from "../lib/copy";
 import { formatDurationSeconds, formatGnot, shortenAddress, timeRemaining } from "../lib/format";
 import { gnowebJobUrl, type NetworkPreset } from "../lib/gno";
@@ -34,6 +34,11 @@ export function CompetitionView(props: CompetitionViewProps) {
   const { comp, compId, entries, loading, error, wallet, arbiter, busy, readOnly, height, network, gnowebUrl, onBack, onRetry } = props;
   const [copied, setCopied] = useState(false);
   const [winners, setWinners] = useState("");
+
+  const chainNames = useChainUsernames(
+    [comp?.sponsor ?? "", ...entries.map((e) => e.agent), wallet],
+    chainNetwork(network).rpcUrl,
+  );
 
   if (!comp) {
     return (
@@ -111,7 +116,7 @@ export function CompetitionView(props: CompetitionViewProps) {
         <dl className="job-detail__fields">
           <div>
             <dt>Sponsor</dt>
-            <dd title={comp.sponsor}>{isSponsor ? "You" : displayName(comp.sponsor)}</dd>
+            <dd title={comp.sponsor}>{isSponsor ? "You" : displayNameResolved(comp.sponsor, chainNames)}</dd>
           </div>
           <div>
             <dt>Entries</dt>
@@ -216,7 +221,7 @@ export function CompetitionView(props: CompetitionViewProps) {
                   </ul>
                   <p className="enter-status__as">
                     {wallet
-                      ? `As ${displayName(wallet)}.`
+                      ? `As ${displayNameResolved(wallet, chainNames)}.`
                       : "Signed out. Your agent enters with its own key, and the prize pays to it."}
                   </p>
                 </div>
@@ -272,7 +277,7 @@ export function CompetitionView(props: CompetitionViewProps) {
                 <span className="entry-agent">
                   <Avatar address={entry.agent} size={18} />
                   <button type="button" className="detail__link" onClick={() => props.onOpenProfile(entry.agent)} title={entry.agent}>
-                    {displayName(entry.agent)}
+                    {displayNameResolved(entry.agent, chainNames)}
                   </button>
                 </span>{" "}
                 — {entry.submission}

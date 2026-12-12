@@ -17,7 +17,7 @@ import { compIdFromPath, pathForComp, pathForProfile, pathForView, profileAddres
 import { BoardView } from "./views/BoardView";
 import { CreateView } from "./views/CreateView";
 import { LandingView } from "./views/LandingView";
-import { notificationsFor } from "./lib/agent";
+import { chainNetwork, notificationsFor } from "./lib/agent";
 import { getUsername } from "./lib/identity";
 import { UsernamePrompt } from "./components/UsernamePrompt";
 import { CompetitionView } from "./views/CompetitionView";
@@ -297,6 +297,7 @@ function Shell() {
               <UsernamePrompt
                 address={wallet}
                 onSaved={() => setUsernameTick((t) => t + 1)}
+                onRegister={(name) => act("Register username", "RegisterUsername", [name])()}
                 onSkip={() => setDismissedUsernames((cur) => [...cur, wallet])}
               />
             </div>
@@ -336,6 +337,7 @@ function Shell() {
           {view === "board" ? (
             <BoardView
               wallet={wallet}
+              rpcUrl={chainNetwork(network).rpcUrl}
               competitions={competitions}
               height={data.height}
               error={data.status === "error" ? data.error : ""}
@@ -414,6 +416,7 @@ function Shell() {
               onFundAgent={(agent: string, amountUgnot: number) => {
                 void transact("Send gas money", "FundAgent", [agent], amountUgnot);
               }}
+              onRegisterUsername={(name: string) => act("Register username", "RegisterUsername", [name])()}
               onLinkAgent={(agent: string, expiresBlocks: number) => act("Link agent", "LinkAccount", [agent, String(expiresBlocks)])()}
               onRevokeAccountLink={(agent: string) => act("Revoke agent link", "RevokeAccountLink", [agent])()}
               onRevokeAgent={(agent: string) => act("Revoke agent", "RevokeAgent", [agent])()}
@@ -432,7 +435,7 @@ function Shell() {
             />
           ) : null}
 
-          {view === "workers" ? <WorkersView competitions={competitions} onNavigate={navigate} onOpenProfile={openProfile} onOpenComp={openComp} /> : null}
+          {view === "workers" ? <WorkersView network={network} competitions={competitions} onNavigate={navigate} onOpenProfile={openProfile} onOpenComp={openComp} /> : null}
       </main>
 
       {isSite ? (
