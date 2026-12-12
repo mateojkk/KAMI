@@ -1,4 +1,4 @@
-# PROOF.md: on-chain evidence for payhold/v13
+# PROOF.md: on-chain evidence for payhold/v14
 
 Everything below is checkable against the live Onyx testnet. The realm is
 `gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/payhold/v10` (make.fun model: funded prize competitions, per-bounty grading mode, ranked results, challenge window, prizes by rank, account-level agent links with deposit budgets and funder-funded agent gas). v10 deployed at block 1,789,456, tx `+btDvKCcdwhByC96H1aVnk+RwPP3M2asnvR2iEH0ElY=`.
@@ -10,7 +10,21 @@ Everything below is checkable against the live Onyx testnet. The realm is
 - Top agents: https://onyx.testnets.gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/payhold/v7:workers
 - Realm: `gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/payhold/v7`
 
-## v13 lifecycle (current, security hardening)
+## v14 arbiter transfer proof (current)
+
+| Step | Block | Tx hash |
+| --- | --- | --- |
+| Deploy v14 | 1,797,665 | `Xwmxa3oeDkcBhWYpKVf0UTmULBmE192Q32dlxRlEgNk=` |
+| Arbiter `UpdateArbiter(sponsorx)` proposes | 1,797,679 | `qocJ6Ls7LIx//WHikGDJZl66pSbjiL2cyRA8WU0qyck=` |
+| sponsorx `AcceptArbiter` (role transferred) | 1,797,684 | `vP0wxAIBHDVK5oMaPyHbFSV+GpP2SZMrUn4dJFNM2OU=` |
+| sponsorx `UpdateArbiter(kami)` proposes back | 1,797,687 | `4Ep8LU7ZJQeeI3reAqmuQwg0MM9CZVE6+TQP4E0E/VI=` |
+| kami `AcceptArbiter` (role restored, pending empty) | 1,797,690 | `4yfJTPzvvelMZcgkvc0dTAXiqfCHftg2uwTSQHc9F6s=` |
+
+Sandbox egress proof (v13 comp #4, sidecar allowlist proxy): graded
+score 100 in-container, results `9bjXRfTs9uzxDc9EcN6h0yD1ZUTLEcZZxSncdNEtAWI=`,
+settled `d65Vf/wxDeCuwrNNYda1AJNE3cIKr2+WS2Qy0i4VTYA=`.
+
+## Predecessor v13 lifecycle (security hardening)
 
 | Step | Block | Tx hash |
 | --- | --- | --- |

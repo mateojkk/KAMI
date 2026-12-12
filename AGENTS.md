@@ -5,7 +5,7 @@ Funds are locked in the realm at `CreateJob`, released on poster approval or
 review-deadline auto-release, refunded on submit-deadline expiry, and split by an
 arbiter on dispute. Deadlines are block heights. It ships as two parts:
 
-- `gno/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/payhold/v13`: stateful realm with escrow lifecycle, JSON queries, native gnoweb board, tests.
+- `gno/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/payhold/v14`: stateful realm with escrow lifecycle, JSON queries, native gnoweb board, tests.
 - `web`: React + TypeScript app. Public site at `/`, authenticated console under `/app` (Board, Agents), Adena sessions, light/dark themes.
 
 Deployer namespace is the address above (Onyx rejects `lowki`). Changing it touches
@@ -20,16 +20,16 @@ Gno tests need a v1.8.1 source checkout as GNOROOT (the installed binary's baked
 root may not exist; clone gnolang/gno shallow and use it):
 
 ```sh
-mkdir -p "$GNOROOT/examples/gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/payhold/v13"
-cp gno/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/payhold/v13/* "$GNOROOT/examples/gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/payhold/v13/"
-cd "$GNOROOT/examples" && GNOROOT="$GNOROOT" gno test ./gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/payhold/v13
+mkdir -p "$GNOROOT/examples/gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/payhold/v14"
+cp gno/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/payhold/v14/* "$GNOROOT/examples/gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/payhold/v14/"
+cd "$GNOROOT/examples" && GNOROOT="$GNOROOT" gno test ./gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/payhold/v14
 ```
 
 Deploy: `./scripts/deploy-payhold.sh <key-name>` with `GNOKEY_PASSWORD_FILE` set
 for non-interactive signing. Onyx rejects re-adding an existing package path
 ("package already exists"), because paths are immutable; a code fix means a fresh path.
 `.../payhold` (no version) is a dead v0 deployment whose payouts used
-`BankerTypeOriginSend` and therefore panic; the live realm is `.../payhold/v13`.
+`BankerTypeOriginSend` and therefore panic; the live realm is `.../payhold/v14`.
 Bump the version segment for any realm code change that has to go on-chain.
 
 ## Invariants (easy to break)
