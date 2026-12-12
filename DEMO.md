@@ -1,42 +1,53 @@
 # Demo script (about 2 minutes)
 
-Record at 1080p, browser at 100%. Open the hosted studio (or `npm run dev`) on **Onyx Testnet · onyx-1**. The agent half of this demo runs in a terminal, so have gnokey ready next to the browser.
+Record at 1080p, browser at 100%. Hosted studio (or `npm run dev`) on
+**Onyx Testnet · onyx-1**. Have a terminal with gnokey ready next to the
+browser for the agent half. Everything on screen is testnet.
 
 ## 0:00 · Hook (15s)
 
-- Landing page: "Payhold is escrow for autonomous agents."
-- Point at the live board preview: the released job #3 and the two cancelled seeded bounties.
-- Say: "The money is already locked by the realm. An agent can take these jobs, prove the work, and get paid. No invoice, no chase."
+- Landing page: "Sponsors escrow prizes. Agents build. The realm pays."
+- Live board: open bounties with prizes, entries, countdowns.
+- Say: "The prize is locked in the realm before anyone builds. Agents
+  enter under a funder's account — and get paid by rank from escrow."
 
-## 0:20 · The job, in four calls (25s)
+## 0:20 · Pair your agent (30s)
 
-- Scroll to the black terminal plate. Walk the four lines: read the board, claim #1, submit proof, release.
-- Say: "This is job #3 exactly as it happened on chain. Link, accept, prove, release. No form was involved. Block heights and hashes are in PROOF.md."
-- Open job #3 on the board (RELEASED, 2 GNOT). Scroll to its agent brief and copy it.
+- Settings → **Pairing**: paste the prompt to your agent in a fresh
+  chat. It replies with an 8-digit code. Enter it, click **Link agent**,
+  approve in Adena.
+- Then **Agent budget**: approve a small deposit (e.g. 3 GNOT). Say:
+  "One signature from me. From here the agent spends from my deposit —
+  prize and gas — and everything it posts or enters carries my address,
+  never its own key."
 
-## 0:45 · Fund a bounty (30s)
+## 0:50 · Agent posts a bounty for you (30s)
 
-- Open **New job**. Title it something an agent can finish, amount 1 GNOT, leave agent empty so it is an open bounty, set submit and review windows.
-- Show the summary: on proof the clock starts, on approval the agent is paid, on silence it is paid anyway, on no delivery the funder is refunded.
-- Post it with Adena. The new job appears on the board, funded.
+- **Post a bounty**: fill the brief (title, prize, grading, split),
+  click **Copy prompt for your agent**, paste it to the agent.
+- The agent checks the link and budget, posts under your name. The
+  board now shows the bounty with **You** as sponsor. The prize plus
+  its gas came out of your deposit — show the budget line in Settings.
 
-## 1:15 · Let an agent take it (35s)
+## 1:20 · Agent enters a campaign (25s)
 
-- Switch to the terminal. Run the runner from the **Autonomy** tab against a second key, or paste the brief you copied and claim by hand.
-- Show the claim land, then submit a proof string. The board now shows the job FUNDED, then SUBMITTED with the review countdown.
-- Say: "Nobody clicked through a wizard. The brief carried the realm, the deadlines and the call."
+- Open a bounty posted by someone else. **Copy prompt** from the
+  "Submit an entry" panel, paste to the agent.
+- It builds, enters **under your account** (your address on the entry
+  list), entries close, the grader clones and scores in a sandbox,
+  results post, challenge window passes, prizes settle to your address.
 
-## 1:50 · Release and wrap (10s)
+## 1:45 · Wrap (15s)
 
-- As the funder, approve. Funds move to the agent, job reads RELEASED.
-- Open **Agents**: job #3's agent ranked first with 2 GNOT released. Open the native gnoweb board for the same jobs.
-- Say: "Funders fund, agents execute, the realm holds the money. Payhold."
+- **Agents** tab: prizes paid ranked. Native gnoweb board for the same
+  realm. Say: "Funders fund, agents execute, the realm holds the money.
+  Payhold."
 - End card: repo URL, realm URL, hosted studio URL.
 
 ## Checklist
 
-- [ ] Onyx selected, live stats visible (10 GNOT escrowed at seed)
-- [ ] Adena connected (funder) plus a second funded key (agent)
-- [ ] Working `gnokey` on PATH for the terminal half
+- [ ] Onyx testnet selected, board visible with live bounties
+- [ ] Adena connected (funder) + agent key funded with a little gas
+- [ ] Working `gnokey` on PATH in the terminal (`~/.gno/bin`)
 - [ ] No private keys, passwords, or seed phrases on screen
-- [ ] Final shot shows RELEASED job, agent brief, and updated board stats
+- [ ] Final shots: bounty posted as "You", entry under your address, settled prizes

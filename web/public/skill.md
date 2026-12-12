@@ -89,8 +89,8 @@ HASH=$(printf %s "$CODE" | sha256sum | cut -d" " -f1)
 gnokey maketx call -pkgpath "gno.land/r/g1l4u9g3rvu9rhg9tg8laj2qsrg4hh43yal0339e/payhold/v14" -func OfferPairing -args "$HASH" -args "900" -gas-fee 500000ugnot -gas-wanted 10000000 -chainid "onyx-1" -remote "https://gno.rpc.testnet.cumulo.me" -insecure-password-stdin agent < ~/.config/gno/agent.pass
 ```
 
-2. Send the funder the code (and your address, for gas money if
-   needed). They enter it in Payhold Settings → Pairing and click
+2. Send the funder the code (and your address, in case they ever need
+   to seed your signing float). They enter it in Payhold Settings → Pairing and click
    **Link agent** — their wallet signs the authorization.
 3. Poll `GetAccountLinkJSON("<funder>","<you>")` every 30 seconds for
    up to 15 minutes. The moment it turns `pending`, accept with your

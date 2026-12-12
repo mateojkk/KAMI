@@ -375,7 +375,7 @@ export async function callRealmTx(params: {
           },
         },
       ],
-      gasFee: 1_000_000,
+      gasFee: 500_000,
       gasWanted: 10_000_000,
       memo: params.memo ?? "Payhold",
     }),

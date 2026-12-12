@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Avatar } from "../components/Avatar";
 import { UsernamePrompt } from "../components/UsernamePrompt";
-import { displayName, getAvatarVariant, getUsername, setAvatarVariant } from "../lib/identity";
+import { displayName, displayNameResolved, getAvatarVariant, getUsername, setAvatarVariant, useChainUsernames } from "../lib/identity";
 import { chainNetwork, connectPrompt } from "../lib/agent";
 import { copyText } from "../lib/copy";
 import { blocksForDuration, formatGnot, gnotToUgnot, timeRemaining } from "../lib/format";
@@ -14,7 +14,6 @@ interface SettingsViewProps {
   network: NetworkPreset;
   height: number | null;
   onApproveAgent: (agent: string, amountUgnot: number, expiresBlocks: number) => void;
-  onFundAgent: (agent: string, amountUgnot: number) => void;
   onLinkAgent: (agent: string, expiresBlocks: number) => void;
   onRegisterUsername: (name: string) => void;
   onRevokeAccountLink: (agent: string) => void;
@@ -31,7 +30,6 @@ export function SettingsView({
   network,
   height,
   onApproveAgent,
-  onFundAgent,
   onLinkAgent,
   onRegisterUsername,
   onRevokeAccountLink,
@@ -44,8 +42,8 @@ export function SettingsView({
   const [tick, setTick] = useState(0);
   const [agentAddr, setAgentAddr] = useState("");
   const [budgetAmount, setBudgetAmount] = useState("10");
-  const [gasAmount, setGasAmount] = useState("1");
   const [budgetDays, setBudgetDays] = useState(30);
+  const [linkDays, setLinkDays] = useState(30);
   const [budgets, setBudgets] = useState<AgentBudget[]>([]);
   const [offers, setOffers] = useState<Array<{ agent: string; codeHash: string; expiresAt: number; status: string }>>([]);
   const [pairingCode, setPairingCode] = useState("");
@@ -94,11 +92,16 @@ export function SettingsView({
     };
   }, [address, network, agentClean, agentValid]);
 
+  const chainNames = useChainUsernames(
+    [address, ...offers.map((o) => o.agent), ...budgets.map((b) => b.agent)],
+    chainNetwork(network).rpcUrl,
+  );
+  const chainUsername = address ? chainNames.get(address) ?? "" : "";
   const budgetUgnot = gnotToUgnot(budgetAmount);
-  const gasUgnot = gnotToUgnot(gasAmount);
   // The realm rejects expiries past MaxBlocks (1,000,000 blocks ≈ 46 days
   // at ~4s/block) — chips stay under it and the clamp guarantees it.
   const expiryBlocks = Math.min(blocksForDuration(budgetDays * 86400), 1_000_000);
+  const linkExpiryBlocks = Math.min(blocksForDuration(linkDays * 86400), 1_000_000);
   const linkLine = !agentClean
     ? ""
     : !agentValid
@@ -133,7 +136,7 @@ export function SettingsView({
     }
     setAgentAddr(offer.agent);
     setPairingCode("");
-    setPairingMsg(`Code matches ${displayName(offer.agent)} — now click Link agent below to authorize this pairing.`);
+    setPairingMsg(`Code matches ${displayNameResolved(offer.agent, chainNames)} — now click Link agent below to authorize this pairing.`);
   }
 
   const connectState = !agentValid ? "pairing" : linkInfo?.status === "active" ? "linked" : "accept";
@@ -156,7 +159,7 @@ export function SettingsView({
   }
 
   const [editingName, setEditingName] = useState(false);
-  const username = getUsername(address);
+  const username = chainUsername || getUsername(address);
   const variant = getAvatarVariant(address);
 
   return (
@@ -252,7 +255,7 @@ export function SettingsView({
               <div className="settings__budget-row" key={o.agent}>
                 <Avatar address={o.agent} size={26} />
                 <span className="settings__budget-main">
-                  <b>{displayName(o.agent)}</b> wants to pair · expires {timeRemaining(o.expiresAt, height) || "soon"}
+                  <b>{displayNameResolved(o.agent, chainNames)}</b> wants to pair · expires {timeRemaining(o.expiresAt, height) || "soon"}
                 </span>
               </div>
             ))}
@@ -280,17 +283,36 @@ export function SettingsView({
                 className="btn btn--primary btn--small"
                 disabled={!agentValid || linkInfo?.status === "active"}
                 onClick={() => {
-                  onLinkAgent(agentClean, expiryBlocks);
+                  onLinkAgent(agentClean, linkExpiryBlocks);
                   setLinkInfo({ status: "pending" });
                 }}
               >
                 Link agent
               </button>
-              {linkInfo?.status === "active" ? (
-                <button type="button" className="btn btn--ghost btn--small" onClick={() => onRevokeAccountLink(agentClean)}>
+              {linkInfo?.status === "active" || linkInfo?.status === "pending" ? (
+                <button
+                  type="button"
+                  className="btn btn--ghost btn--small"
+                  onClick={() => {
+                    onRevokeAccountLink(agentClean);
+                    setLinkInfo({ status: "revoked" });
+                  }}
+                >
                   Revoke link
                 </button>
               ) : null}
+              <span className="chip-row" aria-label="Link duration">
+                {[7, 30, 45].map((days) => (
+                  <button
+                    key={days}
+                    type="button"
+                    className={`chip chip--btn ${linkDays === days ? "is-active" : ""}`}
+                    onClick={() => setLinkDays(days)}
+                  >
+                    {days}d
+                  </button>
+                ))}
+              </span>
             </span>
           ) : (
             <button type="button" className="btn btn--primary btn--small" onClick={onConnect}>
@@ -368,45 +390,16 @@ export function SettingsView({
           ) : null}
         </div>
 
-        <div className="settings__row">
-          <div>
-            <h3>Agent gas money</h3>
-            <p>Gas is paid by your agent's key, not your budget. Send it a little GNOT so it can sign — no faucet needed.</p>
-          </div>
-          {address ? (
-            <span className="settings__agent-form">
-              <input
-                value={gasAmount}
-                onChange={(e) => setGasAmount(e.target.value)}
-                inputMode="decimal"
-                aria-label="Gas money in GNOT"
-                className="settings__amount"
-              />
-              <span className="detail__unit">GNOT</span>
-              <button
-                type="button"
-                className="btn btn--outline btn--small"
-                disabled={!agentValid || gasUgnot === null}
-                onClick={() => {
-                  if (gasUgnot !== null) onFundAgent(agentClean, gasUgnot);
-                }}
-              >
-                Send gas money
-              </button>
-            </span>
-          ) : null}
-        </div>
-
         {budgets.length > 0 ? (
           <div className="settings__budgets">
             {budgets.map((b) => (
               <div className="settings__budget-row" key={b.agent}>
                 <Avatar address={b.agent} size={26} />
                 <span className="settings__budget-main">
-                  <b>{displayName(b.agent)}</b> · {formatGnot(b.remainingUgnot)} left · {formatGnot(b.spentUgnot)} spent ·{" "}
+                  <b>{displayNameResolved(b.agent, chainNames)}</b> · {formatGnot(b.remainingUgnot)} left · {formatGnot(b.spentUgnot)} spent ·{" "}
                   {b.status === "active" ? `expires ${timeRemaining(b.expiresAt, height) || "soon"}` : b.status}
                 </span>
-                {b.status === "active" ? (
+                {b.status !== "revoked" ? (
                   <button type="button" className="btn btn--ghost btn--small" onClick={() => onRevokeAgent(b.agent)}>
                     Revoke
                   </button>
