@@ -5,7 +5,7 @@
 // challenge window. No human in the loop.
 //
 // Usage:
-//   node scripts/grader.mjs [--dry-run] [--once]
+//   node scripts/grader.mjs [--dry-run] [--once] [--self-test]
 // Env:
 //   PAYHOLD_RPC        RPC endpoint (default Cumulo public onyx-1)
 //   PAYHOLD_GRADER_KEY gnokey key name holding the arbiter (default kami)
@@ -35,7 +35,7 @@
 
 import { execFileSync, spawn } from "node:child_process";
 import { cpSync } from "node:fs";
-import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -46,6 +46,7 @@ const FALLBACK = "https://rpc.onyx.testnets.gno.land:443";
 const KEY = process.env.PAYHOLD_GRADER_KEY || "kami";
 const DRY_RUN = process.argv.includes("--dry-run");
 const ONCE = process.argv.includes("--once");
+const SELF_TEST = process.argv.includes("--self-test");
 const POLL_MS = 30000;
 
 function sleep(ms) {
@@ -463,6 +464,49 @@ async function tick() {
   void stats;
 }
 
+
+// --self-test: prove the sandbox actually isolates (no host secrets
+// visible, writable workdir, direct egress blocked under allowlist)
+// before trusting it with the arbiter key on a new host. Exits 0/1.
+function selfTest() {
+  let failures = 0;
+  const check = (label, ok) => {
+    console.log(`self-test ${ok ? "PASS" : "FAIL"}: ${label}`);
+    if (!ok) failures++;
+  };
+  if (NO_SANDBOX) {
+    console.log("self-test FAIL: PAYHOLD_GRADER_NO_SANDBOX=1 — sandbox disabled");
+    process.exit(1);
+  }
+  if (!sandboxReady()) {
+    console.log("self-test FAIL: no container runtime/image available");
+    process.exit(1);
+  }
+  const work = mkdtempSync(join(tmpdir(), "payhold-selftest-"));
+  mkdirSync(join(work, "repo"), { recursive: true });
+  try { execFileSync("chmod", ["-R", "a+rwX", join(work, "repo")]); } catch {}
+  try {
+    check(
+      "isolated env + no host gno files",
+      sandboxRun('test -z "$GNOKEY_PASSWORD_FILE" && ! ls "$HOME/.config/gno" >/dev/null 2>&1', work, "/tmp/home", 120000),
+    );
+    check("workdir writable", sandboxRun("mkdir -p sub && touch sub/ok.txt", work, "/tmp/home", 120000));
+    if (SANDBOX_NETWORK === "allowlist") {
+      check(
+        "direct egress blocked (internal network)",
+        !sandboxRun(
+          "node -e \"fetch('https://example.com').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))\"",
+          work, "/tmp/home", 120000,
+        ),
+      );
+    }
+  } finally {
+    cleanupWork(work);
+  }
+  console.log(failures === 0 ? "self-test: all checks passed" : `self-test: ${failures} failure(s)`);
+  process.exit(failures === 0 ? 0 : 1);
+}
+
 async function main() {
   console.log(`payhold grader: rpc=${RPC} key=${KEY} dryRun=${DRY_RUN}`);
   if (!NO_SANDBOX && SANDBOX_NETWORK === "allowlist") {
@@ -480,6 +524,7 @@ async function main() {
       process.exit(1);
     }
   }
+  if (SELF_TEST) selfTest();
   do {
     try {
       await tick();

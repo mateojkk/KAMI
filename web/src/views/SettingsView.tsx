@@ -118,8 +118,8 @@ export function SettingsView({
 
   async function checkPairingCode() {
     const code = pairingCode.trim();
-    if (!/^\d{4}$/.test(code)) {
-      setPairingMsg("Enter the 4-digit code your agent showed you.");
+    if (!/^\d{8}$/.test(code)) {
+      setPairingMsg("Enter the 8-digit code your agent showed you.");
       return;
     }
     const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(code));
@@ -223,15 +223,15 @@ export function SettingsView({
         <div className="settings__row">
           <div>
             <h3>Pairing</h3>
-            <p>Your agent starts pairing from its chat and shows you a 4-digit code. Enter it here, then link below to authorize — it then acts under your address, never its own.</p>
+            <p>Your agent starts pairing from its chat and shows you an 8-digit code. Enter it here, then link below to authorize — it then acts under your address, never its own.</p>
           </div>
           {address ? (
             <span className="settings__agent-form">
               <input
                 value={pairingCode}
-                onChange={(e) => setPairingCode(e.target.value.replace(/\D/g, "").slice(0, 4))}
+                onChange={(e) => setPairingCode(e.target.value.replace(/\D/g, "").slice(0, 8))}
                 inputMode="numeric"
-                placeholder="4-digit code"
+                placeholder="8-digit code"
                 aria-label="Pairing code"
                 className="settings__amount"
               />

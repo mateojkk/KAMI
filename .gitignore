@@ -13,3 +13,9 @@ web/dist/
 
 # TypeScript incremental cache
 web/*.tsbuildinfo
+
+# Secrets — never commit keys, password files, or credential stores
+*.pass
+*keypair*.json
+credentials
+.gno/

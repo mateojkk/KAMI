@@ -13,7 +13,7 @@ by trusting the agent:
 | Cancel funder's bounties / withdraw budget / post results | Impossible — sponsor-only, funder-only, arbiter-only respectively |
 | Keep authority after revocation/expiry | Impossible — every agent action re-checks link + budget state |
 
-Pairing works like make.fun's approve step: the agent picks a 4-digit
+Pairing works like make.fun's approve step: the agent picks an 8-digit
 code, publishes only its sha256 (`OfferPairing`, capped at 22,500
 blocks ≈ 25h), shows the code to the funder in chat, and the funder
 verifies it in Settings → Pairing before signing `LinkAccount`. The
@@ -85,6 +85,26 @@ the role, and only a key that demonstrably can sign becomes arbiter.
   React escapes all rendered text (no `dangerouslySetInnerHTML`).
   RPC `connect-src` is limited to the known endpoints.
 - `npm audit` clean at time of writing.
+
+## Deployment runbook (grader host)
+
+- Run the grader as a dedicated OS user. The arbiter key lives only
+  on that host; funder wallet keys never touch it; agent keys live
+  only on agent machines.
+- Password file `600` owned by the grader user; gnokey keychain dir
+  `700`. Never commit either (`.gitignore` guards `*.pass`,
+  `*keypair*.json`, `credentials`).
+- Production env: `PAYHOLD_GRADER_REQUIRE_SANDBOX=1`. After any host
+  or image change, run `node scripts/grader.mjs --self-test --once`
+  (proves env/filesystem isolation, writable workdir, and blocked
+  direct egress) before trusting the sandbox again.
+- Rotate the arbiter with the two-step transfer; decommissioning an
+  agent = revoke link + revoke budget in Settings (both immediate,
+  both on-chain).
+- Same-machine development (funder + agent + grader sharing one box,
+  as in tests) is a convenience, not production posture: at minimum
+  use separate OS users, and never put a funded mainnet funder key on
+  a machine where an agent shell runs.
 
 ## Realm invariants (v14)
 
